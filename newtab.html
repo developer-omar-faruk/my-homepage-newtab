@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="top-right">
+    <div id="weather" class="weather" title="Weather placeholder — set your city in Customize">
+      <span aria-hidden="true">⛅</span><div><strong id="weatherTemp">--°</strong><small id="weatherCity">Your city</small></div>
+    </div>
+    <button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1.8"/><circle cx="10" cy="3.5" r="1.8"/><circle cx="16.5" cy="3.5" r="1.8"/><circle cx="3.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.5" cy="10" r="1.8"/><circle cx="3.5" cy="16.5" r="1.8"/><circle cx="10" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></g></svg>
+    </button>
+    <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false">▦ Customize</button>
+  </div>
+  <div id="googleApps" class="apps-panel glass" hidden role="menu" aria-label="Google apps"></div>
+</header>
+
+<main class="layout">
+  <section class="main-col">
+    <p class="date-line"><span aria-hidden="true">☀️</span> <span id="dateLine"></span></p>
+    <div class="hero-row">
+      <div>
+        <h1 id="greeting">Good morning</h1>
+        <p id="dailyMessage" class="daily"></p>
+      </div>
+      <div class="clock-box">
+        <div class="clock"><span id="clockTime">--:--</span> <span id="clockAmpm" class="ampm"></span></div>
+        <small id="clockSub"></small>
+      </div>
+    </div>
+
+    <form id="searchForm" class="search glass" role="search">
+      <span aria-hidden="true">🔍</span>
+      <input id="searchInput" type="text" placeholder="Search or enter a URL…" autocomplete="off" aria-label="Search or enter a URL">
+      <kbd>Ctrl K</kbd>
+    </form>
+    <div id="launcherResults" class="launcher glass" hidden></div>
+
+    <div class="chips-row">
+      <div id="quickChips" class="chips"></div>
+      <div id="focusPill" class="focus-pill glass">
+        <button id="focusToggle" aria-label="Start or pause focus timer">▶</button>
+        <span>Focus</span><strong id="focusTime">25:00</strong>
+        <button id="focusReset" aria-label="Reset focus timer">↺</button>
+      </div>
+    </div>
+
+    <section id="groups" class="groups" aria-label="Shortcut groups"></section>
+    <button id="addGroupBtn" class="ghost-btn">+ Add group</button>
+  </section>
+
+  <aside class="side-col">
+    <section id="todayCard" class="card glass" aria-label="Today">
+      <div class="card-head"><h2>Today</h2><span id="todayDate"></span></div>
+      <div class="progress"><div id="todayBar"></div></div>
+      <p class="progress-text"><span id="todayCount"></span><span id="todayPct"></span></p>
+      <ul id="todayList" class="today-list"></ul>
+      <form id="todayForm" class="inline-form"><input id="todayInput" placeholder="Add a task…" aria-label="Add a task"><button>Add</button></form>
+    </section>
+
+    <section id="templatesCard" class="card glass" aria-label="Copy templates">
+      <div class="card-head"><h2>Copy Templates</h2></div>
+      <p class="muted">Quick replies, one click to copy</p>
+      <ul id="templateList" class="template-list"></ul>
+      <form id="templateForm" class="template-form">
+        <input id="templateTitle" placeholder="Title" aria-label="Template title">
+        <input id="templateBody" placeholder="Text to copy…" aria-label="Template text">
+        <button>Add template</button>
+      </form>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  <span><strong>My Homepage</strong> · Your personal homepage</span>
+  <nav><button data-open="customize">Customize</button> · <button id="footerTheme">Dark / Light</button> · <button id="footerReset">Reset</button></nav>
+  <span id="footerMode"></span>
+</footer>
+
+<div id="customizePanel" class="panel glass" hidden role="dialog" aria-label="Customize">
+  <div class="panel-head"><h2>Customize</h2><button id="customizeClose" aria-label="Close customize">✕</button></div>
+  <label>Your name <input id="setName" type="text"></label>
+  <label>Daily message <input id="setMessage" type="text"></label>
+  <label>Weather city (placeholder) <input id="setCity" type="text" placeholder="e.g. Dhaka"></label>
+  <label>Preset
+    <select id="setPreset">
+      <option value="seller">Business / Seller</option>
+      <option value="normal">Normal</option>
+      <option value="student">Student</option>
+      <option value="minimal">Minimal</option>
+    </select>
+  </label>
+  <label>Theme
+    <select id="setTheme"><option value="light">Light</option><option value="dark">Dark</option></select>
+  </label>
+  <label>Background
+    <select id="setBg">
+      <option value="aurora-light">Aurora Light</option>
+      <option value="sky">Sky</option>
+      <option value="peach">Peach</option>
+      <option value="mint">Mint</option>
+      <option value="aurora-dark">Aurora Dark (animated)</option>
+      <option value="night">Night</option>
+      <option value="minimal">Minimal Plain</option>
+      <option value="custom">My uploaded image</option>
+    </select>
+  </label>
+  <label>Upload background image <input id="setBgFile" type="file" accept="image/*"></label>
+  <label>Glass blur <input id="setBlur" type="range" min="0" max="30" step="1"></label>
+  <fieldset><legend>Show widgets</legend>
+    <label class="check"><input type="checkbox" id="showToday"> Today list</label>
+    <label class="check"><input type="checkbox" id="showTemplates"> Copy templates</label>
+    <label class="check"><input type="checkbox" id="showWeather"> Weather</label>
+    <label class="check"><input type="checkbox" id="showFocus"> Focus timer</label>
+    <label class="check"><input type="checkbox" id="showGroups"> Shortcut groups</label>
+  </fieldset>
+  <div class="panel-actions">
+    <button id="exportBtn">Export settings</button>
+    <label class="import-label">Import settings <input id="importFile" type="file" accept="application/json" hidden></label>
+    <button id="resetBtn" class="danger">Reset to defaults</button>
+  </div>
+  <p class="muted small">Drag shortcuts and group cards to arrange them. Everything is saved on this computer only.</p>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="newtab.js"></script>
+</body>
+</html>
