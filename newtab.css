@@ -834,3 +834,31 @@ body.dark #bg{background:radial-gradient(55% 48% at 88% 0%,rgba(150,90,110,.45),
 #customizePanel.closing{animation:panelSlideOut .23s ease both;pointer-events:none}
 #googleApps,#bellPanel,#profileMenu{animation:panelSlideIn .22s ease both}
 @media(prefers-reduced-motion:reduce){#customizePanel,#googleApps,#bellPanel,#profileMenu{animation:none!important}}
+
+/* v0.2.22: Background & Themes section + photo backgrounds */
+.bg-themes{border:1px solid var(--line);border-radius:14px;margin:16px 0;padding:14px}
+.bg-themes legend{font-weight:700;padding:0 6px}
+.bg-themes-label{font-size:13px;font-weight:600;margin:10px 0 8px;color:var(--muted)}
+.theme-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.theme-seg button{padding:8px;border-radius:9px;font-weight:600;color:var(--muted)}
+.theme-seg button.active{background:var(--card-solid);color:var(--ink);box-shadow:0 2px 8px rgba(20,38,77,.14);outline:2px solid var(--accent);outline-offset:-2px}
+.bg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bg-thumb{display:grid;gap:5px;padding:5px;border-radius:13px;border:2px solid transparent;text-align:center;font-size:12px;font-weight:600;color:var(--ink)}
+.bg-thumb:hover{background:var(--card)}
+.bg-thumb.active{border-color:var(--accent);background:var(--card)}
+.bg-swatch{display:block;width:100%;aspect-ratio:16/9;border-radius:9px;object-fit:cover;border:1px solid var(--line)}
+.sw-aurora-light{background:linear-gradient(120deg,#eaf2ff,#dbe9ff 40%,#f6e8ff 75%,#ffe9dd)}
+.sw-sky{background:linear-gradient(120deg,#dff3ff,#bfe3ff,#e8f7ff)}
+.sw-peach{background:linear-gradient(120deg,#fff1e6,#ffe0d6,#f3e8ff)}
+.sw-mint{background:linear-gradient(120deg,#e6fff4,#d6f5e8,#e8f0ff)}
+.sw-aurora-dark{background:linear-gradient(120deg,#0b1026,#123,#2a1454,#063)}
+.sw-night{background:linear-gradient(120deg,#0b1026,#16204a,#241a4d)}
+.sw-minimal{background:#f4f6fb}
+.sw-custom{display:grid;place-items:center;background:var(--card-solid) center/cover no-repeat;color:var(--muted);font-size:22px}
+body[data-bg^="photo-"] #bg,body[data-bg="custom"] #bg{background-size:cover;background-position:center;background-repeat:no-repeat}
+body[data-bg^="photo-"] #bg::after,body[data-bg="custom"] #bg::after{content:"";display:block;position:absolute;inset:0;background:linear-gradient(180deg,rgba(244,248,255,.42),rgba(244,248,255,.10) 38%,rgba(244,248,255,.16))}
+body.dark[data-bg^="photo-"] #bg::after,body.dark[data-bg="custom"] #bg::after{background:linear-gradient(180deg,rgba(10,16,38,.70),rgba(10,16,38,.38) 42%,rgba(10,16,38,.44))}
+body.dark[data-bg^="photo-"] h1,body.dark[data-bg="custom"] h1,body.dark[data-bg^="photo-"] .clock,body.dark[data-bg="custom"] .clock{text-shadow:0 2px 18px rgba(0,0,0,.45)}
+body[data-bg^="photo-"] .footer,body[data-bg="custom"] .footer{color:var(--ink);text-shadow:0 1px 8px rgba(255,255,255,.75)}
+body.dark[data-bg^="photo-"] .footer,body.dark[data-bg="custom"] .footer{text-shadow:0 1px 8px rgba(0,0,0,.7)}
+body[data-bg^="photo-"] .ghost-btn,body[data-bg="custom"] .ghost-btn{background:var(--card);color:var(--ink);backdrop-filter:blur(var(--blur))}

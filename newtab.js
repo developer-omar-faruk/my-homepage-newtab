@@ -136,11 +136,20 @@ function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"G
  $("#clockAmpm").textContent=h<12?"AM":"PM";
  renderWeather();
  const pp=$("#profilePreset");if(pp)pp.textContent=PRESET_LABELS[state.preset]||"Everyday";
- $("#footerMode").textContent=(state.theme==="dark"?"Dark":"Light")+" mode";const fti=$("#footerThemeIcon");if(fti)fti.innerHTML=uiIcon(state.theme==="dark"?"moon":"sun",14);
+ $("#footerMode").textContent=(state.theme==="auto"?"Auto":state.theme==="dark"?"Dark":"Light")+" mode";const fti=$("#footerThemeIcon");if(fti)fti.innerHTML=uiIcon(effectiveDark()?"moon":"sun",14);
 }
-function applyLook(){document.body.classList.toggle("dark",state.theme==="dark");document.body.dataset.bg=state.bg;
+const PHOTO_BGS={"photo-animal":"backgrounds/animal.webp","photo-nature":"backgrounds/nature.webp","photo-hills":"backgrounds/hills.webp","photo-motivation":"backgrounds/motivation.webp"};
+const KNOWN_BGS=["aurora-light","sky","peach","mint","aurora-dark","night","minimal","custom",...Object.keys(PHOTO_BGS)];
+function effectiveDark(){return state.theme==="dark"||(state.theme==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)}
+function syncBgThemes(){
+ document.querySelectorAll("[data-theme-option]").forEach(b=>{const on=b.dataset.themeOption===state.theme;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
+ document.querySelectorAll("[data-bg-option]").forEach(b=>{const on=b.dataset.bgOption===state.bg;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
+ const sw=$("#customBgSwatch");if(sw){sw.style.backgroundImage=state.customBg?`url(${state.customBg})`:"";sw.textContent=state.customBg?"":"+"}}
+function applyLook(){document.body.classList.toggle("dark",effectiveDark());document.body.dataset.bg=state.bg;
  document.documentElement.style.setProperty("--blur",state.blur+"px");
- $("#bg").style.backgroundImage=state.bg==="custom"&&state.customBg?`url(${state.customBg})`:"";
+ const photo=PHOTO_BGS[state.bg];
+ $("#bg").style.backgroundImage=photo?`url(${photo})`:state.bg==="custom"&&state.customBg?`url(${state.customBg})`:"";
+ syncBgThemes();
  $("#weather").hidden=!state.show.weather;$("#todayCard").hidden=!state.show.today;$("#templatesCard").hidden=!state.show.templates;
  $("#focusPill").hidden=!state.show.focus;$("#groups").hidden=!state.show.groups;$("#addGroupBtn").hidden=!state.show.groups;
  renderClock()}
@@ -274,7 +283,7 @@ function renderTemplates(){const list=$("#templateList");list.innerHTML="";
   list.appendChild(li)})}
 function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a href="${u}" role="menuitem">${tileIconHTML(n,u).replace('class="letter','class="letter app-letter')}${n}</a>`).join("")}
 function syncPanel(){$("#setName").value=state.name;$("#setMessage").value=state.message;$("#setCity").value=state.city;
- $("#setPreset").value=state.preset;$("#setTheme").value=state.theme;$("#setBg").value=state.bg;$("#setBlur").value=state.blur;
+ $("#setPreset").value=state.preset;$("#setBlur").value=state.blur;syncBgThemes();
  $("#showToday").checked=state.show.today;$("#showTemplates").checked=state.show.templates;$("#showWeather").checked=state.show.weather;
  $("#showFocus").checked=state.show.focus;$("#showGroups").checked=state.show.groups}
 function renderAll(){applyLook();renderGroups();renderToday();renderTemplates();syncPanel()}
@@ -337,7 +346,7 @@ $("#customizeClose").onclick=()=>togglePanel(true);
 document.addEventListener("click",e=>{
  if(panel.hidden||panel.classList.contains("closing"))return;
  if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,[data-nav='settings']"))togglePanel(true)});
-$("#footerTheme").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
+$("#footerTheme").onclick=()=>{state.theme=effectiveDark()?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
 async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;save();renderAll();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
 $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",submitLabel:"Add group",fields:[{name:"name",label:"Group name",placeholder:"e.g. Study"}]});if(!r||!r.name.trim())return;state.groups.push({id:uid(),name:r.name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
@@ -346,8 +355,9 @@ $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",s
 $("#setName").oninput=e=>{state.name=e.target.value;state.customName=true;save();renderClock();renderProfileHead()};
 $("#setMessage").oninput=e=>{state.message=e.target.value;save();renderClock()};
 let cityTimer;$("#setCity").oninput=e=>{state.city=e.target.value;state.coords=null;save();renderWeather();clearTimeout(cityTimer);cityTimer=setTimeout(()=>fetchWeather(true),900)};
-$("#setTheme").onchange=e=>{state.theme=e.target.value;save();applyLook()};
-$("#setBg").onchange=e=>{state.bg=e.target.value;save();applyLook()};
+document.querySelectorAll("[data-theme-option]").forEach(b=>b.onclick=()=>{state.theme=b.dataset.themeOption;save();applyLook()});
+document.querySelectorAll("[data-bg-option]").forEach(b=>b.onclick=()=>{if(b.dataset.bgOption==="custom"&&!state.customBg){$("#setBgFile").click();return}state.bg=b.dataset.bgOption;save();applyLook()});
+if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(state.theme==="auto")applyLook()});
 $("#setBlur").oninput=e=>{state.blur=+e.target.value;save();applyLook()};
 $("#setBgFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{state.customBg=r.result;state.bg="custom";save();renderAll();toast("Background saved on this computer")};r.readAsDataURL(f)};
@@ -360,7 +370,7 @@ $("#setPreset").onchange=async e=>{const p=e.target.value;if(!(await confirmModa
 $("#exportBtn").onclick=()=>{const clean={...state};delete clean.googleProfile;delete clean.authToken;delete clean.token;const blob=new Blob([JSON.stringify(clean,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="daynest-settings.json";a.click();URL.revokeObjectURL(a.href)};
 $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);save();renderAll();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
+ r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);if(!KNOWN_BGS.includes(state.bg))state.bg="aurora-light";if(!["light","dark","auto"].includes(state.theme))state.theme="light";save();renderAll();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
 
 /* Today + templates forms */
 function fmtTime(v){if(!v)return"";const[h,m]=v.split(":").map(Number);if(isNaN(h))return v;

@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.21)
+# Daynest — New Tab (v0.2.22)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -25,7 +25,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - Group অনুযায়ী shortcut card: Chat / AI / Shopping / Money (preset বদলালে group বদলায়)
 - Shortcut add / edit / delete, group add / rename / delete
 - **Drag-and-drop** দিয়ে shortcut ও group card সাজানো — সাজানো অবস্থা save থাকে
-- **Customize button**: dark/light, background (gradient, animated aurora, minimal, নিজের ছবি upload), glass blur, widget on/off, নাম/daily message, preset (Everyday, Normal, Student, Minimal), export/import settings, reset
+- **Customize button**: **Background & Themes** section — Light/Dark/Auto theme + thumbnail background grid (Aurora Light, Sky, Peach, Mint, Aurora Dark, Night, Minimal, Animal/Nature/Hills/Motivation photo, নিজের ছবি upload), glass blur, widget on/off, নাম/daily message, preset (Everyday, Normal, Student, Minimal), export/import settings, reset
 - Today to-do list + progress bar
 - Copy Templates — এক click-এ copy
 - Focus timer 25:00
@@ -114,3 +114,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.21
 
 - Guest default name is **User** (greeting + profile). Google sign-in fills the animated greeting with your Google given name automatically. A name typed in Settings/Customize wins until the next sign-in. Existing saved custom names are preserved; only the old default placeholder becomes User. Sign-out returns to User.
+
+## v0.2.22
+
+- Settings/Customize-এ নতুন **Background & Themes** section: Light / Dark / Auto theme button, আর thumbnail grid থেকে background বাছাই — gradient/aurora/minimal-এর পাশাপাশি Animal, Nature, Hills, Motivation photo background (extension-এর ভিতরে bundled `backgrounds/*.webp`, offline কাজ করে) ও নিজের ছবি upload. Photo background-এ soft overlay থাকে যাতে লেখা/card পড়া যায়. পছন্দ save থাকে, export/import-এ background id যায় (upload করা ছবি আগের মতোই).

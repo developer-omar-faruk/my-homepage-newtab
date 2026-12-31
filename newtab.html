@@ -106,22 +106,30 @@
       <option value="minimal">Minimal</option>
     </select>
   </label>
-  <label>Theme
-    <select id="setTheme"><option value="light">Light</option><option value="dark">Dark</option></select>
-  </label>
-  <label>Background
-    <select id="setBg">
-      <option value="aurora-light">Aurora Light</option>
-      <option value="sky">Sky</option>
-      <option value="peach">Peach</option>
-      <option value="mint">Mint</option>
-      <option value="aurora-dark">Aurora Dark (animated)</option>
-      <option value="night">Night</option>
-      <option value="minimal">Minimal Plain</option>
-      <option value="custom">My uploaded image</option>
-    </select>
-  </label>
-  <label>Upload background image <input id="setBgFile" type="file" accept="image/*"></label>
+  <fieldset class="bg-themes"><legend>Background &amp; Themes</legend>
+    <p class="bg-themes-label">Theme</p>
+    <div class="theme-seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-option="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-option="dark" aria-pressed="false">Dark</button>
+      <button type="button" data-theme-option="auto" aria-pressed="false">Auto</button>
+    </div>
+    <p class="bg-themes-label">Background</p>
+    <div class="bg-grid" id="bgGrid" role="group" aria-label="Background">
+      <button type="button" class="bg-thumb" data-bg-option="aurora-light" aria-pressed="false"><span class="bg-swatch sw-aurora-light"></span><span>Aurora Light</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="sky" aria-pressed="false"><span class="bg-swatch sw-sky"></span><span>Sky</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="peach" aria-pressed="false"><span class="bg-swatch sw-peach"></span><span>Peach</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="mint" aria-pressed="false"><span class="bg-swatch sw-mint"></span><span>Mint</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="aurora-dark" aria-pressed="false"><span class="bg-swatch sw-aurora-dark"></span><span>Aurora Dark</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="night" aria-pressed="false"><span class="bg-swatch sw-night"></span><span>Night</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="minimal" aria-pressed="false"><span class="bg-swatch sw-minimal"></span><span>Minimal</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="photo-animal" aria-pressed="false"><img class="bg-swatch" src="backgrounds/animal-thumb.webp" alt="" loading="lazy"><span>Animal</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="photo-nature" aria-pressed="false"><img class="bg-swatch" src="backgrounds/nature-thumb.webp" alt="" loading="lazy"><span>Nature</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="photo-hills" aria-pressed="false"><img class="bg-swatch" src="backgrounds/hills-thumb.webp" alt="" loading="lazy"><span>Hills</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="photo-motivation" aria-pressed="false"><img class="bg-swatch" src="backgrounds/motivation-thumb.webp" alt="" loading="lazy"><span>Motivation</span></button>
+      <button type="button" class="bg-thumb" data-bg-option="custom" aria-pressed="false"><span class="bg-swatch sw-custom" id="customBgSwatch">+</span><span>My image</span></button>
+    </div>
+    <label>Upload your own background <input id="setBgFile" type="file" accept="image/*"></label>
+  </fieldset>
   <label>Glass blur <input id="setBlur" type="range" min="0" max="30" step="1"></label>
   <fieldset><legend>Show widgets</legend>
     <label class="check"><input type="checkbox" id="showToday"> Today list</label>

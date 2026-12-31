@@ -12,7 +12,7 @@
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
-  "description": "Daynest: a glossy, customizable new-tab homepage — grouped shortcuts, today list, copy templates, focus timer. Local-first, no ads.",
+  "description": "Daynest: a glossy, customizable new-tab homepage \u2014 grouped shortcuts, today list, copy templates, focus timer. Local-first, no ads.",
   "icons": {
     "128": "icons/icon128.png",
     "16": "icons/icon16.png",
@@ -20,7 +20,7 @@
     "48": "icons/icon48.png"
   },
   "manifest_version": 3,
-  "name": "Daynest — New Tab",
+  "name": "Daynest \u2014 New Tab",
   "permissions": [
     "storage",
     "search",
@@ -29,7 +29,7 @@
     "identity.email"
   ],
   "short_name": "Daynest",
-  "version": "0.2.21",
+  "version": "0.2.22",
   "optional_permissions": [
     "geolocation"
   ],
