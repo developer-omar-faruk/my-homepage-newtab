@@ -247,3 +247,74 @@ body.dark .tile:hover{background:rgba(255,255,255,.1)}
 .tile .tile-label{font-size:10.5px;letter-spacing:-.2px;width:78px;max-width:78px}
 .tile>span.tile-label:nth-child(2){flex:none;width:80px;max-width:80px;font-size:10.5px;letter-spacing:-.2px}
 @media(max-width:1400px){.tile>span.tile-label:nth-child(2){width:62px;max-width:62px;font-size:9px}}
+
+/* v0.2.3 perfect-square icons (Omar: height = width, icons looked long on his PC)
+   Root cause: --tile height was fixed, but the grid column was narrower than
+   --tile at 1280-1920px, so flex squeezed the icon width only -> tall rectangle.
+   Fix: icon width = min(--tile, column) with aspect-ratio 1/1, so it can never
+   elongate; layout widened so columns actually fit the tile size. */
+:root{--tile:64px}
+@media(max-width:1600px){:root{--tile:60px}}
+@media(max-width:1536px){:root{--tile:58px}}
+@media(max-width:1440px){:root{--tile:56px}}
+@media(max-width:1366px){:root{--tile:54px}}
+@media(max-width:1280px){:root{--tile:50px}}
+@media(max-width:1180px){:root{--tile:60px}}
+@media(max-width:600px){:root{--tile:56px}}
+.topbar,.profile-row,.layout,.footer{padding-inline:clamp(16px,1.5vw,32px)}
+.layout{grid-template-columns:minmax(0,1fr) clamp(252px,20vw,330px);gap:clamp(14px,1.6vw,28px)}
+@media(max-width:1180px){.layout{grid-template-columns:minmax(0,1fr) 290px}}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.groups{gap:clamp(10px,1vw,18px)}
+.group{padding:clamp(12px,1vw,18px)}
+.tiles{gap:12px 2px;grid-auto-rows:auto}
+.tile{height:auto;padding:4px 0;justify-content:flex-start}
+.tile .letter{width:min(var(--tile),100%);height:auto;aspect-ratio:1/1;flex:0 0 auto;align-self:center;justify-self:center;box-shadow:0 8px 20px rgba(31,64,140,.18)}
+.tile .letter svg{flex:0 0 auto;aspect-ratio:1/1}
+.tile .letter.favicon-tile img{aspect-ratio:1/1;flex:0 0 auto}
+.tile-label,.tile>span.tile-label:nth-child(2){width:100%;max-width:88px}
+@media(max-width:1400px){.tile-label,.tile>span.tile-label:nth-child(2){max-width:68px}}
+/* full-bleed brand tiles: no white border/frame around dark icons (Omar feedback) */
+.tile .letter.brand-tile{border:0}
+.tile .letter.favicon-tile{border:0}
+.apps-panel .letter.app-letter{width:min(44px,100%);height:auto;aspect-ratio:1/1;flex:0 0 auto;border:0}
+.chip-icon .letter{width:20px;height:20px;aspect-ratio:1/1;flex:0 0 auto;border:0}
+.group-icon,.avatar,.icon-btn{aspect-ratio:1/1;flex:0 0 auto}
+
+/* v0.2.3 cards: mostly white like before, only light glossy, borders blend in
+   (Omar: cards looked good before, light glossy not too much, border barely
+   noticeable). Dark mode: proper dark glass, subtle border, no bright outline. */
+.glass{background:linear-gradient(140deg,rgba(255,255,255,.80),rgba(255,255,255,.64) 55%,rgba(255,255,255,.72));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(255,255,255,.45);box-shadow:0 12px 36px rgba(31,64,140,.10),inset 0 1px 0 rgba(255,255,255,.65)}
+.chip,.pill-btn,.icon-btn,.focus-pill{background:linear-gradient(140deg,rgba(255,255,255,.82),rgba(255,255,255,.66));border:1px solid rgba(255,255,255,.5);box-shadow:0 6px 20px rgba(31,64,140,.08),inset 0 1px 0 rgba(255,255,255,.7)}
+.chip-all{background:#16264d;border-color:#16264d}
+.today-list li,.template-list li{background:linear-gradient(140deg,rgba(255,255,255,.84),rgba(255,255,255,.70));border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 12px rgba(31,64,140,.05)}
+body.dark .glass{background:linear-gradient(140deg,rgba(42,54,98,.55),rgba(20,28,56,.46) 55%,rgba(30,40,76,.5));border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 40px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.10)}
+body.dark .chip,body.dark .pill-btn,body.dark .icon-btn,body.dark .focus-pill{background:linear-gradient(140deg,rgba(46,58,102,.55),rgba(24,32,64,.5));border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.10)}
+body.dark .chip-all{background:#eef2ff;color:#16264d;border-color:#eef2ff}
+body.dark .today-list li,body.dark .template-list li{background:linear-gradient(140deg,rgba(48,60,106,.5),rgba(28,38,72,.46));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 12px rgba(0,0,0,.25)}
+
+/* v0.2.3 card edge: no highlighted border (Omar) — edge defined by soft
+   shadow + subtle tone only, no inset top highlight line. */
+.glass{border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 36px rgba(31,64,140,.10)}
+.chip,.pill-btn,.icon-btn,.focus-pill{border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 20px rgba(31,64,140,.08)}
+.chip-all{border-color:#16264d}
+.today-list li,.template-list li{border:1px solid rgba(255,255,255,.28);box-shadow:0 3px 12px rgba(31,64,140,.05)}
+body.dark .glass{border:1px solid rgba(255,255,255,.07);box-shadow:0 14px 40px rgba(0,0,0,.38)}
+body.dark .chip,body.dark .pill-btn,body.dark .icon-btn,body.dark .focus-pill{border:1px solid rgba(255,255,255,.08);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+body.dark .chip-all{border-color:#eef2ff}
+body.dark .today-list li,body.dark .template-list li{border:1px solid rgba(255,255,255,.06);box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.group-icon{box-shadow:0 5px 12px rgba(31,64,140,.16)}
+.add-tile .letter{border-color:rgba(120,150,200,.35)}
+body.dark .add-tile .letter{border-color:rgba(255,255,255,.18)}
+
+/* v0.2.3 final card spec (Omar): border stays, lightly noticeable, adjusted
+   with card color like the original card; not highlighted. Soft blue-grey
+   tint close to card/background tone, card mostly white, light glossy. */
+.glass{border:1px solid rgba(140,170,215,.30)}
+.chip,.pill-btn,.icon-btn,.focus-pill{border:1px solid rgba(140,170,215,.32)}
+.chip-all{border-color:#16264d}
+.today-list li,.template-list li{border:1px solid rgba(140,170,215,.26)}
+body.dark .glass{border:1px solid rgba(160,180,230,.15)}
+body.dark .chip,body.dark .pill-btn,body.dark .icon-btn,body.dark .focus-pill{border:1px solid rgba(160,180,230,.17)}
+body.dark .chip-all{border-color:#eef2ff}
+body.dark .today-list li,body.dark .template-list li{border:1px solid rgba(160,180,230,.13)}
