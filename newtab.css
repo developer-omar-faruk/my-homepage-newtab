@@ -431,3 +431,27 @@ body.dark .bell:hover,body.dark #gearBtn:hover,body.dark #googleAppsBtn:hover{ba
 .template-list li:hover .mini-btn,.template-list li:focus-within .mini-btn,
 .group:hover .mini-btn,.group:focus-within .mini-btn,
 .group:hover .group-grip,.group:focus-within .group-grip{opacity:1}
+
+/* v0.2.7 profile top-left (Omar: bring the user's name and profile part to
+   the top-left). Profile is now a compact glass pill in the header's left
+   corner; weather/bell/gear/Google apps/Customize stay top-right. Same
+   mostly-white light-glossy card tone, border lightly noticeable. */
+.topbar{justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.profile-row{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:linear-gradient(140deg,rgba(255,255,255,.82),rgba(255,255,255,.66));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border:1px solid rgba(140,170,215,.32);box-shadow:0 6px 20px rgba(31,64,140,.08);max-width:100%}
+body.dark .profile-row{background:linear-gradient(140deg,rgba(46,58,102,.55),rgba(24,32,64,.5));border:1px solid rgba(160,180,230,.17);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.profile-row .avatar{width:38px;height:38px;font-size:16px}
+.profile-text{display:grid;line-height:1.18;min-width:0;text-align:left}
+.profile-text strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.profile-text small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.top-right{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.date-line{margin-top:20px}
+@media(max-width:760px){
+  .topbar{gap:10px}
+  .profile-row{padding:5px 12px 5px 5px;gap:8px}
+  .profile-row .avatar{width:34px;height:34px;font-size:15px}
+  .profile-text strong{font-size:14px;max-width:120px}
+  .profile-text small{max-width:120px}
+  .top-right{gap:8px}
+  .date-line{margin-top:14px}
+}
+.topbar .profile-row{margin:0;max-width:min(320px,100%)}

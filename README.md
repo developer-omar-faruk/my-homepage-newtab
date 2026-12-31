@@ -1,4 +1,4 @@
-# My Homepage — New Tab (v0.2.6)
+# My Homepage — New Tab (v0.2.7)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: no account, no ads, no tracking, no remote code. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -18,6 +18,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 
 ## Basic version-এ যা আছে
 
+- User-এর নাম ও profile উপরে বামদিকে glass pill-এ; weather, notification, settings, Google apps ও Customize উপরে ডানদিকে
 - সময় অনুযায়ী greeting + নিজের নাম, date, live clock
 - Search bar (Chrome-এর default search engine ব্যবহার করে) + **Ctrl+K** দিয়ে shortcut খোঁজা
 - **Google apps grid (9-dot) button** — Gmail, Drive, Docs, Sheets, Calendar, YouTube, Maps, Photos, Translate, Meet, News, Gemini
