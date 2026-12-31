@@ -318,3 +318,28 @@ body.dark .glass{border:1px solid rgba(160,180,230,.15)}
 body.dark .chip,body.dark .pill-btn,body.dark .icon-btn,body.dark .focus-pill{border:1px solid rgba(160,180,230,.17)}
 body.dark .chip-all{border-color:#eef2ff}
 body.dark .today-list li,body.dark .template-list li{border:1px solid rgba(160,180,230,.13)}
+
+/* v0.2.4 smaller icons + breathing gap (Omar: icons square now but gap too
+   small, they look stuck together; make icons smaller so they arrange well
+   and look beautiful on all screens). Tile 64->54 desktop, 54->46 at 1366;
+   grid gap 12px/2px -> 20px row / 12px column. Square rule from v0.2.3
+   (width min(--tile,100%) + aspect-ratio 1/1) unchanged. */
+:root{--tile:54px}
+@media(max-width:1600px){:root{--tile:52px}}
+@media(max-width:1536px){:root{--tile:50px}}
+@media(max-width:1440px){:root{--tile:48px}}
+@media(max-width:1366px){:root{--tile:46px}}
+@media(max-width:1280px){:root{--tile:44px}}
+@media(max-width:1180px){:root{--tile:52px}}
+@media(max-width:600px){:root{--tile:48px}}
+.group{padding:clamp(14px,1.2vw,20px)}
+.group-head{margin-bottom:18px}
+.tiles{gap:20px 12px}
+@media(max-width:1400px){.tiles{gap:18px 10px}}
+@media(max-width:1180px){.tiles{gap:20px 14px}}
+.tile{padding:2px 0}
+.tile .letter{border-radius:14px;box-shadow:0 6px 16px rgba(31,64,140,.16)}
+/* label wider than the icon column, centered, so names stay full one line
+   without forcing the icon column wider */
+.tile-label,.tile>span.tile-label:nth-child(2){width:76px;max-width:76px;flex:none}
+@media(max-width:1400px){.tile-label,.tile>span.tile-label:nth-child(2){width:66px;max-width:66px}}

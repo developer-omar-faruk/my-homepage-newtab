@@ -27,7 +27,7 @@
     "favicon"
   ],
   "short_name": "My Homepage",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "optional_permissions": [
     "geolocation"
   ]
