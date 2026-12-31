@@ -320,3 +320,10 @@ const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",
 
 /* After editing the name in Customize, replay the typing once. */
 document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="setName"){greetKey=null;renderClock()}});
+
+/* v0.2.11: sticky top bar gets its glossy glass background once the
+   page is scrolled; transparent again back at the very top. */
+(()=>{const bar=document.querySelector(".topbar");if(!bar)return;let ticking=false;
+ const update=()=>{bar.classList.toggle("scrolled",window.scrollY>8);ticking=false};
+ window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+ update()})();
