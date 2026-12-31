@@ -86,3 +86,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 
 - ছোট UI icon (notification bell, settings gear, Customize, search, weather, focus, edit/delete ইত্যাদি): **Lucide** icon set (v0.469.0), ISC License — build-এর সময় download করে `ui-icons.js`-এ bundled করা হয়েছে; runtime-এ কোনো remote request যায় না, offline-এও সব icon দেখা যায়। Lucide copyright: portions held by Cole Bemis 2013-2022 as part of Feather (MIT); all other copyright held by Lucide Contributors 2022. ISC license text: https://lucide.dev/license
 - Brand shortcut icon (WhatsApp, Gmail ইত্যাদি) আগের মতোই bundled brand-style SVG, আসল logo file নয়।
+
+## Font license
+
+- Greeting-এর animated নামের font: **Fraunces** (শুধু নামটার জন্য; বাকি সব আগের font-এই)। SIL Open Font License 1.1 — license text `fonts/Fraunces-OFL.txt`-এ আছে, font file `fonts/fraunces-latin.woff2` + `fonts/fraunces-latin-ext.woff2` extension-এর ভিতরেই bundled, runtime-এ কোনো remote font request যায় না, offline-এও কাজ করে। Copyright 2018 The Fraunces Project Authors.
