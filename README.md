@@ -1,4 +1,4 @@
-# My Homepage — New Tab (v0.2.15)
+# My Homepage — New Tab (v0.2.16)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -29,6 +29,8 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - Today to-do list + progress bar
 - Copy Templates — এক click-এ copy
 - Focus timer 25:00
+- Bell button-এ আসল notification panel (বাকি Today task, focus, weather, sign-in অবস্থা — ভুয়া notification নেই, task বাকি থাকলেই orange dot); footer link প্রতিটা নিজের section-এ যায়; All chip সব shortcut group দেখায়, পাশের chip গুলো সেই site খোলে
+- সব লেখা normal user-এর জন্য ("Made for everyone"); profile-এর নিচে preset-এর নাম (Everyday/Normal/Student/Minimal) preset বদলালে বদলায়
 - আসল brand-style shortcut icon (WhatsApp, Gmail, eBay, PayPal, DHL ইত্যাদি) — সব icon code-এর ভিতরে bundled SVG, কোনো remote request যায় না, offline-এও দেখা যায়। নিজে shortcut যোগ করলেই icon automatically আসে — পরিচিত site-এ bundled brand icon, অন্য site-এ Chrome-এর নিজের favicon (site-এর আসল ছোট icon); নাম খালি রাখলে website-এর নাম থেকে automatically নাম বসে। সব icon-এর height/size এক সমান, সারি ধরে সাজানো
 - আসল weather — Open-Meteo (free, API key লাগে না) থেকে temperature + condition + sunrise/sunset; Customize-এ শহর বদলানো যায়, চাইলে "Use my location" button-এ click করে নিজের location-এর weather (শুধু তখনই location চাওয়া হয়)
 - সব data এই computer-এই save হয় (`chrome.storage.local`)
@@ -90,4 +92,4 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 
 ## Default category (v0.2.14)
 
-সাধারণ user-এর জন্য default ৪টা category card: **Chat** (WhatsApp, Messenger, Gmail, Telegram, Instagram, Facebook, Slack), **AI** (ChatGPT, Gemini, Claude, Copilot, Perplexity, DeepSeek, Midjourney), **Shopping** (Amazon, Daraz, Alibaba, AliExpress, eBay, Etsy), **Money** (Binance, PayPal, Wise, Stripe, Revolut, Coinbase)। পুরনো untouched default (Chat/Sell/Money/Ship) থাকলে একবার automatically নতুন default-এ বদলে যাবে; নিজে সাজানো shortcut থাকলে সেগুলো একদমই বদলানো হবে না।
+সাধারণ user-এর জন্য default ৪টা category card: **Chat** (WhatsApp, Messenger, Gmail, Telegram, Instagram, Facebook, Slack), **AI** (ChatGPT, Gemini, Claude, Copilot, Perplexity, DeepSeek, Midjourney), **Shopping** (Amazon, Daraz, Alibaba, AliExpress, eBay, Etsy), **Money** (Binance, PayPal, Wise, Stripe, Revolut, Coinbase)। পুরনো untouched default থাকলে একবার automatically নতুন default-এ বদলে যাবে; নিজে সাজানো shortcut থাকলে সেগুলো একদমই বদলানো হবে না।

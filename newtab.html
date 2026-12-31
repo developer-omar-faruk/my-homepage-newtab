@@ -9,18 +9,19 @@
 <body>
 <div id="bg" aria-hidden="true"></div>
 <header class="topbar">
-  <button type="button" class="profile-row" id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Profile menu" title="Profile"><span class="avatar" id="avatarBox"><span id="avatarInitial">O</span><img id="avatarPhoto" alt="" hidden referrerpolicy="no-referrer"></span><span class="profile-text"><strong id="profileName">Omar</strong><small id="profilePreset">Seller Light</small></span><span class="chev" data-ui-icon="chevron-down" data-size="16"></span></button>
+  <button type="button" class="profile-row" id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Profile menu" title="Profile"><span class="avatar" id="avatarBox"><span id="avatarInitial">O</span><img id="avatarPhoto" alt="" hidden referrerpolicy="no-referrer"></span><span class="profile-text"><strong id="profileName">Omar</strong><small id="profilePreset">Everyday</small></span><span class="chev" data-ui-icon="chevron-down" data-size="16"></span></button>
   <div class="top-right">
     <div id="weather" class="weather" title="Weather — set your city in Customize">
       <span id="weatherIcon" aria-hidden="true"></span><div><strong id="weatherTemp">--°</strong><small id="weatherCity">Your city</small></div>
     </div>
-    <span class="vdiv"></span><button class="icon-btn bell" aria-label="Notifications" title="Notifications"><span data-ui-icon="bell" data-size="20"></span><i></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings"><span data-ui-icon="settings" data-size="20"></span></button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
+    <span class="vdiv"></span><button type="button" id="bellBtn" class="icon-btn bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" title="Notifications"><span data-ui-icon="bell" data-size="20"></span><i id="bellDot" hidden></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings"><span data-ui-icon="settings" data-size="20"></span></button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1.8"/><circle cx="10" cy="3.5" r="1.8"/><circle cx="16.5" cy="3.5" r="1.8"/><circle cx="3.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.5" cy="10" r="1.8"/><circle cx="3.5" cy="16.5" r="1.8"/><circle cx="10" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></g></svg>
     </button>
     <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false"><span data-ui-icon="sliders-horizontal" data-size="17"></span> Customize <span data-ui-icon="chevron-down" data-size="15"></span></button>
   </div>
   <div id="profileMenu" class="profile-menu glass" hidden role="menu" aria-label="Profile"></div>
   <div id="googleApps" class="apps-panel glass" hidden role="menu" aria-label="Google apps"></div>
+  <div id="bellPanel" class="bell-panel glass" hidden role="menu" aria-label="Notifications"></div>
 </header>
 
 <main class="layout">
@@ -59,7 +60,7 @@
 
   <aside class="side-col">
     <section id="todayCard" class="card glass" aria-label="Today">
-      <div class="card-head"><h2><span data-ui-icon="list-checks" data-size="18"></span>Today</h2><span class="card-head-meta"><span id="todayDate"></span><span data-ui-icon="external-link" data-size="14"></span></span></div>
+      <div class="card-head"><h2><span data-ui-icon="list-checks" data-size="18"></span>Today</h2><span class="card-head-meta"><span id="todayDate"></span><a class="today-cal" href="https://calendar.google.com/" aria-label="Open Google Calendar" title="Open Google Calendar"><span data-ui-icon="external-link" data-size="14"></span></a></span></div>
       <div class="progress"><div id="todayBar"></div></div>
       <p class="progress-text"><span id="todayCount"></span><span id="todayPct"></span></p>
       <ul id="todayList" class="today-list"></ul>
@@ -80,9 +81,9 @@
 </main>
 
 <footer class="footer">
-  <span class="foot-brand"><span class="foot-logo" data-ui-icon="sparkles" data-size="17"></span> <strong>My Homepage</strong> · Your personal seller homepage</span>
-  <nav><button data-open="customize">Shortcuts</button> · <button data-open="customize">Templates</button> · <button data-open="customize">Focus</button> · <button data-open="customize">Settings</button></nav>
-  <span class="foot-mode">Made for sellers · <span id="footerMode"></span> <button id="footerTheme" class="mode-toggle" aria-label="Toggle dark light"><span id="footerThemeIcon"></span></button></span>
+  <span class="foot-brand"><span class="foot-logo" data-ui-icon="sparkles" data-size="17"></span> <strong>My Homepage</strong> · Your personal homepage</span>
+  <nav><button type="button" data-nav="shortcuts">Shortcuts</button> · <button type="button" data-nav="templates">Templates</button> · <button type="button" data-nav="focus">Focus</button> · <button type="button" data-nav="settings">Settings</button></nav>
+  <span class="foot-mode">Made for everyone · <span id="footerMode"></span> <button id="footerTheme" class="mode-toggle" aria-label="Toggle dark light"><span id="footerThemeIcon"></span></button></span>
 </footer>
 
 <div id="customizePanel" class="panel glass" hidden role="dialog" aria-label="Customize">
@@ -94,7 +95,7 @@
   <p class="muted small" id="weatherNote">Weather by Open-Meteo (free, no account). Location is only used if you click the button.</p>
   <label>Preset
     <select id="setPreset">
-      <option value="seller">Everyday — Chat · AI · Shopping · Money</option>
+      <option value="everyday">Everyday — Chat · AI · Shopping · Money</option>
       <option value="normal">Normal</option>
       <option value="student">Student</option>
       <option value="minimal">Minimal</option>

@@ -5,7 +5,7 @@ const COLORS=["#25a35a","#7b4dff","#e05252","#2f7de1","#f08c1e","#0aa3a3","#d94f
 const colorFor=name=>COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const S=(name,url)=>({id:uid(),name,url});
 const PRESETS={
- seller:{message:"Here's your day, everything in one place. Let's make it count.",groups:[
+ everyday:{message:"Here's your day, everything in one place. Let's make it count.",groups:[
   {id:uid(),name:"Chat",icon:"message-circle",items:[S("WhatsApp","https://web.whatsapp.com"),S("Messenger","https://www.messenger.com"),S("Gmail","https://mail.google.com"),S("Telegram","https://web.telegram.org"),S("Instagram","https://www.instagram.com"),S("Facebook","https://www.facebook.com"),S("Slack","https://slack.com")]},
   {id:uid(),name:"AI",icon:"sparkles",items:[S("ChatGPT","https://chatgpt.com"),S("Gemini","https://gemini.google.com"),S("Claude","https://claude.ai"),S("Copilot","https://copilot.microsoft.com"),S("Perplexity","https://www.perplexity.ai"),S("DeepSeek","https://chat.deepseek.com"),S("Midjourney","https://www.midjourney.com")]},
   {id:uid(),name:"Shopping",icon:"shopping-bag",items:[S("Amazon","https://www.amazon.com"),S("Daraz","https://www.daraz.com.bd"),S("Alibaba","https://www.alibaba.com"),S("AliExpress","https://www.aliexpress.com"),S("eBay","https://www.ebay.com"),S("Etsy","https://www.etsy.com")]},
@@ -22,17 +22,31 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"Omar",message:PRESETS.seller.message,city:"Dhaka",coords:null,weather:null,preset:"seller",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.seller.groups)),today:[{id:uid(),text:"Reply to WhatsApp buyers",done:true},{id:uid(),text:"Update listing photos",done:true},{id:uid(),text:"Print shipping labels (3)",done:false},{id:uid(),text:"Check payout",done:false},{id:uid(),text:"Follow up on tracking",done:false}],templates:[{id:uid(),title:"Shipping update",body:"Your order is on its way. Thank you for shopping with us!"},{id:uid(),title:"New buyer message",body:"Hi! Thanks for your order. How can I help you?"},{id:uid(),title:"Return / Refund reply",body:"We can help with that. Please share your order number."}]}}
+function defaults(){return{name:"Omar",message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:true},{id:uid(),text:"Check today's calendar",done:true},{id:uid(),text:"Finish one important task",done:false},{id:uid(),text:"Take a short walk",done:false},{id:uid(),text:"Plan tomorrow",done:false}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
-function load(){return new Promise(res=>{if(hasChromeStorage)chrome.storage.local.get("state",r=>{if(r&&r.state)state=Object.assign(defaults(),r.state);migrateDefaultGroups();res()});else{try{const s=localStorage.getItem("my-homepage-state");if(s)state=Object.assign(defaults(),JSON.parse(s))}catch(e){}migrateDefaultGroups();res()}})}
+function load(){return new Promise(res=>{if(hasChromeStorage)chrome.storage.local.get("state",r=>{if(r&&r.state)state=Object.assign(defaults(),r.state);migratePresetAndDefaults();migrateDefaultGroups();res()});else{try{const s=localStorage.getItem("my-homepage-state");if(s)state=Object.assign(defaults(),JSON.parse(s))}catch(e){}migratePresetAndDefaults();migrateDefaultGroups();res()}})}
 
 /* v0.2.14: default categories are now Chat / AI / Shopping / Money for a
    normal user. Saved groups that exactly match the old untouched
    Chat/Sell/Money/Ship defaults are replaced once; any customized
    groups are left exactly as the user arranged them. */
 const OLD_DEFAULT_GROUPS=[["Chat",["WhatsApp","Messenger","Gmail","Telegram","Instagram","Facebook","Slack"]],["Sell",["eBay","Etsy","Amazon Seller","Shopify","Printify","Facebook Page"]],["Money",["PayPal","Wise","Stripe","Revolut","Notion","Sheets"]],["Ship",["DHL","UPS","FedEx","USPS","ShipStation"]]];
+const PRESET_LABELS={everyday:"Everyday",normal:"Normal",student:"Student",minimal:"Minimal"};
+const OLD_DEFAULT_TODAY=[["Reply to WhatsApp buyers",true],["Update listing photos",true],["Print shipping labels (3)",false],["Check payout",false],["Follow up on tracking",false]];
+const OLD_DEFAULT_TEMPLATES=[["Shipping update","Your order is on its way. Thank you for shopping with us!"],["New buyer message","Hi! Thanks for your order. How can I help you?"],["Return / Refund reply","We can help with that. Please share your order number."]];
+function migratePresetAndDefaults(){
+ if(state.preset==="seller")state.preset="everyday";
+ if(!PRESETS[state.preset])state.preset="everyday";
+ try{
+  if(Array.isArray(state.today)&&state.today.length===OLD_DEFAULT_TODAY.length&&
+     state.today.every((t,i)=>t&&t.text===OLD_DEFAULT_TODAY[i][0]&&!!t.done===OLD_DEFAULT_TODAY[i][1]))
+    state.today=defaults().today;
+  if(Array.isArray(state.templates)&&state.templates.length===OLD_DEFAULT_TEMPLATES.length&&
+     state.templates.every((t,i)=>t&&t.title===OLD_DEFAULT_TEMPLATES[i][0]&&t.body===OLD_DEFAULT_TEMPLATES[i][1]))
+    state.templates=defaults().templates;
+ }catch(e){}}
 function migrateDefaultGroups(){
  try{
   const g=state.groups;
@@ -40,8 +54,8 @@ function migrateDefaultGroups(){
     grp&&grp.name===OLD_DEFAULT_GROUPS[i][0]&&Array.isArray(grp.items)&&
     grp.items.length===OLD_DEFAULT_GROUPS[i][1].length&&
     grp.items.every((it,j)=>it&&it.name===OLD_DEFAULT_GROUPS[i][1][j]));
-  if(untouched){state.groups=JSON.parse(JSON.stringify(PRESETS.seller.groups));
-   if(state.message==="Here's your day, ready to sell. Let's make it count.")state.message=PRESETS.seller.message;
+  if(untouched){state.groups=JSON.parse(JSON.stringify(PRESETS.everyday.groups));
+   if(state.message==="Here's your day, ready to sell. Let's make it count.")state.message=PRESETS.everyday.message;
    save();}
  }catch(e){}
 }
@@ -115,6 +129,7 @@ function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"G
  let hh=h%12||12;$("#clockTime").textContent=String(hh).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
  $("#clockAmpm").textContent=h<12?"AM":"PM";
  renderWeather();
+ const pp=$("#profilePreset");if(pp)pp.textContent=PRESET_LABELS[state.preset]||"Everyday";
  $("#footerMode").textContent=(state.theme==="dark"?"Dark":"Light")+" mode";const fti=$("#footerThemeIcon");if(fti)fti.innerHTML=uiIcon(state.theme==="dark"?"moon":"sun",14);
 }
 function applyLook(){document.body.classList.toggle("dark",state.theme==="dark");document.body.dataset.bg=state.bg;
@@ -124,10 +139,12 @@ function applyLook(){document.body.classList.toggle("dark",state.theme==="dark")
  $("#focusPill").hidden=!state.show.focus;$("#groups").hidden=!state.show.groups;$("#addGroupBtn").hidden=!state.show.groups;
  renderClock()}
 function renderChips(){const first=state.groups.flatMap(g=>g.items).slice(0,5);
- $("#quickChips").innerHTML='<span class="chip chip-all">All</span>'+first.map(i=>`<a class="chip" href="${esc(i.url)}"><span class="chip-icon">${tileIconHTML(i.name,i.url)}</span>${esc(i.name)}</a>`).join("")}
+ $("#quickChips").innerHTML='<button type="button" class="chip chip-all active" aria-pressed="true" title="Show all shortcut groups">All</button>'+first.map(i=>`<a class="chip" href="${esc(i.url)}" title="Open ${esc(i.name)}"><span class="chip-icon">${tileIconHTML(i.name,i.url)}</span>${esc(i.name)}</a>`).join("");
+ const all=$("#quickChips .chip-all");
+ if(all)all.onclick=()=>{all.classList.add("active");all.setAttribute("aria-pressed","true");goToSection("#groups","groups")}}
 
 
-const GROUP_ICONS={chat:["#12b76a","message-circle"],sell:["#8b5cf6","shopping-bag"],money:["#0aa36c","circle-dollar-sign"],ship:["#2f7de1","truck"],favorites:["#f08c1e","star"],work:["#2f7de1","briefcase"],fun:["#d94f9e","clapperboard"],class:["#7b4dff","graduation-cap"],study:["#0aa3a3","book-open"],life:["#25a35a","leaf"],essentials:["#5a6b8c","sparkles"]};
+const GROUP_ICONS={chat:["#12b76a","message-circle"],shopping:["#8b5cf6","shopping-bag"],money:["#0aa36c","circle-dollar-sign"],ship:["#2f7de1","truck"],favorites:["#f08c1e","star"],work:["#2f7de1","briefcase"],fun:["#d94f9e","clapperboard"],class:["#7b4dff","graduation-cap"],study:["#0aa3a3","book-open"],life:["#25a35a","leaf"],essentials:["#5a6b8c","sparkles"]};
 /* old saved groups may still carry emoji icons; map them to the professional set */
 const EMOJI_ICON={"💬":"message-circle","🛍️":"shopping-bag","🛍":"shopping-bag","💲":"circle-dollar-sign","🚚":"truck","⭐":"star","💼":"briefcase","🎬":"clapperboard","🎓":"graduation-cap","📚":"book-open","🌿":"leaf","✦":"sparkles","▦":"layout-grid"};
 function groupIconHTML(g){const k=String(g.name||"").trim().toLowerCase();const gi=GROUP_ICONS[k];
@@ -186,7 +203,8 @@ function renderToday(){const list=$("#todayList");list.innerHTML="";
   li.querySelector("button").onclick=()=>{state.today=state.today.filter(x=>x.id!==t.id);save();renderToday()};
   list.appendChild(li)});
  const done=state.today.filter(t=>t.done).length,total=state.today.length,pct=total?Math.round(done/total*100):0;
- $("#todayBar").style.width=pct+"%";$("#todayCount").textContent=done+" of "+total+" done";$("#todayPct").textContent=pct+"%"}
+ $("#todayBar").style.width=pct+"%";$("#todayCount").textContent=done+" of "+total+" done";$("#todayPct").textContent=pct+"%";
+ if(typeof renderBell==="function")renderBell()}
 function renderTemplates(){const list=$("#templateList");list.innerHTML="";
  state.templates.forEach((t,ti)=>{const li=document.createElement("li");
   li.innerHTML=`<span class="t-icon t-icon-${ti%3}">${uiIcon(["message-circle","shopping-bag","undo-2"][ti%3],16)}</span><div class="t-text"><strong>${esc(t.title)}</strong><small>${esc(t.body)}</small></div><button class="copy-btn">${uiIcon("copy",13)}Copy</button><button class="mini-btn" aria-label="Edit template">${uiIcon("pencil",14)}</button><button class="mini-btn" aria-label="Delete template">${uiIcon("x",14)}</button>`;
@@ -219,7 +237,7 @@ searchInput.addEventListener("input",()=>{const q=searchInput.value.trim().toLow
  launcher.hidden=false});
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();searchInput.focus();searchInput.select()}
- if(e.key==="Escape"){launcher.hidden=true;$("#googleApps").hidden=true;$("#customizePanel").hidden=true;closeProfileMenu()}});
+ if(e.key==="Escape"){launcher.hidden=true;$("#googleApps").hidden=true;$("#customizePanel").hidden=true;closeProfileMenu();if(typeof closeBell==="function")closeBell()}});
 searchInput.addEventListener("blur",()=>setTimeout(()=>launcher.hidden=true,180));
 
 
@@ -241,7 +259,6 @@ const panel=$("#customizePanel");
 function togglePanel(force){panel.hidden=force!==undefined?force:!panel.hidden;$("#customizeBtn").setAttribute("aria-expanded",String(!panel.hidden))}
 $("#customizeBtn").onclick=()=>togglePanel();
 $("#customizeClose").onclick=()=>togglePanel(true);
-document.querySelector('[data-open="customize"]').onclick=()=>togglePanel(false);
 $("#footerTheme").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
 function resetAll(){if(confirm("Reset everything to defaults? Your shortcuts, tasks and templates will be replaced.")){state=defaults();save();renderAll();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
@@ -276,10 +293,66 @@ $("#templateForm").onsubmit=e=>{e.preventDefault();const title=$("#templateTitle
 /* Focus timer */
 let focusLeft=25*60,focusTimer=null;
 function drawFocus(){$("#focusTime").textContent=String(Math.floor(focusLeft/60)).padStart(2,"0")+":"+String(focusLeft%60).padStart(2,"0");
- $("#focusToggle").innerHTML=uiIcon(focusTimer?"pause":"play",15)}
+ $("#focusToggle").innerHTML=uiIcon(focusTimer?"pause":"play",15);
+ const bp=$("#bellPanel");if(bp&&!bp.hidden&&typeof renderBell==="function")renderBell()}
 $("#focusToggle").onclick=()=>{if(focusTimer){clearInterval(focusTimer);focusTimer=null}
  else{focusTimer=setInterval(()=>{focusLeft--;if(focusLeft<=0){focusLeft=0;clearInterval(focusTimer);focusTimer=null;toast("Focus session complete")}drawFocus()},1000)}drawFocus()};
 $("#focusReset").onclick=()=>{clearInterval(focusTimer);focusTimer=null;focusLeft=25*60;drawFocus()};
+
+/* v0.2.16: bell, footer links and All chip are real (Omar audit fix).
+   Bell shows only genuine state from this page — remaining Today
+   tasks, focus timer, loaded weather, sign-in — never fake
+   notifications; the orange dot appears only when tasks remain.
+   Footer links each go to their own section; All chip resets to
+   all shortcut groups. */
+function goToSection(sel,showKey){
+ if(showKey&&state.show&&state.show[showKey]===false){state.show[showKey]=true;save();applyLook();syncPanel()}
+ const el=$(sel);if(!el)return;
+ el.scrollIntoView({behavior:"smooth",block:"start"});
+ el.classList.remove("flash-highlight");void el.offsetWidth;el.classList.add("flash-highlight");
+ setTimeout(()=>el.classList.remove("flash-highlight"),1700)}
+function startFocus(){if(!focusTimer)$("#focusToggle").click()}
+document.querySelectorAll("[data-nav]").forEach(b=>{b.onclick=()=>{
+ const k=b.dataset.nav;
+ if(k==="shortcuts")goToSection("#groups","groups");
+ else if(k==="templates")goToSection("#templatesCard","templates");
+ else if(k==="focus"){goToSection("#focusPill","focus");startFocus()}
+ else if(k==="settings")togglePanel(false)}});
+const bellBtn=$("#bellBtn"),bellPanel=$("#bellPanel");
+function closeBell(){if(bellPanel&&!bellPanel.hidden){bellPanel.hidden=true;
+ if(bellBtn)bellBtn.setAttribute("aria-expanded","false")}}
+function renderBell(){
+ const remaining=state.today.filter(t=>!t.done).length,total=state.today.length,done=total-remaining;
+ const dot=$("#bellDot");if(dot)dot.hidden=remaining===0;
+ if(bellBtn)bellBtn.setAttribute("aria-label",remaining?("Notifications, "+remaining+" task"+(remaining===1?"":"s")+" remaining today"):"Notifications");
+ if(!bellPanel)return;
+ const ft=String(Math.floor(focusLeft/60)).padStart(2,"0")+":"+String(focusLeft%60).padStart(2,"0");
+ const focusText=focusTimer?("Running — "+ft+" left"):(focusLeft<25*60?("Paused — "+ft+" left"):"Ready — 25:00 session");
+ const w=state.weather;
+ const weatherText=(w&&typeof w.temp==="number"&&w.city===(state.city||"Your city"))
+   ?(Math.round(w.temp)+"° in "+(state.city||w.city)+", "+((WMO[w.code]||[""])[0]||""))
+   :("Weather for "+(state.city||"your city")+" not loaded yet");
+ const signed=(typeof googleProfile!=="undefined"&&googleProfile);
+ const items=[
+  ["list-checks",remaining?(remaining+" task"+(remaining===1?"":"s")+" left today"):("All "+total+" tasks done"),done+" of "+total+" done","today"],
+  ["timer","Focus timer",focusText,"focus"],
+  ["cloud-sun","Weather",weatherText,"weather"],
+  ["circle-user",signed?("Signed in as "+(googleProfile.name||googleProfile.email)):"Not signed in",signed?(googleProfile.email||"Google account"):"Continue with Google to fill name and photo","profile"]];
+ bellPanel.innerHTML='<div class="bell-head"><strong>Notifications</strong><small>'+(remaining?remaining+" to do today":"All caught up")+'</small></div>'+
+  items.map(([icon,title,sub,act])=>'<button type="button" class="bell-item" role="menuitem" data-bell="'+act+'"><span class="bell-ic">'+uiIcon(icon,17)+'</span><span class="bell-text"><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small></span></button>').join("");
+ bellPanel.querySelectorAll("[data-bell]").forEach(b=>{b.onclick=()=>{
+  const act=b.dataset.bell;closeBell();
+  if(act==="today")goToSection("#todayCard","today");
+  else if(act==="focus"){goToSection("#focusPill","focus");startFocus()}
+  else if(act==="weather")togglePanel(false);
+  else if(act==="profile"){const pb=$("#profileBtn");if(pb)pb.click()}}})}
+if(bellBtn&&bellPanel){
+ bellBtn.onclick=()=>{const open=bellPanel.hidden;
+  if(open){renderBell();$("#googleApps").hidden=true;if(typeof closeProfileMenu==="function")closeProfileMenu()}
+  bellPanel.hidden=!open;bellBtn.setAttribute("aria-expanded",String(open))};
+ document.addEventListener("click",e=>{
+  if(!e.target.isConnected)return;
+  if(!bellPanel.hidden&&!e.target.closest("#bellPanel,#bellBtn"))closeBell()})}
 
 
 /* Real weather via Open-Meteo (free, no API key, CORS-open: no host permission needed) */
@@ -332,7 +405,7 @@ if(locBtn)locBtn.onclick=async()=>{
  }
  go()};
 
-load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();renderProfileMenu();drawFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
+load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();renderBell();renderProfileMenu();drawFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
 
 const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",()=>document.querySelector("#customizeBtn").click());
 

@@ -29,7 +29,7 @@
     "identity.email"
   ],
   "short_name": "My Homepage",
-  "version": "0.2.15",
+  "version": "0.2.16",
   "optional_permissions": [
     "geolocation"
   ],
