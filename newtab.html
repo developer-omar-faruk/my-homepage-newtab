@@ -13,13 +13,12 @@
     <div id="weather" class="weather" title="Weather placeholder — set your city in Customize">
       <span aria-hidden="true">⛅</span><div><strong id="weatherTemp">--°</strong><small id="weatherCity">Your city</small></div>
     </div>
-    <button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
+    <span class="vdiv"></span><button class="icon-btn bell" aria-label="Notifications" title="Notifications">🔔<i></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings">⚙️</button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1.8"/><circle cx="10" cy="3.5" r="1.8"/><circle cx="16.5" cy="3.5" r="1.8"/><circle cx="3.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.5" cy="10" r="1.8"/><circle cx="3.5" cy="16.5" r="1.8"/><circle cx="10" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></g></svg>
     </button>
-    <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false">▦ Customize</button>
+    <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false">▦ Customize ▾</button>
   </div>
-  <div id="googleApps" class="apps-panel glass" hidden role="menu" aria-label="Google apps"></div>
-</header>
+  <div id="googleApps" class="apps-panel glass" hidden role="menu" aria-label="Google apps"></div></header><div class="profile-row"><span class="avatar" id="avatarInitial">O</span><span class="profile-text"><strong id="profileName">Omar</strong><small id="profilePreset">Seller Light</small></span><span class="chev">▾</span></div>
 
 <main class="layout">
   <section class="main-col">
@@ -78,9 +77,9 @@
 </main>
 
 <footer class="footer">
-  <span><strong>My Homepage</strong> · Your personal homepage</span>
-  <nav><button data-open="customize">Customize</button> · <button id="footerTheme">Dark / Light</button> · <button id="footerReset">Reset</button></nav>
-  <span id="footerMode"></span>
+  <span class="foot-brand">✿ <strong>My Homepage</strong> · Your personal seller homepage</span>
+  <nav><button data-open="customize">Shortcuts</button> · <button data-open="customize">Templates</button> · <button data-open="customize">Focus</button> · <button data-open="customize">Settings</button></nav>
+  <span class="foot-mode">☀ Made for sellers · <span id="footerMode"></span> <button id="footerTheme" class="mode-toggle" aria-label="Toggle dark light">●</button></span>
 </footer>
 
 <div id="customizePanel" class="panel glass" hidden role="dialog" aria-label="Customize">

@@ -32,7 +32,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function normUrl(u){u=u.trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return u}
 
 function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
- $("#greeting").textContent=greet+(state.name?", "+state.name:"");
+ $("#greeting").innerHTML=esc(greet)+(state.name?", <span class=\"name-accent\">"+esc(state.name)+"</span>":""); const pn=$("#profileName"); if(pn){pn.textContent=state.name||"You"; $("#avatarInitial").textContent=(state.name||"Y")[0].toUpperCase();}
  $("#dailyMessage").textContent=state.message||"";
  $("#dateLine").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
  $("#todayDate").textContent=now.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
@@ -49,7 +49,7 @@ function applyLook(){document.body.classList.toggle("dark",state.theme==="dark")
  $("#focusPill").hidden=!state.show.focus;$("#groups").hidden=!state.show.groups;$("#addGroupBtn").hidden=!state.show.groups;
  renderClock()}
 function renderChips(){const first=state.groups.flatMap(g=>g.items).slice(0,5);
- $("#quickChips").innerHTML=first.map(i=>`<a class="chip" href="${esc(i.url)}">${esc(i.name)}</a>`).join("")}
+ $("#quickChips").innerHTML='<span class="chip chip-all">All</span>'+first.map(i=>`<a class="chip" href="${esc(i.url)}">${esc(i.name)}</a>`).join("")}
 
 let dragData=null;
 function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
@@ -145,7 +145,7 @@ $("#customizeClose").onclick=()=>togglePanel(true);
 document.querySelector('[data-open="customize"]').onclick=()=>togglePanel(false);
 $("#footerTheme").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
 function resetAll(){if(confirm("Reset everything to defaults? Your shortcuts, tasks and templates will be replaced.")){state=defaults();save();renderAll();toast("Reset done")}}
-$("#resetBtn").onclick=resetAll;$("#footerReset").onclick=resetAll;
+$("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
 $("#addGroupBtn").onclick=()=>{const name=prompt("New group name");if(!name)return;state.groups.push({id:uid(),name:name.trim(),icon:"▦",items:[]});save();renderAll()};
 
 /* Customize bindings */
@@ -183,3 +183,5 @@ $("#focusToggle").onclick=()=>{if(focusTimer){clearInterval(focusTimer);focusTim
 $("#focusReset").onclick=()=>{clearInterval(focusTimer);focusTimer=null;focusLeft=25*60;drawFocus()};
 
 load().then(()=>{renderApps();renderAll();drawFocus();setInterval(renderClock,20000)});
+
+const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",()=>document.querySelector("#customizeBtn").click());
