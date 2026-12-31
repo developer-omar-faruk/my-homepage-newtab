@@ -20,14 +20,14 @@
     "48": "icons/icon48.png"
   },
   "manifest_version": 3,
-  "name": "My Homepage \u2014 New Tab",
+  "name": "My Homepage — New Tab",
   "permissions": [
     "storage",
     "search",
     "favicon"
   ],
   "short_name": "My Homepage",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "optional_permissions": [
     "geolocation"
   ]
