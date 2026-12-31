@@ -343,3 +343,21 @@ body.dark .today-list li,body.dark .template-list li{border:1px solid rgba(160,1
    without forcing the icon column wider */
 .tile-label,.tile>span.tile-label:nth-child(2){width:76px;max-width:76px;flex:none}
 @media(max-width:1400px){.tile-label,.tile>span.tile-label:nth-child(2){width:66px;max-width:66px}}
+
+/* v0.2.5 icons a bit smaller again (Omar: mostly OK, a bit smaller would be
+   better; every time check properly that everything is arranged well).
+   Tile 54->48 desktop, 46->41 at 1366; gaps increased so arrangement
+   breathes. Square rule (width min(--tile,100%) + aspect-ratio 1/1) and
+   card/border/glossy spec unchanged. */
+:root{--tile:48px}
+@media(max-width:1600px){:root{--tile:46px}}
+@media(max-width:1536px){:root{--tile:45px}}
+@media(max-width:1440px){:root{--tile:43px}}
+@media(max-width:1366px){:root{--tile:41px}}
+@media(max-width:1280px){:root{--tile:40px}}
+@media(max-width:1180px){:root{--tile:46px}}
+@media(max-width:600px){:root{--tile:44px}}
+.tiles{gap:22px 14px}
+@media(max-width:1400px){.tiles{gap:20px 12px}}
+@media(max-width:1180px){.tiles{gap:22px 16px}}
+.tile .letter{border-radius:12px;box-shadow:0 5px 14px rgba(31,64,140,.15)}
