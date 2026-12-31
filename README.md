@@ -1,4 +1,4 @@
-# My Homepage — New Tab (v0.2.0)
+# My Homepage — New Tab (v0.2.2)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: no account, no ads, no tracking, no remote code. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -28,7 +28,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - Today to-do list + progress bar
 - Copy Templates — এক click-এ copy
 - Focus timer 25:00
-- আসল brand-style shortcut icon (WhatsApp, Gmail, eBay, PayPal, DHL ইত্যাদি) — সব icon code-এর ভিতরে bundled SVG, কোনো remote request যায় না, offline-এও দেখা যায়। নিজে যোগ করা অজানা site-এর জন্য letter tile
+- আসল brand-style shortcut icon (WhatsApp, Gmail, eBay, PayPal, DHL ইত্যাদি) — সব icon code-এর ভিতরে bundled SVG, কোনো remote request যায় না, offline-এও দেখা যায়। নিজে shortcut যোগ করলেই icon automatically আসে — পরিচিত site-এ bundled brand icon, অন্য site-এ Chrome-এর নিজের favicon (site-এর আসল ছোট icon); নাম খালি রাখলে website-এর নাম থেকে automatically নাম বসে। সব icon-এর height/size এক সমান, সারি ধরে সাজানো
 - আসল weather — Open-Meteo (free, API key লাগে না) থেকে temperature + condition + sunrise/sunset; Customize-এ শহর বদলানো যায়, চাইলে "Use my location" button-এ click করে নিজের location-এর weather (শুধু তখনই location চাওয়া হয়)
 - সব data এই computer-এই save হয় (`chrome.storage.local`)
 
@@ -36,6 +36,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 
 - `storage` — তোমার shortcut, task, template আর settings save রাখার জন্য।
 - `search` — search bar থেকে Chrome-এর নিজের default search engine দিয়ে search করার জন্য (default engine বদলানো হয় না)।
+- `favicon` — তুমি নিজে যে site shortcut হিসেবে যোগ করো, তার আসল icon (favicon) automatically দেখানোর জন্য। Chrome নিজে এই icon দেয় (`/_favicon/` API) — কোনো বাইরের favicon service-এ request যায় না, তোমার shortcut list কারো কাছে পাঠানো হয় না।
 - `geolocation` (optional) — শুধু Customize-এ "Use my location for weather" button-এ click করলে Chrome permission চাইবে; না দিলে শহরের নাম দিয়েই weather চলবে। Location শুধু weather আনার জন্য Open-Meteo-তে পাঠানো হয়, save থাকে এই computer-এই (3 decimal পর্যন্ত round করে)।
 
 Weather-এর জন্য কোনো host permission লাগে না — Open-Meteo CORS-open। শহরের নাম weather খোঁজার জন্য Open-Meteo-তে যায়, আর কিছু বাইরে পাঠানো হয় না।
@@ -43,7 +44,7 @@ Weather-এর জন্য কোনো host permission লাগে না —
 ## Known limits (basic version)
 
 - Weather আসতে internet লাগে; offline হলে শেষ দেখা temperature বা placeholder দেখায়।
-- Shortcut icon হাতে-আঁকা brand-style SVG — আসল logo file নয়, favicon-ও আনা হয় না, যাতে কোনো remote request না যায়।
+- পরিচিত brand icon হাতে-আঁকা brand-style SVG — আসল logo file নয়। অজানা site-এর icon Chrome-এর favicon API থেকে আসে (শুধু extension-এর ভিতরে); web preview-তে সেখানে পরিষ্কার letter tile দেখায়। কোনো remote favicon service ব্যবহার হয় না।
 - Sync নেই — data শুধু এই Chrome profile-এ। Export করে backup রাখা যায়।
 - Popup থেকে preset বদলালে homepage-এর Customize থেকে preset apply করতে হয়।
 

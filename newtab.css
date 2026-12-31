@@ -226,3 +226,24 @@ body.dark .tile:hover{background:rgba(255,255,255,.1)}
  .topbar,.profile-row,.layout,.footer{padding-inline:24px}
  .tile>span:nth-child(2){font-size:9px;max-width:64px;letter-spacing:-.3px}
 }
+
+/* v0.2.2 uniform icon tiles: every icon same height, one by one aligned */
+:root{--tile:64px;--tile-label:16px}
+@media(max-width:1400px){:root{--tile:56px}}
+@media(max-width:1180px){:root{--tile:60px}}
+@media(max-width:600px){:root{--tile:56px}}
+.tiles{grid-auto-rows:calc(var(--tile) + 6px + var(--tile-label) + 8px);align-content:start}
+.tile{height:calc(var(--tile) + 6px + var(--tile-label) + 8px);justify-content:flex-start}
+.tile .letter{width:var(--tile);height:var(--tile);flex:none}
+.tile-label{display:block;width:100%;max-width:88px;height:var(--tile-label);line-height:var(--tile-label);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+@media(max-width:1400px){.tile-label{max-width:68px}}
+/* auto favicon tile (extension only, via Chrome favicon API) */
+.tile .letter.favicon-tile{background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.78));border:1px solid rgba(255,255,255,.7)}
+.tile .letter.favicon-tile img{width:68%;height:68%;object-fit:contain;display:block}
+.chip-icon .letter.favicon-tile{background:#fff}
+.chip-icon .letter.favicon-tile img{width:80%;height:80%;object-fit:contain;display:block}
+.apps-panel .letter.favicon-tile{background:#fff}
+.apps-panel .letter.favicon-tile img{width:68%;height:68%;object-fit:contain;display:block}
+.tile .tile-label{font-size:10.5px;letter-spacing:-.2px;width:78px;max-width:78px}
+.tile>span.tile-label:nth-child(2){flex:none;width:80px;max-width:80px;font-size:10.5px;letter-spacing:-.2px}
+@media(max-width:1400px){.tile>span.tile-label:nth-child(2){width:62px;max-width:62px;font-size:9px}}

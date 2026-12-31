@@ -61,10 +61,25 @@ function brandKey(name,url){
  for(const k in BRAND_ICONS)if(n.includes(k))return k;
  return null;
 }
+/* Auto icon for user-added sites: bundled brand icon first; otherwise, inside
+   the extension, Chrome's own favicon API shows the site's real icon
+   automatically (local, no remote favicon service). On the web preview there
+   is no chrome API, so a clean letter tile is used. If the favicon image
+   fails to load, newtab.js swaps it back to the letter tile (no broken img). */
+function faviconURL(url){
+ try{
+  if(typeof chrome==="undefined"||!chrome.runtime||!chrome.runtime.getURL||!chrome.runtime.id)return null;
+  const u=new URL(url);
+  if(u.protocol!=="http:"&&u.protocol!=="https:")return null;
+  return chrome.runtime.getURL("/_favicon/?pageUrl="+encodeURIComponent(u.href)+"&size=64");
+ }catch(e){return null}
+}
 function tileIconHTML(name,url){
  const key=brandKey(name,url);
  if(key){const b=BRAND_ICONS[key];
   return `<span class="letter brand-tile" style="background:${b.bg};--is:${b.s||80}%">${b.svg}</span>`;}
- const letter=String(name||"?").trim()[0]||"?";
- return `<span class="letter" style="background:${colorFor(name||"?")}">${esc(letter).toUpperCase()}</span>`;
+ const letter=(String(name||"?").trim()[0]||"?").toUpperCase();
+ const fav=faviconURL(url);
+ if(fav)return `<span class="letter favicon-tile"><img class="favicon-img" src="${esc(fav)}" alt="" data-letter="${esc(letter)}" data-color="${colorFor(name||"?")}"></span>`;
+ return `<span class="letter" style="background:${colorFor(name||"?")}">${esc(letter)}</span>`;
 }

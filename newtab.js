@@ -30,6 +30,19 @@ function load(){return new Promise(res=>{if(hasChromeStorage)chrome.storage.loca
 let toastTimer;function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function normUrl(u){u=u.trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return u}
+/* Auto name from domain when user leaves the name empty: youtube.com -> Youtube */
+function nameFromUrl(u){try{const h=new URL(normUrl(u)).hostname.replace(/^www\./,"");
+ const parts=h.split(".").filter(Boolean);
+ const core=parts.length>=2?parts[parts.length-2]:parts[0]||"Site";
+ return core.charAt(0).toUpperCase()+core.slice(1)}catch(e){return"Site"}}
+/* If a site favicon fails to load, swap back to a clean letter tile */
+document.addEventListener("error",e=>{const img=e.target;
+ if(img&&img.classList&&img.classList.contains("favicon-img")){
+  const tile=img.parentElement;if(!tile)return;
+  tile.classList.remove("favicon-tile");
+  tile.style.background=img.dataset.color||"#5a6b8c";
+  tile.textContent=img.dataset.letter||"?";
+ }},true);
 
 function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
  $("#greeting").innerHTML=esc(greet)+(state.name?", <span class=\"name-accent\">"+esc(state.name)+"</span>":""); const pn=$("#profileName"); if(pn){pn.textContent=state.name||"You"; $("#avatarInitial").textContent=(state.name||"Y")[0].toUpperCase();}
@@ -63,17 +76,22 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
   const tiles=card.querySelector(".tiles");
   g.items.forEach(item=>{
    const a=document.createElement("a");a.className="tile";a.href=item.url;a.draggable=true;a.dataset.id=item.id;
-   a.innerHTML=`${tileIconHTML(item.name,item.url)}<span>${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">✎</button><button data-act="del" aria-label="Delete shortcut">✕</button></span>`;
+   a.innerHTML=`${tileIconHTML(item.name,item.url)}<span class="tile-label">${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">✎</button><button data-act="del" aria-label="Delete shortcut">✕</button></span>`;
    a.addEventListener("click",e=>{if(e.target.closest("button"))e.preventDefault()});
-   a.querySelector('[data-act="edit"]').onclick=()=>{const name=prompt("Shortcut name",item.name);if(name===null)return;const url=prompt("Website URL",item.url);if(url===null)return;item.name=name.trim()||item.name;item.url=normUrl(url)||item.url;save();renderAll()};
+   a.querySelector('[data-act="edit"]').onclick=()=>{const name=prompt("Shortcut name (leave empty to auto-fill from website)",item.name);if(name===null)return;const url=prompt("Website URL",item.url);if(url===null)return;item.url=normUrl(url)||item.url;item.name=name.trim()||nameFromUrl(item.url);save();renderAll()};
    a.querySelector('[data-act="del"]').onclick=()=>{if(confirm("Delete shortcut "+item.name+"?")){g.items=g.items.filter(x=>x.id!==item.id);save();renderAll()}};
    a.addEventListener("dragstart",e=>{dragData={type:"item",gid:g.id,id:item.id};e.dataTransfer.effectAllowed="move"});
    a.addEventListener("dragover",e=>{if(dragData&&dragData.type==="item"){e.preventDefault();card.classList.add("drag-over")}});
    a.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
    a.addEventListener("drop",e=>{e.preventDefault();card.classList.remove("drag-over");dropItem(g,item.id)});
    tiles.appendChild(a)});
-  const add=document.createElement("button");add.className="tile add-tile";add.innerHTML=`<span class="letter">+</span><span>Add</span>`;
-  add.onclick=()=>{const name=prompt("Shortcut name (e.g. YouTube)");if(!name)return;const url=prompt("Website URL (e.g. youtube.com)");if(!url)return;g.items.push(S(name.trim(),normUrl(url)));save();renderAll()};
+  const add=document.createElement("button");add.className="tile add-tile";add.innerHTML=`<span class="letter">+</span><span class="tile-label">Add</span>`;
+  add.onclick=()=>{const url=prompt("Website URL (e.g. youtube.com) — its icon will be added automatically");if(!url||!url.trim())return;
+   const finalUrl=normUrl(url);
+   const name=prompt("Shortcut name (leave empty to auto-fill: "+nameFromUrl(finalUrl)+")","");
+   if(name===null)return;
+   const finalName=name.trim()||nameFromUrl(finalUrl);
+   g.items.push(S(finalName,finalUrl));save();renderAll();toast("Added "+finalName+" with its icon")};
   tiles.appendChild(add);
   tiles.addEventListener("dragover",e=>{if(dragData&&dragData.type==="item")e.preventDefault()});
   tiles.addEventListener("drop",e=>{if(e.target===tiles){e.preventDefault();dropItem(g,null)}});
