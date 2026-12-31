@@ -1,4 +1,4 @@
-# My Homepage — New Tab (v0.2.9)
+# My Homepage — New Tab (v0.2.10)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: no account, no ads, no tracking, no remote code. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 

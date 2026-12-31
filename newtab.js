@@ -44,8 +44,30 @@ document.addEventListener("error",e=>{const img=e.target;
   tile.textContent=img.dataset.letter||"?";
  }},true);
 
+/* v0.2.10: greeting name types in letter by letter like a keyboard,
+   soft blinking caret while typing, underline draws when done.
+   Width is reserved by a hidden copy so nothing shifts; the full name
+   stays in the heading aria-label for screen readers. */
+let greetKey=null,typeTimer=null,typeDelay=null;
+function renderGreeting(greet){
+ const el=$("#greeting"),name=(state.name||"").trim(),key=greet+"|"+name;
+ el.setAttribute("aria-label",name?greet+", "+name:greet);
+ if(key===greetKey&&el.querySelector(".name-accent"))return;
+ const first=greetKey===null;greetKey=key;
+ clearInterval(typeTimer);clearTimeout(typeDelay);
+ if(!name){el.innerHTML='<span aria-hidden="true">'+esc(greet)+"</span>";return}
+ el.innerHTML='<span aria-hidden="true">'+esc(greet)+', <span class="name-accent"><span class="name-ghost">'+esc(name)+'</span><span class="name-typed"></span></span></span>';
+ const accent=el.querySelector(".name-accent"),typed=el.querySelector(".name-typed");
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const editing=document.activeElement&&document.activeElement.id==="setName";
+ if(reduced||editing){typed.textContent=name;accent.classList.add("done");return}
+ accent.classList.add("typing");
+ let i=0;const letters=[...name];
+ typeDelay=setTimeout(()=>{typeTimer=setInterval(()=>{i++;typed.textContent=letters.slice(0,i).join("");
+   if(i>=letters.length){clearInterval(typeTimer);accent.classList.remove("typing");accent.classList.add("done")}},80)},first?350:250);
+}
 function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
- $("#greeting").innerHTML=esc(greet)+(state.name?", <span class=\"name-accent\">"+esc(state.name)+"</span>":""); const pn=$("#profileName"); if(pn){pn.textContent=state.name||"You"; $("#avatarInitial").textContent=(state.name||"Y")[0].toUpperCase();}
+ renderGreeting(greet); const pn=$("#profileName"); if(pn){pn.textContent=state.name||"You"; $("#avatarInitial").textContent=(state.name||"Y")[0].toUpperCase();}
  $("#dailyMessage").textContent=state.message||"";
  $("#dateLine").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
  $("#todayDate").textContent=now.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
@@ -272,3 +294,6 @@ if(locBtn)locBtn.onclick=async()=>{
 load().then(()=>{renderApps();renderAll();drawFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
 
 const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",()=>document.querySelector("#customizeBtn").click());
+
+/* After editing the name in Customize, replay the typing once. */
+document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="setName"){greetKey=null;renderClock()}});
