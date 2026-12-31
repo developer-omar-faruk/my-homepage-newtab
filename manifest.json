@@ -26,7 +26,7 @@
     "search"
   ],
   "short_name": "My Homepage",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "optional_permissions": [
     "geolocation"
   ]

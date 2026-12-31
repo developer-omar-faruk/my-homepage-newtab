@@ -13,7 +13,7 @@
     <div id="weather" class="weather" title="Weather — set your city in Customize">
       <span id="weatherIcon" aria-hidden="true">⛅</span><div><strong id="weatherTemp">--°</strong><small id="weatherCity">Your city</small></div>
     </div>
-    <span class="vdiv"></span><button class="icon-btn bell" aria-label="Notifications" title="Notifications">🔔<i></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings">⚙️</button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
+    <span class="vdiv"></span><button class="icon-btn bell" aria-label="Notifications" title="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1.8"/><circle cx="10" cy="3.5" r="1.8"/><circle cx="16.5" cy="3.5" r="1.8"/><circle cx="3.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.5" cy="10" r="1.8"/><circle cx="3.5" cy="16.5" r="1.8"/><circle cx="10" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></g></svg>
     </button>
     <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false">▦ Customize ▾</button>
@@ -35,9 +35,9 @@
     </div>
 
     <form id="searchForm" class="search glass" role="search">
-      <span aria-hidden="true">🔍</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
       <input id="searchInput" type="text" placeholder="Search or enter a URL…" autocomplete="off" aria-label="Search or enter a URL">
-      <kbd>Ctrl K</kbd><button type="button" id="micBtn" class="search-icon-btn" aria-label="Voice search" title="Voice search">🎙️</button><button type="button" id="lensBtn" class="search-icon-btn" aria-label="Search by image" title="Search by image">◎</button>
+      <kbd>Ctrl K</kbd><button type="button" id="micBtn" class="search-icon-btn" aria-label="Voice search" title="Voice search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" id="lensBtn" class="search-icon-btn" aria-label="Search by image" title="Search by image"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.4"/><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" stroke-linecap="round"/></svg></button>
     </form>
     <div id="launcherResults" class="launcher glass" hidden></div>
 

@@ -6,7 +6,7 @@ const colorFor=name=>COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.
 const S=(name,url)=>({id:uid(),name,url});
 const PRESETS={
  seller:{message:"Here's your day, ready to sell. Let's make it count.",groups:[
-  {id:uid(),name:"Chat",icon:"💬",items:[S("WhatsApp","https://web.whatsapp.com"),S("Messenger","https://www.messenger.com"),S("Gmail","https://mail.google.com"),S("Telegram","https://web.telegram.org"),S("Instagram","https://www.instagram.com"),S("Facebook","https://www.facebook.com")]},
+  {id:uid(),name:"Chat",icon:"💬",items:[S("WhatsApp","https://web.whatsapp.com"),S("Messenger","https://www.messenger.com"),S("Gmail","https://mail.google.com"),S("Telegram","https://web.telegram.org"),S("Instagram","https://www.instagram.com"),S("Facebook","https://www.facebook.com"),S("Slack","https://slack.com")]},
   {id:uid(),name:"Sell",icon:"🛍️",items:[S("eBay","https://www.ebay.com"),S("Etsy","https://www.etsy.com"),S("Amazon Seller","https://sellercentral.amazon.com"),S("Shopify","https://www.shopify.com"),S("Printify","https://printify.com"),S("Facebook Page","https://www.facebook.com")]},
   {id:uid(),name:"Money",icon:"💲",items:[S("PayPal","https://www.paypal.com"),S("Wise","https://wise.com"),S("Stripe","https://dashboard.stripe.com"),S("Revolut","https://www.revolut.com"),S("Notion","https://www.notion.so"),S("Sheets","https://sheets.google.com")]},
   {id:uid(),name:"Ship",icon:"🚚",items:[S("DHL","https://www.dhl.com"),S("UPS","https://www.ups.com"),S("FedEx","https://www.fedex.com"),S("USPS","https://www.usps.com"),S("ShipStation","https://www.shipstation.com")]}]},
@@ -50,11 +50,16 @@ function applyLook(){document.body.classList.toggle("dark",state.theme==="dark")
 function renderChips(){const first=state.groups.flatMap(g=>g.items).slice(0,5);
  $("#quickChips").innerHTML='<span class="chip chip-all">All</span>'+first.map(i=>`<a class="chip" href="${esc(i.url)}"><span class="chip-icon">${tileIconHTML(i.name,i.url)}</span>${esc(i.name)}</a>`).join("")}
 
+
+const GROUP_ICONS={chat:["#12b76a",'<path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'],sell:["#8b5cf6",'<path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'],money:["#0aa36c",'<circle cx="12" cy="12" r="8.4" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 6.5v11M14.8 8.6c-.7-.8-1.7-1.2-2.8-1.2-1.6 0-2.8.9-2.8 2.1 0 3 5.7 1.6 5.7 4.3 0 1.3-1.3 2.2-2.9 2.2-1.2 0-2.3-.5-3-1.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'],ship:["#2f7de1",'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" fill="#fff"/><circle cx="17" cy="18" r="1.8" fill="#fff"/>']};
+function groupIconHTML(g){const k=String(g.name||"").trim().toLowerCase();const gi=GROUP_ICONS[k];
+ if(gi)return `<span class="group-icon" style="background:${gi[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${gi[1]}</svg></span>`;
+ return `<span class="group-icon" style="background:var(--card-solid)">${esc(g.icon||"▦")}</span>`}
 let dragData=null;
 function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
  state.groups.forEach((g,gi)=>{
   const card=document.createElement("section");card.className="group glass";card.dataset.gid=g.id;
-  card.innerHTML=`<div class="group-head" draggable="true" title="Drag to move group"><span class="group-icon">${esc(g.icon||"▦")}</span><h3>${esc(g.name)}</h3><span class="count">${g.items.length}</span><button class="mini-btn" data-act="edit-group" aria-label="Rename group">✎</button><button class="mini-btn" data-act="del-group" aria-label="Delete group">🗑</button></div><div class="tiles"></div>`;
+  card.innerHTML=`<div class="group-head" draggable="true" title="Drag to move group">${groupIconHTML(g)}<h3>${esc(g.name)}</h3><span class="count">${g.items.length}</span><button class="mini-btn" data-act="edit-group" aria-label="Rename group">✎</button><button class="mini-btn" data-act="del-group" aria-label="Delete group">🗑</button></div><div class="tiles"></div>`;
   const tiles=card.querySelector(".tiles");
   g.items.forEach(item=>{
    const a=document.createElement("a");a.className="tile";a.href=item.url;a.draggable=true;a.dataset.id=item.id;
