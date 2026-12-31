@@ -1,8 +1,8 @@
-# My Homepage — New Tab (v0.2.16)
+# Daynest — New Tab (v0.2.17)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
-> নাম এখনো ঠিক হয়নি — "My Homepage" শুধু placeholder নাম। পরে Omar নাম ঠিক করলে manifest-এ বদলে দেওয়া হবে।
+> নাম এখন **Daynest** (working name, Omar চাইলে পরে বদলানো যাবে) — sunrise + nest logo সহ। Chrome Web Store-এ publish-এর আগে নামটা আবার check করে নিতে হবে।
 
 ## কীভাবে Chrome-এ চালাবে (Load unpacked)
 
@@ -29,6 +29,9 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - Today to-do list + progress bar
 - Copy Templates — এক click-এ copy
 - Focus timer 25:00
+- Today task-এ tag + time chip (যেমন Messages 9:30 AM); নতুন task যোগ করার সময় tag/time দেওয়া যায়
+- Add/Edit/Delete-এ browser-এর পুরনো popup-এর বদলে glossy in-UI modal
+- উপরের chip click করলে সেই shortcut highlight হয়, বাকিগুলো dim; All click করলে সব আবার দেখায়
 - Bell button-এ আসল notification panel (বাকি Today task, focus, weather, sign-in অবস্থা — ভুয়া notification নেই, task বাকি থাকলেই orange dot); footer link প্রতিটা নিজের section-এ যায়; All chip সব shortcut group দেখায়, পাশের chip গুলো সেই site খোলে
 - সব লেখা normal user-এর জন্য ("Made for everyone"); profile-এর নিচে preset-এর নাম (Everyday/Normal/Student/Minimal) preset বদলালে বদলায়
 - আসল brand-style shortcut icon (WhatsApp, Gmail, eBay, PayPal, DHL ইত্যাদি) — সব icon code-এর ভিতরে bundled SVG, কোনো remote request যায় না, offline-এও দেখা যায়। নিজে shortcut যোগ করলেই icon automatically আসে — পরিচিত site-এ bundled brand icon, অন্য site-এ Chrome-এর নিজের favicon (site-এর আসল ছোট icon); নাম খালি রাখলে website-এর নাম থেকে automatically নাম বসে। সব icon-এর height/size এক সমান, সারি ধরে সাজানো

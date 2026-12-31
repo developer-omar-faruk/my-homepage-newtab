@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"Omar",message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:true},{id:uid(),text:"Check today's calendar",done:true},{id:uid(),text:"Finish one important task",done:false},{id:uid(),text:"Take a short walk",done:false},{id:uid(),text:"Plan tomorrow",done:false}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function defaults(){return{name:"Omar",message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:true,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:true,tag:"Calendar",time:"11:00 AM"},{id:uid(),text:"Finish one important task",done:false,tag:"Work",time:"2:00 PM"},{id:uid(),text:"Take a short walk",done:false,tag:"Health",time:"5:30 PM"},{id:uid(),text:"Plan tomorrow",done:false,tag:"Plan",time:"8:00 PM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -35,6 +35,7 @@ function load(){return new Promise(res=>{if(hasChromeStorage)chrome.storage.loca
 const OLD_DEFAULT_GROUPS=[["Chat",["WhatsApp","Messenger","Gmail","Telegram","Instagram","Facebook","Slack"]],["Sell",["eBay","Etsy","Amazon Seller","Shopify","Printify","Facebook Page"]],["Money",["PayPal","Wise","Stripe","Revolut","Notion","Sheets"]],["Ship",["DHL","UPS","FedEx","USPS","ShipStation"]]];
 const PRESET_LABELS={everyday:"Everyday",normal:"Normal",student:"Student",minimal:"Minimal"};
 const OLD_DEFAULT_TODAY=[["Reply to WhatsApp buyers",true],["Update listing photos",true],["Print shipping labels (3)",false],["Check payout",false],["Follow up on tracking",false]];
+const PREV_DEFAULT_TODAY=[["Reply to messages",true],["Check today's calendar",true],["Finish one important task",false],["Take a short walk",false],["Plan tomorrow",false]];
 const OLD_DEFAULT_TEMPLATES=[["Shipping update","Your order is on its way. Thank you for shopping with us!"],["New buyer message","Hi! Thanks for your order. How can I help you?"],["Return / Refund reply","We can help with that. Please share your order number."]];
 function migratePresetAndDefaults(){
  if(state.preset==="seller")state.preset="everyday";
@@ -42,6 +43,9 @@ function migratePresetAndDefaults(){
  try{
   if(Array.isArray(state.today)&&state.today.length===OLD_DEFAULT_TODAY.length&&
      state.today.every((t,i)=>t&&t.text===OLD_DEFAULT_TODAY[i][0]&&!!t.done===OLD_DEFAULT_TODAY[i][1]))
+    state.today=defaults().today;
+  if(Array.isArray(state.today)&&state.today.length===PREV_DEFAULT_TODAY.length&&
+     state.today.every((t,i)=>t&&t.text===PREV_DEFAULT_TODAY[i][0]&&!!t.done===PREV_DEFAULT_TODAY[i][1]&&!t.tag&&!t.time))
     state.today=defaults().today;
   if(Array.isArray(state.templates)&&state.templates.length===OLD_DEFAULT_TEMPLATES.length&&
      state.templates.every((t,i)=>t&&t.title===OLD_DEFAULT_TEMPLATES[i][0]&&t.body===OLD_DEFAULT_TEMPLATES[i][1]))
@@ -138,10 +142,65 @@ function applyLook(){document.body.classList.toggle("dark",state.theme==="dark")
  $("#weather").hidden=!state.show.weather;$("#todayCard").hidden=!state.show.today;$("#templatesCard").hidden=!state.show.templates;
  $("#focusPill").hidden=!state.show.focus;$("#groups").hidden=!state.show.groups;$("#addGroupBtn").hidden=!state.show.groups;
  renderClock()}
+
+/* v0.2.17: glossy in-UI modal replacing browser prompt/confirm/alert.
+   openModal({title,message,fields,submitLabel,danger}) -> Promise of
+   {fieldName:value} or null when cancelled (Esc / backdrop / Cancel). */
+let modalResolve=null,modalLastFocus=null;
+function closeModal(result){const root=$("#modalRoot");if(root)root.innerHTML="";
+ document.body.classList.remove("modal-open");
+ if(modalLastFocus&&modalLastFocus.focus)try{modalLastFocus.focus()}catch(e){}
+ const r=modalResolve;modalResolve=null;if(r)r(result)}
+function openModal(opts){
+ return new Promise(resolve=>{
+  if(modalResolve)closeModal(null);
+  modalResolve=resolve;modalLastFocus=document.activeElement;
+  const fields=opts.fields||[];
+  const root=$("#modalRoot");
+  root.innerHTML=`<div class="modal-backdrop"><div class="modal glass" role="dialog" aria-modal="true" aria-label="${esc(opts.title)}">
+   <div class="modal-head"><h2>${esc(opts.title)}</h2><button type="button" class="mini-btn" data-modal-cancel aria-label="Close">${uiIcon("x",17)}</button></div>
+   ${opts.message?`<p class="modal-message">${esc(opts.message)}</p>`:""}
+   <form class="modal-form">${fields.map(f=>`<label>${esc(f.label)}<input name="${esc(f.name)}" type="${esc(f.type||"text")}" value="${esc(f.value||"")}" placeholder="${esc(f.placeholder||"")}" ${f.readonly?"readonly":""} autocomplete="off"></label>`).join("")}
+   <div class="modal-actions"><button type="button" class="modal-cancel" data-modal-cancel>Cancel</button>
+   <button type="submit" class="modal-submit${opts.danger?" danger-solid":""}">${esc(opts.submitLabel||"Save")}</button></div></form></div></div>`;
+  document.body.classList.add("modal-open");
+  const backdrop=root.querySelector(".modal-backdrop"),form=root.querySelector("form");
+  backdrop.addEventListener("mousedown",e=>{if(e.target===backdrop)closeModal(null)});
+  root.querySelectorAll("[data-modal-cancel]").forEach(b=>b.onclick=()=>closeModal(null));
+  form.onsubmit=e=>{e.preventDefault();const out={};
+   fields.forEach(f=>{out[f.name]=form.elements[f.name].value});closeModal(out)};
+  form.addEventListener("keydown",e=>{
+   if(e.key==="Escape"){e.preventDefault();closeModal(null)}
+   if(e.key==="Tab"){const els=[...root.querySelectorAll("input,button")].filter(el=>!el.disabled);
+    if(!els.length)return;const first=els[0],last=els[els.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+  const firstInput=form.querySelector("input:not([readonly])")||form.querySelector(".modal-submit");
+  setTimeout(()=>{if(firstInput){firstInput.focus();if(firstInput.select)firstInput.select()}},30);
+ })}
+async function confirmModal(title,message,submitLabel){
+ const r=await openModal({title,message,submitLabel:submitLabel||"Delete",danger:true});return r!==null}
+
+let chipFilter=null;
+function applyChipFilter(){
+ document.querySelectorAll("#groups .group").forEach(card=>{
+  let anyMatch=false;
+  card.querySelectorAll(".tile[data-id]").forEach(tile=>{
+   const match=!chipFilter||tile.dataset.name===chipFilter;
+   tile.classList.toggle("dim",!match);tile.classList.toggle("match",!!chipFilter&&match);
+   if(match&&chipFilter)anyMatch=true});
+  card.classList.toggle("dim",!!chipFilter&&!anyMatch)});
+ document.querySelectorAll("#quickChips .chip").forEach(c=>{
+  const active=(c.dataset.filter||"")=== (chipFilter||"");
+  c.classList.toggle("active",active);c.setAttribute("aria-pressed",String(active))})}
 function renderChips(){const first=state.groups.flatMap(g=>g.items).slice(0,5);
- $("#quickChips").innerHTML='<button type="button" class="chip chip-all active" aria-pressed="true" title="Show all shortcut groups">All</button>'+first.map(i=>`<a class="chip" href="${esc(i.url)}" title="Open ${esc(i.name)}"><span class="chip-icon">${tileIconHTML(i.name,i.url)}</span>${esc(i.name)}</a>`).join("");
- const all=$("#quickChips .chip-all");
- if(all)all.onclick=()=>{all.classList.add("active");all.setAttribute("aria-pressed","true");goToSection("#groups","groups")}}
+ $("#quickChips").innerHTML='<button type="button" class="chip chip-all" data-filter="" aria-pressed="true" title="Show all shortcuts">All</button>'+first.map(i=>`<button type="button" class="chip" data-filter="${esc(i.name)}" aria-pressed="false" title="Highlight ${esc(i.name)}"><span class="chip-icon">${tileIconHTML(i.name,i.url)}</span>${esc(i.name)}</button>`).join("");
+ document.querySelectorAll("#quickChips .chip").forEach(c=>{c.onclick=()=>{
+  chipFilter=c.dataset.filter||null;applyChipFilter();
+  if(chipFilter){const t=document.querySelector('#groups .tile.match');
+   if(t)t.scrollIntoView({behavior:"smooth",block:"center"})}
+  else goToSection("#groups","groups")}});
+ applyChipFilter()}
 
 
 const GROUP_ICONS={chat:["#12b76a","message-circle"],shopping:["#8b5cf6","shopping-bag"],money:["#0aa36c","circle-dollar-sign"],ship:["#2f7de1","truck"],favorites:["#f08c1e","star"],work:["#2f7de1","briefcase"],fun:["#d94f9e","clapperboard"],class:["#7b4dff","graduation-cap"],study:["#0aa3a3","book-open"],life:["#25a35a","leaf"],essentials:["#5a6b8c","sparkles"]};
@@ -158,22 +217,20 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
   card.innerHTML=`<div class="group-head" draggable="true" title="Drag to move group">${groupIconHTML(g)}<h3>${esc(g.name)}</h3><span class="count">${g.items.length}</span><span class="group-grip" aria-hidden="true">${uiIcon("grip-vertical",15)}</span><button class="mini-btn" data-act="edit-group" aria-label="Rename group">${uiIcon("pencil",14)}</button><button class="mini-btn" data-act="del-group" aria-label="Delete group">${uiIcon("trash-2",14)}</button></div><div class="tiles"></div>`;
   const tiles=card.querySelector(".tiles");
   g.items.forEach(item=>{
-   const a=document.createElement("a");a.className="tile";a.href=item.url;a.draggable=true;a.dataset.id=item.id;
+   const a=document.createElement("a");a.className="tile";a.href=item.url;a.draggable=true;a.dataset.id=item.id;a.dataset.name=item.name;
    a.innerHTML=`${tileIconHTML(item.name,item.url)}<span class="tile-label">${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">${uiIcon("pencil",11)}</button><button data-act="del" aria-label="Delete shortcut">${uiIcon("x",11)}</button></span>`;
    a.addEventListener("click",e=>{if(e.target.closest("button"))e.preventDefault()});
-   a.querySelector('[data-act="edit"]').onclick=()=>{const name=prompt("Shortcut name (leave empty to auto-fill from website)",item.name);if(name===null)return;const url=prompt("Website URL",item.url);if(url===null)return;item.url=normUrl(url)||item.url;item.name=name.trim()||nameFromUrl(item.url);save();renderAll()};
-   a.querySelector('[data-act="del"]').onclick=()=>{if(confirm("Delete shortcut "+item.name+"?")){g.items=g.items.filter(x=>x.id!==item.id);save();renderAll()}};
+   a.querySelector('[data-act="edit"]').onclick=async()=>{const r=await openModal({title:"Edit shortcut",submitLabel:"Save",fields:[{name:"url",label:"Website URL",value:item.url,placeholder:"youtube.com"},{name:"name",label:"Name (empty = auto from website)",value:item.name}]});if(!r)return;item.url=normUrl(r.url)||item.url;item.name=r.name.trim()||nameFromUrl(item.url);save();renderAll()};
+   a.querySelector('[data-act="del"]').onclick=async()=>{if(await confirmModal("Delete shortcut","Delete "+item.name+" from "+g.name+"?")){g.items=g.items.filter(x=>x.id!==item.id);save();renderAll()}};
    a.addEventListener("dragstart",e=>{dragData={type:"item",gid:g.id,id:item.id};e.dataTransfer.effectAllowed="move"});
    a.addEventListener("dragover",e=>{if(dragData&&dragData.type==="item"){e.preventDefault();card.classList.add("drag-over")}});
    a.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
    a.addEventListener("drop",e=>{e.preventDefault();card.classList.remove("drag-over");dropItem(g,item.id)});
    tiles.appendChild(a)});
   const add=document.createElement("button");add.className="tile add-tile";add.innerHTML=`<span class="letter add-letter">${uiIcon("plus",20)}</span><span class="tile-label">Add</span>`;
-  add.onclick=()=>{const url=prompt("Website URL (e.g. youtube.com) — its icon will be added automatically");if(!url||!url.trim())return;
-   const finalUrl=normUrl(url);
-   const name=prompt("Shortcut name (leave empty to auto-fill: "+nameFromUrl(finalUrl)+")","");
-   if(name===null)return;
-   const finalName=name.trim()||nameFromUrl(finalUrl);
+  add.onclick=async()=>{const r=await openModal({title:"Add shortcut to "+g.name,submitLabel:"Add",message:"Its icon will be added automatically.",fields:[{name:"url",label:"Website URL",placeholder:"youtube.com"},{name:"name",label:"Name (empty = auto from website)",placeholder:"Auto"}]});
+   if(!r||!r.url.trim())return;const finalUrl=normUrl(r.url);
+   const finalName=r.name.trim()||nameFromUrl(finalUrl);
    g.items.push(S(finalName,finalUrl));save();renderAll();toast("Added "+finalName+" with its icon")};
   tiles.appendChild(add);
   tiles.addEventListener("dragover",e=>{if(dragData&&dragData.type==="item")e.preventDefault()});
@@ -184,8 +241,8 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
   card.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
   card.addEventListener("drop",e=>{if(dragData&&dragData.type==="group"){e.preventDefault();card.classList.remove("drag-over");
     const from=state.groups.findIndex(x=>x.id===dragData.gid),to=gi;const[moved]=state.groups.splice(from,1);state.groups.splice(to,0,moved);dragData=null;save();renderAll()}});
-  card.querySelector('[data-act="edit-group"]').onclick=()=>{const name=prompt("Group name",g.name);if(name){g.name=name.trim();save();renderAll()}};
-  card.querySelector('[data-act="del-group"]').onclick=()=>{if(confirm("Delete group "+g.name+" and its shortcuts?")){state.groups=state.groups.filter(x=>x.id!==g.id);save();renderAll()}};
+  card.querySelector('[data-act="edit-group"]').onclick=async()=>{const r=await openModal({title:"Rename group",submitLabel:"Save",fields:[{name:"name",label:"Group name",value:g.name}]});if(r&&r.name.trim()){g.name=r.name.trim();save();renderAll()}};
+  card.querySelector('[data-act="del-group"]').onclick=async()=>{if(await confirmModal("Delete group","Delete "+g.name+" and its "+g.items.length+" shortcuts?")){state.groups=state.groups.filter(x=>x.id!==g.id);save();renderAll()}};
   wrap.appendChild(card)});
  renderChips()}
 function dropItem(targetGroup,beforeId){if(!dragData||dragData.type!=="item")return;
@@ -198,7 +255,7 @@ function dropItem(targetGroup,beforeId){if(!dragData||dragData.type!=="item")ret
 
 function renderToday(){const list=$("#todayList");list.innerHTML="";
  state.today.forEach(t=>{const li=document.createElement("li");if(t.done)li.className="done";
-  li.innerHTML=`<input type="checkbox" ${t.done?"checked":""} aria-label="Mark done"><span>${esc(t.text)}</span><button class="mini-btn" aria-label="Delete task">${uiIcon("x",14)}</button>`;
+  li.innerHTML=`<input type="checkbox" ${t.done?"checked":""} aria-label="Mark done"><span class="today-text">${esc(t.text)}</span>${t.tag?`<span class="today-chip today-tag">${esc(t.tag)}</span>`:""}${t.time?`<span class="today-chip today-time">${esc(t.time)}</span>`:""}<button class="mini-btn" aria-label="Delete task">${uiIcon("x",14)}</button>`;
   li.querySelector("input").onchange=e=>{t.done=e.target.checked;save();renderToday()};
   li.querySelector("button").onclick=()=>{state.today=state.today.filter(x=>x.id!==t.id);save();renderToday()};
   list.appendChild(li)});
@@ -209,9 +266,9 @@ function renderTemplates(){const list=$("#templateList");list.innerHTML="";
  state.templates.forEach((t,ti)=>{const li=document.createElement("li");
   li.innerHTML=`<span class="t-icon t-icon-${ti%3}">${uiIcon(["message-circle","shopping-bag","undo-2"][ti%3],16)}</span><div class="t-text"><strong>${esc(t.title)}</strong><small>${esc(t.body)}</small></div><button class="copy-btn">${uiIcon("copy",13)}Copy</button><button class="mini-btn" aria-label="Edit template">${uiIcon("pencil",14)}</button><button class="mini-btn" aria-label="Delete template">${uiIcon("x",14)}</button>`;
   const[copy,edit,del]=li.querySelectorAll("button");
-  copy.onclick=async()=>{try{await navigator.clipboard.writeText(t.body);toast("Copied: "+t.title)}catch(e){prompt("Copy this text:",t.body)}};
-  edit.onclick=()=>{const title=prompt("Template title",t.title);if(title===null)return;const body=prompt("Template text",t.body);if(body===null)return;t.title=title;t.body=body;save();renderTemplates()};
-  del.onclick=()=>{if(confirm("Delete template "+t.title+"?")){state.templates=state.templates.filter(x=>x.id!==t.id);save();renderTemplates()}};
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(t.body);toast("Copied: "+t.title)}catch(e){await openModal({title:"Copy this text",submitLabel:"Done",fields:[{name:"body",label:t.title,value:t.body,readonly:true}]})}};
+  edit.onclick=async()=>{const r=await openModal({title:"Edit template",submitLabel:"Save",fields:[{name:"title",label:"Title",value:t.title},{name:"body",label:"Text to copy",value:t.body}]});if(!r)return;t.title=r.title.trim()||t.title;t.body=r.body;save();renderTemplates()};
+  del.onclick=async()=>{if(await confirmModal("Delete template","Delete \u201c"+t.title+"\u201d?")){state.templates=state.templates.filter(x=>x.id!==t.id);save();renderTemplates()}};
   list.appendChild(li)})}
 function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a href="${u}" role="menuitem">${tileIconHTML(n,u).replace('class="letter','class="letter app-letter')}${n}</a>`).join("")}
 function syncPanel(){$("#setName").value=state.name;$("#setMessage").value=state.message;$("#setCity").value=state.city;
@@ -237,7 +294,7 @@ searchInput.addEventListener("input",()=>{const q=searchInput.value.trim().toLow
  launcher.hidden=false});
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();searchInput.focus();searchInput.select()}
- if(e.key==="Escape"){launcher.hidden=true;$("#googleApps").hidden=true;$("#customizePanel").hidden=true;closeProfileMenu();if(typeof closeBell==="function")closeBell()}});
+ if(e.key==="Escape"){if(modalResolve){closeModal(null);return}launcher.hidden=true;$("#googleApps").hidden=true;$("#customizePanel").hidden=true;closeProfileMenu();if(typeof closeBell==="function")closeBell()}});
 searchInput.addEventListener("blur",()=>setTimeout(()=>launcher.hidden=true,180));
 
 
@@ -260,9 +317,9 @@ function togglePanel(force){panel.hidden=force!==undefined?force:!panel.hidden;$
 $("#customizeBtn").onclick=()=>togglePanel();
 $("#customizeClose").onclick=()=>togglePanel(true);
 $("#footerTheme").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
-function resetAll(){if(confirm("Reset everything to defaults? Your shortcuts, tasks and templates will be replaced.")){state=defaults();save();renderAll();toast("Reset done")}}
+async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;save();renderAll();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
-$("#addGroupBtn").onclick=()=>{const name=prompt("New group name");if(!name)return;state.groups.push({id:uid(),name:name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
+$("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",submitLabel:"Add group",fields:[{name:"name",label:"Group name",placeholder:"e.g. Study"}]});if(!r||!r.name.trim())return;state.groups.push({id:uid(),name:r.name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
 
 /* Customize bindings */
 $("#setName").oninput=e=>{state.name=e.target.value;save();renderClock()};
@@ -275,18 +332,22 @@ $("#setBgFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new 
  r.onload=()=>{state.customBg=r.result;state.bg="custom";save();renderAll();toast("Background saved on this computer")};r.readAsDataURL(f)};
 [["showToday","today"],["showTemplates","templates"],["showWeather","weather"],["showFocus","focus"],["showGroups","groups"]]
  .forEach(([id,key])=>{$("#"+id).onchange=e=>{state.show[key]=e.target.checked;save();applyLook()}});
-$("#setPreset").onchange=e=>{const p=e.target.value;if(!confirm("Switch preset? Shortcut groups will be replaced. Tasks and templates stay.")){e.target.value=state.preset;return}
+$("#setPreset").onchange=async e=>{const p=e.target.value;if(!(await confirmModal("Switch preset","Shortcut groups will be replaced. Tasks and templates stay.","Switch"))){e.target.value=state.preset;return}
  state.preset=p;state.groups=JSON.parse(JSON.stringify(PRESETS[p].groups));state.message=PRESETS[p].message;
  if(p==="minimal"){state.show.today=false;state.show.templates=false}else{state.show.today=true;state.show.templates=true}
  save();renderAll();toast("Preset applied")};
 $("#exportBtn").onclick=()=>{const clean={...state};delete clean.googleProfile;delete clean.authToken;delete clean.token;const blob=new Blob([JSON.stringify(clean,null,2)],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-homepage-settings.json";a.click();URL.revokeObjectURL(a.href)};
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="daynest-settings.json";a.click();URL.revokeObjectURL(a.href)};
 $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);save();renderAll();toast("Settings imported")}catch(err){alert("This file is not a valid settings file.")}};r.readAsText(f)};
+ r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);save();renderAll();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
 
 /* Today + templates forms */
+function fmtTime(v){if(!v)return"";const[h,m]=v.split(":").map(Number);if(isNaN(h))return v;
+ const ap=h<12?"AM":"PM";return ((h%12)||12)+":"+String(m||0).padStart(2,"0")+" "+ap}
 $("#todayForm").onsubmit=e=>{e.preventDefault();const v=$("#todayInput").value.trim();if(!v)return;
- state.today.push({id:uid(),text:v,done:false});$("#todayInput").value="";save();renderToday()};
+ const tag=$("#todayTag").value.trim(),time=fmtTime($("#todayTime").value);
+ state.today.push({id:uid(),text:v,done:false,...(tag?{tag}:{}),...(time?{time}:{})});
+ $("#todayInput").value="";$("#todayTag").value="";$("#todayTime").value="";save();renderToday()};
 $("#templateForm").onsubmit=e=>{e.preventDefault();const title=$("#templateTitle").value.trim(),body=$("#templateBody").value.trim();
  if(!title||!body)return;state.templates.push({id:uid(),title,body});$("#templateTitle").value="";$("#templateBody").value="";save();renderTemplates()};
 

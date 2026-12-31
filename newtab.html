@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>New Tab</title>
+<title>Daynest — New Tab</title>
+<link rel="icon" href="icons/icon32.png">
 <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
@@ -64,7 +65,7 @@
       <div class="progress"><div id="todayBar"></div></div>
       <p class="progress-text"><span id="todayCount"></span><span id="todayPct"></span></p>
       <ul id="todayList" class="today-list"></ul>
-      <form id="todayForm" class="inline-form"><input id="todayInput" placeholder="Add a task…" aria-label="Add a task"><button>Add</button></form>
+      <form id="todayForm" class="inline-form today-form"><input id="todayInput" placeholder="Add a task…" aria-label="Add a task"><input id="todayTag" placeholder="Tag" aria-label="Task tag" maxlength="14"><input id="todayTime" type="time" aria-label="Task time"><button>Add</button></form>
     </section>
 
     <section id="templatesCard" class="card glass" aria-label="Copy templates">
@@ -81,7 +82,7 @@
 </main>
 
 <footer class="footer">
-  <span class="foot-brand"><span class="foot-logo" data-ui-icon="sparkles" data-size="17"></span> <strong>My Homepage</strong> · Your personal homepage</span>
+  <span class="foot-brand"><span class="foot-logo"><svg class="daynest-logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dnGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5cff"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff9a62"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#dnGrad)"/><circle cx="24" cy="21" r="7.5" fill="#fff7e6"/><path d="M10 32c4.5 4.6 9.2 6.8 14 6.8S33.5 36.6 38 32" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M14 27.5c3.2 3.1 6.5 4.6 10 4.6s6.8-1.5 10-4.6" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/></svg></span> <strong>Daynest</strong> · Your personal homepage</span>
   <nav><button type="button" data-nav="shortcuts">Shortcuts</button> · <button type="button" data-nav="templates">Templates</button> · <button type="button" data-nav="focus">Focus</button> · <button type="button" data-nav="settings">Settings</button></nav>
   <span class="foot-mode">Made for everyone · <span id="footerMode"></span> <button id="footerTheme" class="mode-toggle" aria-label="Toggle dark light"><span id="footerThemeIcon"></span></button></span>
 </footer>
@@ -133,6 +134,7 @@
   <p class="muted small">Drag shortcuts and group cards to arrange them. Everything is saved on this computer only.</p>
 </div>
 
+<div id="modalRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="ui-icons.js"></script>
 <script src="brand-icons.js"></script>

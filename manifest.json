@@ -7,12 +7,12 @@
       "48": "icons/icon48.png"
     },
     "default_popup": "popup.html",
-    "default_title": "My Homepage"
+    "default_title": "Daynest"
   },
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
-  "description": "A glossy, customizable new-tab homepage: grouped shortcuts, today list, copy templates, focus timer. Local-first, no ads.",
+  "description": "Daynest: a glossy, customizable new-tab homepage — grouped shortcuts, today list, copy templates, focus timer. Local-first, no ads.",
   "icons": {
     "128": "icons/icon128.png",
     "16": "icons/icon16.png",
@@ -20,7 +20,7 @@
     "48": "icons/icon48.png"
   },
   "manifest_version": 3,
-  "name": "My Homepage — New Tab",
+  "name": "Daynest — New Tab",
   "permissions": [
     "storage",
     "search",
@@ -28,8 +28,8 @@
     "identity",
     "identity.email"
   ],
-  "short_name": "My Homepage",
-  "version": "0.2.16",
+  "short_name": "Daynest",
+  "version": "0.2.17",
   "optional_permissions": [
     "geolocation"
   ],

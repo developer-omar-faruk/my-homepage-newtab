@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>My Homepage</title>
+<html lang="en"><head><meta charset="utf-8"><title>Daynest</title>
 <style>
 body{font-family:system-ui,sans-serif;width:260px;margin:0;padding:18px;color:#14264d;background:linear-gradient(140deg,#eaf2ff,#f6e8ff)}
-h1{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 0 4px}p{color:#5b6b8c;font-size:13px;margin:0 0 14px}
+h1{display:flex;align-items:center;gap:8px;.pop-logo{display:inline-grid}.pop-logo svg{width:26px;height:26px;display:block}font-size:17px;margin:0 0 4px}p{color:#5b6b8c;font-size:13px;margin:0 0 14px}
 button,select{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px;border-radius:12px;border:1px solid rgba(20,38,77,.15);background:#fff;font:inherit;margin-bottom:9px;cursor:pointer}
 .primary{background:#2f5cff;color:#fff;border:0;font-weight:700}
 label{font-size:12px;font-weight:700;color:#5b6b8c}
 </style></head><body>
-<h1><span data-ui-icon="house" data-size="18"></span> My Homepage</h1><p>Your personal new-tab homepage</p>
+<h1><span class="pop-logo"><svg class="daynest-logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="dnGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5cff"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff9a62"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#dnGrad)"/><circle cx="24" cy="21" r="7.5" fill="#fff7e6"/><path d="M10 32c4.5 4.6 9.2 6.8 14 6.8S33.5 36.6 38 32" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M14 27.5c3.2 3.1 6.5 4.6 10 4.6s6.8-1.5 10-4.6" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/></svg></span> Daynest</h1><p>Your personal new-tab homepage</p>
 <button id="open" class="primary"><span data-ui-icon="layout-grid" data-size="16"></span> Open homepage</button>
 <label>Preset<select id="preset">
 <option value="everyday">Everyday</option><option value="normal">Normal</option>

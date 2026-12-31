@@ -644,3 +644,143 @@ body.dark .today-cal:hover{background:rgba(255,255,255,.12)}
 .flash-highlight{animation:flashRing 1.6s ease}
 @keyframes flashRing{0%,55%{box-shadow:0 0 0 3px rgba(47,92,255,.55),0 14px 36px rgba(31,64,140,.18)}100%{box-shadow:0 0 0 0 rgba(47,92,255,0)}}
 @media(prefers-reduced-motion:reduce){.flash-highlight{animation:none;box-shadow:0 0 0 3px rgba(47,92,255,.55)}}
+
+/* v0.2.17 audit fixes: Today tag/time, templates readable, compact
+   layout, glossy modal, footer alignment, chip filter, count B
+   (right edge), Daynest logo. */
+body{display:flex;flex-direction:column;min-height:100dvh}
+.layout{flex:1 0 auto;width:100%}
+.footer{margin-top:auto;width:100%}
+.foot-logo{display:inline-grid}.daynest-logo{width:24px;height:24px;display:block;border-radius:7px}
+/* count at right edge (sample B); hover actions overlay, never push it */
+.group-head{position:relative}
+.group-head h3{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group-head .count{margin-left:auto;flex:none;font-weight:600}
+.group-head .group-grip,.group-head .mini-btn{position:absolute;top:50%;transform:translateY(-50%);
+  background:rgba(255,255,255,.85);border:1px solid rgba(140,170,215,.35);border-radius:8px;z-index:2}
+body.dark .group-head .group-grip,body.dark .group-head .mini-btn{background:rgba(34,46,84,.92)}
+.group-head .group-grip{right:64px;width:26px;height:26px}
+.group-head [data-act="edit-group"]{right:34px}
+.group-head [data-act="del-group"]{right:2px}
+/* chip filter dim/highlight */
+.tile,.group{transition:opacity .2s,filter .2s}
+.tile.dim,.group.dim{opacity:.32;filter:saturate(.55)}
+.tile.match{box-shadow:0 0 0 2px rgba(47,92,255,.65);background:rgba(255,255,255,.55)}
+body.dark .tile.match{background:rgba(255,255,255,.12)}
+.chip.active{background:#16264d;color:#fff;border-color:#16264d;font-weight:600}
+body.dark .chip.active{background:#eef2ff;color:#16264d;border-color:#eef2ff}
+/* Today rows: neat single-line text + tag/time chips */
+.today-list li{gap:8px}
+.today-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.today-list li.done .today-text{text-decoration:line-through;color:var(--muted)}
+.today-chip{flex:none;font-size:10.5px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;white-space:nowrap}
+.today-tag{background:rgba(47,92,255,.14);color:#2f5cff}
+.today-time{background:rgba(139,92,246,.14);color:#7c4dff}
+body.dark .today-tag{background:rgba(126,162,255,.2);color:#a9c2ff}
+body.dark .today-time{background:rgba(180,150,255,.2);color:#cdb8ff}
+.today-form{flex-wrap:wrap}
+.today-form #todayInput{flex:1 1 130px}
+.today-form #todayTag{flex:0 1 74px;min-width:0;padding:10px 9px}
+.today-form #todayTime{flex:0 1 104px;min-width:0;padding:9px 7px;font-size:13px}
+/* Copy Templates: full text wraps cleanly, never cut mid-word */
+.template-list li{align-items:flex-start}
+.template-list .t-text strong,.template-list .t-text small{
+  white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:2;line-clamp:2;overflow-wrap:break-word;line-height:1.35}
+.template-list .copy-btn{margin-top:2px}
+/* glossy modal */
+body.modal-open{overflow:hidden}
+.modal-backdrop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;
+  background:rgba(20,38,77,.34);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal{width:min(400px,100%);padding:22px;border-radius:22px;
+  background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.82));
+  border:1px solid rgba(255,255,255,.8);box-shadow:0 24px 64px rgba(20,38,77,.28),inset 0 1px 0 #fff}
+body.dark .modal{background:linear-gradient(150deg,rgba(42,54,98,.96),rgba(22,30,62,.94));
+  border-color:rgba(160,180,230,.25);box-shadow:0 24px 64px rgba(0,0,0,.5)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h2{margin:0;font-size:18px}
+.modal-message{color:var(--muted);font-size:14px;line-height:1.55;margin:10px 0 0}
+.modal-form{display:grid;gap:13px;margin-top:16px}
+.modal-form label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.modal-cancel,.modal-submit{padding:10px 20px;border-radius:999px;font-weight:600}
+.modal-cancel{border:1px solid var(--line);color:var(--muted)}
+.modal-cancel:hover{color:var(--ink);background:rgba(255,255,255,.55)}
+.modal-submit{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(47,92,255,.32)}
+.modal-submit.danger-solid{background:#d92d20;box-shadow:0 6px 18px rgba(217,45,32,.3)}
+/* compact fit on shorter screens (1366x768): less scroll, templates near fold */
+@media(max-height:860px) and (min-width:981px){
+  .topbar{padding-top:10px;padding-bottom:8px}
+  .date-line{margin-top:8px}
+  h1{font-size:clamp(32px,3.2vw,46px)}
+  .clock{font-size:clamp(34px,3.2vw,46px)}
+  .daily{margin-top:4px;font-size:14px}
+  .search{margin:12px 0 10px;padding:7px 14px 7px 20px}
+  .chips-row{margin-bottom:12px}
+  .group{padding:14px}
+  .group-head{margin-bottom:12px}
+  .tiles{gap:16px 12px}
+  .side-col{padding-top:8px;gap:16px}
+  .card{padding:15px}
+  .today-list li,.template-list li{padding:8px 11px}
+  .progress{margin:10px 0 5px}
+  .layout{padding-bottom:8px}
+  .footer{padding-top:8px;padding-bottom:14px}
+}
+
+/* v0.2.17b row layout fix from screenshot review: Today text readable
+   (wraps cleanly, chips on their own line), template text full width
+   (edit/delete overlay on hover instead of reserving width). */
+.today-list li{flex-wrap:wrap;row-gap:5px;position:relative}
+.today-list li input[type="checkbox"]{margin-top:1px}
+.today-text{flex:1 1 calc(100% - 64px);white-space:normal;overflow:visible;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;
+  overflow-wrap:break-word;line-height:1.35}
+.today-list li .today-chip{margin-left:26px}
+.today-list li .today-chip+.today-chip{margin-left:0}
+.today-list li .mini-btn{position:absolute;top:7px;right:7px;opacity:0;transition:opacity .15s;
+  background:rgba(255,255,255,.85)}
+body.dark .today-list li .mini-btn{background:rgba(34,46,84,.92)}
+.today-list li:hover .mini-btn,.today-list li:focus-within .mini-btn{opacity:1}
+.today-form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.today-form #todayInput{grid-column:1/-1}
+.today-form #todayTag,.today-form #todayTime{width:100%;min-width:0}
+.template-list li{position:relative}
+.template-list .mini-btn{position:absolute;top:7px;background:rgba(255,255,255,.88);
+  border:1px solid rgba(140,170,215,.3);z-index:2}
+body.dark .template-list .mini-btn{background:rgba(34,46,84,.94)}
+.template-list .mini-btn[aria-label="Edit template"]{right:36px}
+.template-list .mini-btn[aria-label="Delete template"]{right:7px}
+.template-list .t-text strong,.template-list .t-text small{-webkit-line-clamp:unset;line-clamp:unset;display:block}
+.template-list .mini-btn,.today-list li .mini-btn,.group-head .mini-btn,.group-head .group-grip{pointer-events:none}
+.template-list li:hover .mini-btn,.template-list li:focus-within .mini-btn,
+.today-list li:hover .mini-btn,.today-list li:focus-within .mini-btn,
+.group:hover .mini-btn,.group:focus-within .mini-btn,
+.group:hover .group-grip,.group:focus-within .group-grip{pointer-events:auto}
+.template-list .mini-btn{top:auto;bottom:7px}
+@media(max-height:1150px) and (min-width:981px){
+  .side-col{gap:16px;padding-top:10px}
+  .card{padding:15px}
+  .today-list,.template-list{gap:7px}
+  .today-list li{padding:7px 11px;row-gap:4px}
+  .template-list li{padding:8px 11px}
+  .today-form input{padding:8px 10px}
+  .today-form button{padding:8px 14px}
+  .progress{margin:10px 0 5px}
+  .add-template{margin-top:8px}
+}
+@media(max-height:860px) and (min-width:981px){
+  .today-list li{padding:6px 10px}
+  .template-list li{padding:7px 10px}
+  .card{padding:13px}
+  .side-col{gap:14px}
+  .group-head{margin-bottom:10px}
+  .tiles{gap:14px 12px}
+}
+.today-list li{display:grid;grid-template-columns:18px auto auto 1fr;column-gap:8px;align-items:center}
+.today-list li input[type="checkbox"]{grid-row:1/span 2}
+.today-text{grid-column:2/-1;min-width:0}
+.today-list li .today-chip{margin-left:0;justify-self:start}
+.today-list li .today-tag{grid-column:2}
+.today-list li .today-time{grid-column:3}
+.topbar{width:100%}
