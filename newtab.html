@@ -11,18 +11,18 @@
 <header class="topbar">
   <div class="top-right">
     <div id="weather" class="weather" title="Weather — set your city in Customize">
-      <span id="weatherIcon" aria-hidden="true">⛅</span><div><strong id="weatherTemp">--°</strong><small id="weatherCity">Your city</small></div>
+      <span id="weatherIcon" aria-hidden="true"></span><div><strong id="weatherTemp">--°</strong><small id="weatherCity">Your city</small></div>
     </div>
-    <span class="vdiv"></span><button class="icon-btn bell" aria-label="Notifications" title="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><i></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
+    <span class="vdiv"></span><button class="icon-btn bell" aria-label="Notifications" title="Notifications"><span data-ui-icon="bell" data-size="20"></span><i></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings"><span data-ui-icon="settings" data-size="20"></span></button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1.8"/><circle cx="10" cy="3.5" r="1.8"/><circle cx="16.5" cy="3.5" r="1.8"/><circle cx="3.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.5" cy="10" r="1.8"/><circle cx="3.5" cy="16.5" r="1.8"/><circle cx="10" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></g></svg>
     </button>
-    <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false">▦ Customize ▾</button>
+    <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false"><span data-ui-icon="sliders-horizontal" data-size="17"></span> Customize <span data-ui-icon="chevron-down" data-size="15"></span></button>
   </div>
-  <div id="googleApps" class="apps-panel glass" hidden role="menu" aria-label="Google apps"></div></header><div class="profile-row"><span class="avatar" id="avatarInitial">O</span><span class="profile-text"><strong id="profileName">Omar</strong><small id="profilePreset">Seller Light</small></span><span class="chev">▾</span></div>
+  <div id="googleApps" class="apps-panel glass" hidden role="menu" aria-label="Google apps"></div></header><div class="profile-row"><span class="avatar" id="avatarInitial">O</span><span class="profile-text"><strong id="profileName">Omar</strong><small id="profilePreset">Seller Light</small></span><span class="chev" data-ui-icon="chevron-down" data-size="16"></span></div>
 
 <main class="layout">
   <section class="main-col">
-    <p class="date-line"><span aria-hidden="true">☀️</span> <span id="dateLine"></span></p>
+    <p class="date-line"><span class="date-icon" data-ui-icon="sun" data-size="16" aria-hidden="true"></span> <span id="dateLine"></span></p>
     <div class="hero-row">
       <div>
         <h1 id="greeting">Good morning</h1>
@@ -35,28 +35,28 @@
     </div>
 
     <form id="searchForm" class="search glass" role="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <span class="search-lead" data-ui-icon="search" data-size="19"></span>
       <input id="searchInput" type="text" placeholder="Search or enter a URL…" autocomplete="off" aria-label="Search or enter a URL">
-      <kbd>Ctrl K</kbd><button type="button" id="micBtn" class="search-icon-btn" aria-label="Voice search" title="Voice search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" id="lensBtn" class="search-icon-btn" aria-label="Search by image" title="Search by image"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.4"/><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" stroke-linecap="round"/></svg></button>
+      <kbd>Ctrl K</kbd><button type="button" id="micBtn" class="search-icon-btn" aria-label="Voice search" title="Voice search"><span data-ui-icon="mic" data-size="18"></span></button><button type="button" id="lensBtn" class="search-icon-btn" aria-label="Search by image" title="Search by image"><span data-ui-icon="scan-search" data-size="18"></span></button>
     </form>
     <div id="launcherResults" class="launcher glass" hidden></div>
 
     <div class="chips-row">
       <div id="quickChips" class="chips"></div>
       <div id="focusPill" class="focus-pill glass">
-        <button id="focusToggle" aria-label="Start or pause focus timer">▶</button>
-        <span>Focus</span><strong id="focusTime">25:00</strong>
-        <button id="focusReset" aria-label="Reset focus timer">↺</button>
+        <button id="focusToggle" aria-label="Start or pause focus timer"></button>
+        <span class="focus-label"><span data-ui-icon="timer" data-size="15"></span>Focus</span><strong id="focusTime">25:00</strong>
+        <button id="focusReset" aria-label="Reset focus timer"><span data-ui-icon="rotate-ccw" data-size="15"></span></button>
       </div>
     </div>
 
     <section id="groups" class="groups" aria-label="Shortcut groups"></section>
-    <button id="addGroupBtn" class="ghost-btn">+ Add group</button>
+    <button id="addGroupBtn" class="ghost-btn"><span data-ui-icon="plus" data-size="16"></span> Add group</button>
   </section>
 
   <aside class="side-col">
     <section id="todayCard" class="card glass" aria-label="Today">
-      <div class="card-head"><h2>Today</h2><span id="todayDate"></span></div>
+      <div class="card-head"><h2><span data-ui-icon="list-checks" data-size="18"></span>Today</h2><span class="card-head-meta"><span id="todayDate"></span><span data-ui-icon="external-link" data-size="14"></span></span></div>
       <div class="progress"><div id="todayBar"></div></div>
       <p class="progress-text"><span id="todayCount"></span><span id="todayPct"></span></p>
       <ul id="todayList" class="today-list"></ul>
@@ -64,10 +64,10 @@
     </section>
 
     <section id="templatesCard" class="card glass" aria-label="Copy templates">
-      <div class="card-head"><h2>Copy Templates</h2></div>
+      <div class="card-head"><h2><span data-ui-icon="copy" data-size="17"></span>Copy Templates</h2></div>
       <p class="muted">Quick replies, one click to copy</p>
       <ul id="templateList" class="template-list"></ul>
-      <details class="add-template"><summary>+ Add template</summary><form id="templateForm" class="template-form">
+      <details class="add-template"><summary><span data-ui-icon="plus" data-size="15"></span> Add template</summary><form id="templateForm" class="template-form">
         <input id="templateTitle" placeholder="Title" aria-label="Template title">
         <input id="templateBody" placeholder="Text to copy…" aria-label="Template text">
         <button>Add template</button>
@@ -77,17 +77,17 @@
 </main>
 
 <footer class="footer">
-  <span class="foot-brand">✿ <strong>My Homepage</strong> · Your personal seller homepage</span>
+  <span class="foot-brand"><span class="foot-logo" data-ui-icon="sparkles" data-size="17"></span> <strong>My Homepage</strong> · Your personal seller homepage</span>
   <nav><button data-open="customize">Shortcuts</button> · <button data-open="customize">Templates</button> · <button data-open="customize">Focus</button> · <button data-open="customize">Settings</button></nav>
-  <span class="foot-mode">☀ Made for sellers · <span id="footerMode"></span> <button id="footerTheme" class="mode-toggle" aria-label="Toggle dark light">●</button></span>
+  <span class="foot-mode">Made for sellers · <span id="footerMode"></span> <button id="footerTheme" class="mode-toggle" aria-label="Toggle dark light"><span id="footerThemeIcon"></span></button></span>
 </footer>
 
 <div id="customizePanel" class="panel glass" hidden role="dialog" aria-label="Customize">
-  <div class="panel-head"><h2>Customize</h2><button id="customizeClose" aria-label="Close customize">✕</button></div>
+  <div class="panel-head"><h2><span data-ui-icon="sliders-horizontal" data-size="19"></span>Customize</h2><button id="customizeClose" class="mini-btn" aria-label="Close customize"><span data-ui-icon="x" data-size="18"></span></button></div>
   <label>Your name <input id="setName" type="text"></label>
   <label>Daily message <input id="setMessage" type="text"></label>
   <label>Weather city <input id="setCity" type="text" placeholder="e.g. Dhaka"></label>
-  <div class="panel-actions"><button id="useLocationBtn" type="button">📍 Use my location for weather</button></div>
+  <div class="panel-actions"><button id="useLocationBtn" type="button"><span data-ui-icon="map-pin" data-size="16"></span> Use my location for weather</button></div>
   <p class="muted small" id="weatherNote">Weather by Open-Meteo (free, no account). Location is only used if you click the button.</p>
   <label>Preset
     <select id="setPreset">
@@ -122,14 +122,15 @@
     <label class="check"><input type="checkbox" id="showGroups"> Shortcut groups</label>
   </fieldset>
   <div class="panel-actions">
-    <button id="exportBtn">Export settings</button>
-    <label class="import-label">Import settings <input id="importFile" type="file" accept="application/json" hidden></label>
-    <button id="resetBtn" class="danger">Reset to defaults</button>
+    <button id="exportBtn"><span data-ui-icon="download" data-size="16"></span> Export settings</button>
+    <label class="import-label"><span data-ui-icon="upload" data-size="16"></span> Import settings <input id="importFile" type="file" accept="application/json" hidden></label>
+    <button id="resetBtn" class="danger"><span data-ui-icon="rotate-ccw" data-size="16"></span> Reset to defaults</button>
   </div>
   <p class="muted small">Drag shortcuts and group cards to arrange them. Everything is saved on this computer only.</p>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="ui-icons.js"></script>
 <script src="brand-icons.js"></script>
 <script src="newtab.js"></script>
 </body>

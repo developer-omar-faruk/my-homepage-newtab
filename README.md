@@ -1,4 +1,4 @@
-# My Homepage — New Tab (v0.2.4)
+# My Homepage — New Tab (v0.2.6)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: no account, no ads, no tracking, no remote code. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -51,3 +51,8 @@ Weather-এর জন্য কোনো host permission লাগে না —
 ## পরে update-এর idea
 
 Bookmark import, workspace (এক click-এ পুরো tab set খোলা), sync/backup, keyboard shortcut আরো, নিজের নাম/logo ঠিক করা, privacy policy + website, তারপর Chrome Web Store publish (developer account + এককালীন fee লাগবে — publish-এর আগে Omar-এর সিদ্ধান্ত)।
+
+## Icon license
+
+- ছোট UI icon (notification bell, settings gear, Customize, search, weather, focus, edit/delete ইত্যাদি): **Lucide** icon set (v0.469.0), ISC License — build-এর সময় download করে `ui-icons.js`-এ bundled করা হয়েছে; runtime-এ কোনো remote request যায় না, offline-এও সব icon দেখা যায়। Lucide copyright: portions held by Cole Bemis 2013-2022 as part of Feather (MIT); all other copyright held by Lucide Contributors 2022. ISC license text: https://lucide.dev/license
+- Brand shortcut icon (WhatsApp, Gmail ইত্যাদি) আগের মতোই bundled brand-style SVG, আসল logo file নয়।

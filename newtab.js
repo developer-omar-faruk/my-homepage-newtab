@@ -6,20 +6,20 @@ const colorFor=name=>COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.
 const S=(name,url)=>({id:uid(),name,url});
 const PRESETS={
  seller:{message:"Here's your day, ready to sell. Let's make it count.",groups:[
-  {id:uid(),name:"Chat",icon:"💬",items:[S("WhatsApp","https://web.whatsapp.com"),S("Messenger","https://www.messenger.com"),S("Gmail","https://mail.google.com"),S("Telegram","https://web.telegram.org"),S("Instagram","https://www.instagram.com"),S("Facebook","https://www.facebook.com"),S("Slack","https://slack.com")]},
-  {id:uid(),name:"Sell",icon:"🛍️",items:[S("eBay","https://www.ebay.com"),S("Etsy","https://www.etsy.com"),S("Amazon Seller","https://sellercentral.amazon.com"),S("Shopify","https://www.shopify.com"),S("Printify","https://printify.com"),S("Facebook Page","https://www.facebook.com")]},
-  {id:uid(),name:"Money",icon:"💲",items:[S("PayPal","https://www.paypal.com"),S("Wise","https://wise.com"),S("Stripe","https://dashboard.stripe.com"),S("Revolut","https://www.revolut.com"),S("Notion","https://www.notion.so"),S("Sheets","https://sheets.google.com")]},
-  {id:uid(),name:"Ship",icon:"🚚",items:[S("DHL","https://www.dhl.com"),S("UPS","https://www.ups.com"),S("FedEx","https://www.fedex.com"),S("USPS","https://www.usps.com"),S("ShipStation","https://www.shipstation.com")]}]},
+  {id:uid(),name:"Chat",icon:"message-circle",items:[S("WhatsApp","https://web.whatsapp.com"),S("Messenger","https://www.messenger.com"),S("Gmail","https://mail.google.com"),S("Telegram","https://web.telegram.org"),S("Instagram","https://www.instagram.com"),S("Facebook","https://www.facebook.com"),S("Slack","https://slack.com")]},
+  {id:uid(),name:"Sell",icon:"shopping-bag",items:[S("eBay","https://www.ebay.com"),S("Etsy","https://www.etsy.com"),S("Amazon Seller","https://sellercentral.amazon.com"),S("Shopify","https://www.shopify.com"),S("Printify","https://printify.com"),S("Facebook Page","https://www.facebook.com")]},
+  {id:uid(),name:"Money",icon:"circle-dollar-sign",items:[S("PayPal","https://www.paypal.com"),S("Wise","https://wise.com"),S("Stripe","https://dashboard.stripe.com"),S("Revolut","https://www.revolut.com"),S("Notion","https://www.notion.so"),S("Sheets","https://sheets.google.com")]},
+  {id:uid(),name:"Ship",icon:"truck",items:[S("DHL","https://www.dhl.com"),S("UPS","https://www.ups.com"),S("FedEx","https://www.fedex.com"),S("USPS","https://www.usps.com"),S("ShipStation","https://www.shipstation.com")]}]},
  normal:{message:"Everything you need, in one calm place.",groups:[
-  {id:uid(),name:"Favorites",icon:"⭐",items:[S("YouTube","https://www.youtube.com"),S("Gmail","https://mail.google.com"),S("Facebook","https://www.facebook.com"),S("WhatsApp","https://web.whatsapp.com")]},
-  {id:uid(),name:"Work",icon:"💼",items:[S("Drive","https://drive.google.com"),S("Docs","https://docs.google.com"),S("Calendar","https://calendar.google.com"),S("GitHub","https://github.com")]},
-  {id:uid(),name:"Fun",icon:"🎬",items:[S("Netflix","https://www.netflix.com"),S("Spotify","https://open.spotify.com"),S("Reddit","https://www.reddit.com")]}]},
+  {id:uid(),name:"Favorites",icon:"star",items:[S("YouTube","https://www.youtube.com"),S("Gmail","https://mail.google.com"),S("Facebook","https://www.facebook.com"),S("WhatsApp","https://web.whatsapp.com")]},
+  {id:uid(),name:"Work",icon:"briefcase",items:[S("Drive","https://drive.google.com"),S("Docs","https://docs.google.com"),S("Calendar","https://calendar.google.com"),S("GitHub","https://github.com")]},
+  {id:uid(),name:"Fun",icon:"clapperboard",items:[S("Netflix","https://www.netflix.com"),S("Spotify","https://open.spotify.com"),S("Reddit","https://www.reddit.com")]}]},
  student:{message:"Small steps every day. You've got this.",groups:[
-  {id:uid(),name:"Class",icon:"🎓",items:[S("Classroom","https://classroom.google.com"),S("Drive","https://drive.google.com"),S("Docs","https://docs.google.com"),S("Calendar","https://calendar.google.com")]},
-  {id:uid(),name:"Study",icon:"📚",items:[S("YouTube","https://www.youtube.com"),S("ChatGPT","https://chatgpt.com"),S("Wikipedia","https://www.wikipedia.org"),S("Translate","https://translate.google.com")]},
-  {id:uid(),name:"Life",icon:"🌿",items:[S("Gmail","https://mail.google.com"),S("WhatsApp","https://web.whatsapp.com"),S("Maps","https://maps.google.com")]}]},
+  {id:uid(),name:"Class",icon:"graduation-cap",items:[S("Classroom","https://classroom.google.com"),S("Drive","https://drive.google.com"),S("Docs","https://docs.google.com"),S("Calendar","https://calendar.google.com")]},
+  {id:uid(),name:"Study",icon:"book-open",items:[S("YouTube","https://www.youtube.com"),S("ChatGPT","https://chatgpt.com"),S("Wikipedia","https://www.wikipedia.org"),S("Translate","https://translate.google.com")]},
+  {id:uid(),name:"Life",icon:"leaf",items:[S("Gmail","https://mail.google.com"),S("WhatsApp","https://web.whatsapp.com"),S("Maps","https://maps.google.com")]}]},
  minimal:{message:"Breathe in. One thing at a time.",groups:[
-  {id:uid(),name:"Essentials",icon:"✦",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
+  {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
 function defaults(){return{name:"Omar",message:PRESETS.seller.message,city:"Dhaka",coords:null,weather:null,preset:"seller",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.seller.groups)),today:[{id:uid(),text:"Reply to WhatsApp buyers",done:true},{id:uid(),text:"Update listing photos",done:true},{id:uid(),text:"Print shipping labels (3)",done:false},{id:uid(),text:"Check payout",done:false},{id:uid(),text:"Follow up on tracking",done:false}],templates:[{id:uid(),title:"Shipping update",body:"Your order is on its way. Thank you for shopping with us!"},{id:uid(),title:"New buyer message",body:"Hi! Thanks for your order. How can I help you?"},{id:uid(),title:"Return / Refund reply",body:"We can help with that. Please share your order number."}]}}
@@ -27,7 +27,7 @@ let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
 function load(){return new Promise(res=>{if(hasChromeStorage)chrome.storage.local.get("state",r=>{if(r&&r.state)state=Object.assign(defaults(),r.state);res()});else{try{const s=localStorage.getItem("my-homepage-state");if(s)state=Object.assign(defaults(),JSON.parse(s))}catch(e){}res()}})}
-let toastTimer;function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
+let toastTimer;function toast(msg){const t=$("#toast");t.innerHTML=uiIcon("circle-check",16)+"<span>"+esc(msg)+"</span>";t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function normUrl(u){u=u.trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return u}
 /* Auto name from domain when user leaves the name empty: youtube.com -> Youtube */
@@ -52,7 +52,7 @@ function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"G
  let hh=h%12||12;$("#clockTime").textContent=String(hh).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
  $("#clockAmpm").textContent=h<12?"AM":"PM";
  renderWeather();
- $("#footerMode").textContent=(state.theme==="dark"?"Dark":"Light")+" mode";
+ $("#footerMode").textContent=(state.theme==="dark"?"Dark":"Light")+" mode";const fti=$("#footerThemeIcon");if(fti)fti.innerHTML=uiIcon(state.theme==="dark"?"moon":"sun",14);
 }
 function applyLook(){document.body.classList.toggle("dark",state.theme==="dark");document.body.dataset.bg=state.bg;
  document.documentElement.style.setProperty("--blur",state.blur+"px");
@@ -64,19 +64,22 @@ function renderChips(){const first=state.groups.flatMap(g=>g.items).slice(0,5);
  $("#quickChips").innerHTML='<span class="chip chip-all">All</span>'+first.map(i=>`<a class="chip" href="${esc(i.url)}"><span class="chip-icon">${tileIconHTML(i.name,i.url)}</span>${esc(i.name)}</a>`).join("")}
 
 
-const GROUP_ICONS={chat:["#12b76a",'<path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'],sell:["#8b5cf6",'<path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'],money:["#0aa36c",'<circle cx="12" cy="12" r="8.4" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 6.5v11M14.8 8.6c-.7-.8-1.7-1.2-2.8-1.2-1.6 0-2.8.9-2.8 2.1 0 3 5.7 1.6 5.7 4.3 0 1.3-1.3 2.2-2.9 2.2-1.2 0-2.3-.5-3-1.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'],ship:["#2f7de1",'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" fill="#fff"/><circle cx="17" cy="18" r="1.8" fill="#fff"/>']};
+const GROUP_ICONS={chat:["#12b76a","message-circle"],sell:["#8b5cf6","shopping-bag"],money:["#0aa36c","circle-dollar-sign"],ship:["#2f7de1","truck"],favorites:["#f08c1e","star"],work:["#2f7de1","briefcase"],fun:["#d94f9e","clapperboard"],class:["#7b4dff","graduation-cap"],study:["#0aa3a3","book-open"],life:["#25a35a","leaf"],essentials:["#5a6b8c","sparkles"]};
+/* old saved groups may still carry emoji icons; map them to the professional set */
+const EMOJI_ICON={"💬":"message-circle","🛍️":"shopping-bag","🛍":"shopping-bag","💲":"circle-dollar-sign","🚚":"truck","⭐":"star","💼":"briefcase","🎬":"clapperboard","🎓":"graduation-cap","📚":"book-open","🌿":"leaf","✦":"sparkles","▦":"layout-grid"};
 function groupIconHTML(g){const k=String(g.name||"").trim().toLowerCase();const gi=GROUP_ICONS[k];
- if(gi)return `<span class="group-icon" style="background:${gi[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${gi[1]}</svg></span>`;
- return `<span class="group-icon" style="background:var(--card-solid)">${esc(g.icon||"▦")}</span>`}
+ const icon=(gi&&gi[1])||(UI_ICONS[g.icon]?g.icon:EMOJI_ICON[g.icon])||"layout-grid";
+ const bg=gi?gi[0]:colorFor(g.name||"Group");
+ return `<span class="group-icon" style="background:${bg}">${uiIcon(icon,19)}</span>`}
 let dragData=null;
 function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
  state.groups.forEach((g,gi)=>{
   const card=document.createElement("section");card.className="group glass";card.dataset.gid=g.id;
-  card.innerHTML=`<div class="group-head" draggable="true" title="Drag to move group">${groupIconHTML(g)}<h3>${esc(g.name)}</h3><span class="count">${g.items.length}</span><button class="mini-btn" data-act="edit-group" aria-label="Rename group">✎</button><button class="mini-btn" data-act="del-group" aria-label="Delete group">🗑</button></div><div class="tiles"></div>`;
+  card.innerHTML=`<div class="group-head" draggable="true" title="Drag to move group">${groupIconHTML(g)}<h3>${esc(g.name)}</h3><span class="count">${g.items.length}</span><span class="group-grip" aria-hidden="true">${uiIcon("grip-vertical",15)}</span><button class="mini-btn" data-act="edit-group" aria-label="Rename group">${uiIcon("pencil",14)}</button><button class="mini-btn" data-act="del-group" aria-label="Delete group">${uiIcon("trash-2",14)}</button></div><div class="tiles"></div>`;
   const tiles=card.querySelector(".tiles");
   g.items.forEach(item=>{
    const a=document.createElement("a");a.className="tile";a.href=item.url;a.draggable=true;a.dataset.id=item.id;
-   a.innerHTML=`${tileIconHTML(item.name,item.url)}<span class="tile-label">${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">✎</button><button data-act="del" aria-label="Delete shortcut">✕</button></span>`;
+   a.innerHTML=`${tileIconHTML(item.name,item.url)}<span class="tile-label">${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">${uiIcon("pencil",11)}</button><button data-act="del" aria-label="Delete shortcut">${uiIcon("x",11)}</button></span>`;
    a.addEventListener("click",e=>{if(e.target.closest("button"))e.preventDefault()});
    a.querySelector('[data-act="edit"]').onclick=()=>{const name=prompt("Shortcut name (leave empty to auto-fill from website)",item.name);if(name===null)return;const url=prompt("Website URL",item.url);if(url===null)return;item.url=normUrl(url)||item.url;item.name=name.trim()||nameFromUrl(item.url);save();renderAll()};
    a.querySelector('[data-act="del"]').onclick=()=>{if(confirm("Delete shortcut "+item.name+"?")){g.items=g.items.filter(x=>x.id!==item.id);save();renderAll()}};
@@ -85,7 +88,7 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
    a.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
    a.addEventListener("drop",e=>{e.preventDefault();card.classList.remove("drag-over");dropItem(g,item.id)});
    tiles.appendChild(a)});
-  const add=document.createElement("button");add.className="tile add-tile";add.innerHTML=`<span class="letter">+</span><span class="tile-label">Add</span>`;
+  const add=document.createElement("button");add.className="tile add-tile";add.innerHTML=`<span class="letter add-letter">${uiIcon("plus",20)}</span><span class="tile-label">Add</span>`;
   add.onclick=()=>{const url=prompt("Website URL (e.g. youtube.com) — its icon will be added automatically");if(!url||!url.trim())return;
    const finalUrl=normUrl(url);
    const name=prompt("Shortcut name (leave empty to auto-fill: "+nameFromUrl(finalUrl)+")","");
@@ -115,15 +118,15 @@ function dropItem(targetGroup,beforeId){if(!dragData||dragData.type!=="item")ret
 
 function renderToday(){const list=$("#todayList");list.innerHTML="";
  state.today.forEach(t=>{const li=document.createElement("li");if(t.done)li.className="done";
-  li.innerHTML=`<input type="checkbox" ${t.done?"checked":""} aria-label="Mark done"><span>${esc(t.text)}</span><button class="mini-btn" aria-label="Delete task">✕</button>`;
+  li.innerHTML=`<input type="checkbox" ${t.done?"checked":""} aria-label="Mark done"><span>${esc(t.text)}</span><button class="mini-btn" aria-label="Delete task">${uiIcon("x",14)}</button>`;
   li.querySelector("input").onchange=e=>{t.done=e.target.checked;save();renderToday()};
   li.querySelector("button").onclick=()=>{state.today=state.today.filter(x=>x.id!==t.id);save();renderToday()};
   list.appendChild(li)});
  const done=state.today.filter(t=>t.done).length,total=state.today.length,pct=total?Math.round(done/total*100):0;
  $("#todayBar").style.width=pct+"%";$("#todayCount").textContent=done+" of "+total+" done";$("#todayPct").textContent=pct+"%"}
 function renderTemplates(){const list=$("#templateList");list.innerHTML="";
- state.templates.forEach(t=>{const li=document.createElement("li");
-  li.innerHTML=`<div class="t-text"><strong>${esc(t.title)}</strong><small>${esc(t.body)}</small></div><button class="copy-btn">Copy</button><button class="mini-btn" aria-label="Edit template">✎</button><button class="mini-btn" aria-label="Delete template">✕</button>`;
+ state.templates.forEach((t,ti)=>{const li=document.createElement("li");
+  li.innerHTML=`<span class="t-icon t-icon-${ti%3}">${uiIcon(["message-circle","shopping-bag","undo-2"][ti%3],16)}</span><div class="t-text"><strong>${esc(t.title)}</strong><small>${esc(t.body)}</small></div><button class="copy-btn">${uiIcon("copy",13)}Copy</button><button class="mini-btn" aria-label="Edit template">${uiIcon("pencil",14)}</button><button class="mini-btn" aria-label="Delete template">${uiIcon("x",14)}</button>`;
   const[copy,edit,del]=li.querySelectorAll("button");
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(t.body);toast("Copied: "+t.title)}catch(e){prompt("Copy this text:",t.body)}};
   edit.onclick=()=>{const title=prompt("Template title",t.title);if(title===null)return;const body=prompt("Template text",t.body);if(body===null)return;t.title=title;t.body=body;save();renderTemplates()};
@@ -179,7 +182,7 @@ document.querySelector('[data-open="customize"]').onclick=()=>togglePanel(false)
 $("#footerTheme").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
 function resetAll(){if(confirm("Reset everything to defaults? Your shortcuts, tasks and templates will be replaced.")){state=defaults();save();renderAll();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
-$("#addGroupBtn").onclick=()=>{const name=prompt("New group name");if(!name)return;state.groups.push({id:uid(),name:name.trim(),icon:"▦",items:[]});save();renderAll()};
+$("#addGroupBtn").onclick=()=>{const name=prompt("New group name");if(!name)return;state.groups.push({id:uid(),name:name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
 
 /* Customize bindings */
 $("#setName").oninput=e=>{state.name=e.target.value;save();renderClock()};
@@ -210,25 +213,24 @@ $("#templateForm").onsubmit=e=>{e.preventDefault();const title=$("#templateTitle
 /* Focus timer */
 let focusLeft=25*60,focusTimer=null;
 function drawFocus(){$("#focusTime").textContent=String(Math.floor(focusLeft/60)).padStart(2,"0")+":"+String(focusLeft%60).padStart(2,"0");
- $("#focusToggle").textContent=focusTimer?"⏸":"▶"}
+ $("#focusToggle").innerHTML=uiIcon(focusTimer?"pause":"play",15)}
 $("#focusToggle").onclick=()=>{if(focusTimer){clearInterval(focusTimer);focusTimer=null}
- else{focusTimer=setInterval(()=>{focusLeft--;if(focusLeft<=0){focusLeft=0;clearInterval(focusTimer);focusTimer=null;toast("Focus session complete 🎉")}drawFocus()},1000)}drawFocus()};
+ else{focusTimer=setInterval(()=>{focusLeft--;if(focusLeft<=0){focusLeft=0;clearInterval(focusTimer);focusTimer=null;toast("Focus session complete")}drawFocus()},1000)}drawFocus()};
 $("#focusReset").onclick=()=>{clearInterval(focusTimer);focusTimer=null;focusLeft=25*60;drawFocus()};
 
 
 /* Real weather via Open-Meteo (free, no API key, CORS-open: no host permission needed) */
-const WMO={0:["Clear","☀️"],1:["Mostly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],45:["Fog","🌫️"],48:["Fog","🌫️"],51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Drizzle","🌦️"],56:["Freezing drizzle","🌧️"],57:["Freezing drizzle","🌧️"],61:["Light rain","🌦️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],66:["Freezing rain","🌧️"],67:["Freezing rain","🌧️"],71:["Light snow","🌨️"],73:["Snow","❄️"],75:["Heavy snow","❄️"],77:["Snow grains","🌨️"],80:["Light showers","🌦️"],81:["Showers","🌧️"],82:["Heavy showers","⛈️"],85:["Snow showers","🌨️"],86:["Snow showers","🌨️"],95:["Thunderstorm","⛈️"],96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]};
+const WMO={0:["Clear","sun"],1:["Mostly clear","cloud-sun"],2:["Partly cloudy","cloud-sun"],3:["Overcast","cloud"],45:["Fog","cloud-fog"],48:["Fog","cloud-fog"],51:["Light drizzle","cloud-drizzle"],53:["Drizzle","cloud-drizzle"],55:["Drizzle","cloud-drizzle"],56:["Freezing drizzle","cloud-rain"],57:["Freezing drizzle","cloud-rain"],61:["Light rain","cloud-rain"],63:["Rain","cloud-rain"],65:["Heavy rain","cloud-rain"],66:["Freezing rain","cloud-rain"],67:["Freezing rain","cloud-rain"],71:["Light snow","cloud-snow"],73:["Snow","snowflake"],75:["Heavy snow","snowflake"],77:["Snow grains","cloud-snow"],80:["Light showers","cloud-rain"],81:["Showers","cloud-rain"],82:["Heavy showers","cloud-lightning"],85:["Snow showers","cloud-snow"],86:["Snow showers","cloud-snow"],95:["Thunderstorm","cloud-lightning"],96:["Thunderstorm","cloud-lightning"],99:["Thunderstorm","cloud-lightning"]};
 function renderWeather(){const w=state.weather,city=state.city||"Your city";
  const now=new Date();
  let sub=now.toLocaleDateString(undefined,{weekday:"long"})+(state.city?" · "+state.city:"");
- if(w&&w.sunrise&&w.sunset)sub="Sunrise "+w.sunrise+" · Sunset "+w.sunset;
- $("#clockSub").textContent=sub;
+ if(w&&w.sunrise&&w.sunset){$("#clockSub").innerHTML=uiIcon("sunrise",14)+" Sunrise "+esc(w.sunrise)+" · "+uiIcon("sunset",14)+" Sunset "+esc(w.sunset)}else{$("#clockSub").textContent=sub}
  if(w&&typeof w.temp==="number"&&w.city===city){
   $("#weatherTemp").textContent=Math.round(w.temp)+"°";
-  $("#weatherIcon").textContent=(WMO[w.code]||["","⛅"])[1];
+  $("#weatherIcon").innerHTML=uiIcon((WMO[w.code]||["","cloud-sun"])[1],26);
   $("#weatherCity").textContent=city+", "+(WMO[w.code]||[""])[0];
  }else{
-  $("#weatherTemp").textContent="--°";$("#weatherIcon").textContent="⛅";
+  $("#weatherTemp").textContent="--°";$("#weatherIcon").innerHTML=uiIcon("cloud-sun",26);
   $("#weatherCity").textContent=state.city?state.city:"Set city in Customize";
  }}
 async function fetchWeather(force){
