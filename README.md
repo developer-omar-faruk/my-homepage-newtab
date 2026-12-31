@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.22)
+# Daynest — New Tab (v0.2.23)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -118,3 +118,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.22
 
 - Settings/Customize-এ নতুন **Background & Themes** section: Light / Dark / Auto theme button, আর thumbnail grid থেকে background বাছাই — gradient/aurora/minimal-এর পাশাপাশি Animal, Nature, Hills, Motivation photo background (extension-এর ভিতরে bundled `backgrounds/*.webp`, offline কাজ করে) ও নিজের ছবি upload. Photo background-এ soft overlay থাকে যাতে লেখা/card পড়া যায়. পছন্দ save থাকে, export/import-এ background id যায় (upload করা ছবি আগের মতোই).
+
+## v0.2.23
+
+- Removed the leftover CSS bubble circle that reappeared in the top-left corner on photo backgrounds; all gradient/photo backgrounds are clean, no bubble/glow orbs anywhere.
