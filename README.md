@@ -1,6 +1,6 @@
-# My Homepage — New Tab (v0.2.11)
+# My Homepage — New Tab (v0.2.12)
 
-A glossy, customizable Chrome new-tab homepage. Local-first: no account, no ads, no tracking, no remote code. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
+A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
 > নাম এখনো ঠিক হয়নি — "My Homepage" শুধু placeholder নাম। পরে Omar নাম ঠিক করলে manifest-এ বদলে দেওয়া হবে।
 
@@ -18,7 +18,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 
 ## Basic version-এ যা আছে
 
-- User-এর নাম ও profile উপরে বামদিকে glass pill-এ; weather, notification, settings, Google apps ও Customize উপরে ডানদিকে
+- User-এর নাম ও profile উপরে বামদিকে (transparent, কোনো background/border নেই); profile-এ click করলে glass profile menu খোলে — **Continue with Google** দিয়ে sign in করলে নাম আর profile photo automatically বসে যায়, greeting-এও প্রথম নাম typing animation-এ আসে; weather, notification, settings, Google apps ও Customize উপরে ডানদিকে
 - সময় অনুযায়ী greeting + নিজের নাম, date, live clock
 - Search bar (Chrome-এর default search engine ব্যবহার করে) + **Ctrl+K** দিয়ে shortcut খোঁজা
 - **Google apps grid (9-dot) button** — Gmail, Drive, Docs, Sheets, Calendar, YouTube, Maps, Photos, Translate, Meet, News, Gemini
@@ -38,15 +38,44 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - `storage` — তোমার shortcut, task, template আর settings save রাখার জন্য।
 - `search` — search bar থেকে Chrome-এর নিজের default search engine দিয়ে search করার জন্য (default engine বদলানো হয় না)।
 - `favicon` — তুমি নিজে যে site shortcut হিসেবে যোগ করো, তার আসল icon (favicon) automatically দেখানোর জন্য। Chrome নিজে এই icon দেয় (`/_favicon/` API) — কোনো বাইরের favicon service-এ request যায় না, তোমার shortcut list কারো কাছে পাঠানো হয় না।
+- `identity` — **Continue with Google** sign-in-এর জন্য। Chrome নিজে Google-এর sign-in/consent window খোলে (`chrome.identity` OAuth); extension কখনো password দেখে না, চায়ও না। Sign in হলে Google থেকে শুধু নাম, email আর profile photo আসে, সেগুলো এই computer-এই save হয়। কোনো token save করা হয় না।
+- `identity.email` — sign in করা Chrome profile-এর email জানার জন্য (profile menu-তে দেখানোর জন্য, আর OAuth setup-এর আগে fallback হিসেবে)।
+- Host permission `https://www.googleapis.com/*` — শুধু Google-এর userinfo endpoint (`/oauth2/v3/userinfo`) থেকে নাম/email/photo আনার জন্য। অন্য কোনো host-এ এই permission দিয়ে request যায় না।
 - `geolocation` (optional) — শুধু Customize-এ "Use my location for weather" button-এ click করলে Chrome permission চাইবে; না দিলে শহরের নাম দিয়েই weather চলবে। Location শুধু weather আনার জন্য Open-Meteo-তে পাঠানো হয়, save থাকে এই computer-এই (3 decimal পর্যন্ত round করে)।
 
 Weather-এর জন্য কোনো host permission লাগে না — Open-Meteo CORS-open। শহরের নাম weather খোঁজার জন্য Open-Meteo-তে যায়, আর কিছু বাইরে পাঠানো হয় না।
+
+## Google sign-in কীভাবে কাজ করে (আর চালু করতে যা লাগবে)
+
+Extension-এ sign-in-এর standard নিয়মই ব্যবহার করা হয়েছে: `chrome.identity` OAuth।
+
+1. Profile-এ click → **Continue with Google**।
+2. Chrome নিজে Google-এর sign-in/consent window খোলে। Password শুধু Google-এর কাছেই যায় — extension কখনো password দেখে না।
+3. রাজি হলে extension Google-এর userinfo থেকে নাম, email, profile photo পায়; নাম/photo উপরে বামদিকে আর greeting-এ automatically বসে যায়। Sign out করলে cached token মুছে যায় আর profile আগের অবস্থায় ফিরে যায়।
+4. Profile তথ্য শুধু এই computer-এ save হয় (`chrome.storage.local`-এর আলাদা key-তে)। Settings **export/import-এ email/photo/token কখনো যায় না** (privacy-র জন্য বাদ রাখা হয়েছে)।
+5. Apple / Microsoft / GitHub sign-in-এর জন্য নিজের backend OAuth server লাগে, তাই menu-তে ওগুলো এখন disabled "coming later" — ভুয়া sign-in বানানো হয়নি।
+6. Web preview (Vercel)-এ sign-in হয় না — সেখানে button click করলে বলা হয় sign-in installed extension-এ কাজ করে।
+
+### চালু করার ধাপ (একবার, free)
+
+এখন `manifest.json`-এ `oauth2.client_id` placeholder আছে (`YOUR_GOOGLE_OAUTH_CLIENT_ID...`), তাই button click করলে "setup pending" message দেখায় — ভাঙা error নয়। আসল sign-in চালু করতে:
+
+1. [Google Cloud Console](https://console.cloud.google.com)-এ free একটা project বানাও (billing লাগবে না)।
+2. **APIs & Services → OAuth consent screen**: External, app-এর নাম আর তোমার email দাও, scopes-এ `openid`, `email`, `profile` রাখো। Test mode-এ থাকলে নিজের Google account-টা test user হিসেবে যোগ করো।
+3. Extension-টা Chrome-এ Load unpacked করে `chrome://extensions` থেকে তার **Extension ID**-টা copy করো। (পরে Chrome Web Store-এ publish হলে store-এর দেওয়া ID ব্যবহার করতে হবে — তখন client ID-ও সেই ID দিয়ে বানাতে হবে।)
+4. **APIs & Services → Credentials → Create credentials → OAuth client ID → Application type: Chrome extension**, Item ID-তে ওই Extension ID বসাও।
+5. পাওয়া client ID-টা `manifest.json`-এর `oauth2.client_id`-তে placeholder-এর জায়গায় বসাও, extension reload করো — ব্যস, Continue with Google আসলভাবে কাজ করবে।
+
+### Chrome sync নিয়ে note
+
+Chrome-এ sign in করা থাকলে `chrome.storage.sync` দিয়ে settings sync করা যায়, কিন্তু sync-এর quota ছোট (মোট ~100KB, প্রতি item ~8KB) — shortcut/task/template সহ পুরো settings JSON সহজেই এর বেশি হয়ে যাবে, তাই জোর করে sync চালু করা হয়নি। পরে চাইলে শুধু ছোট settings (নাম, theme, background পছন্দ) sync করে বড় data local রাখা যেতে পারে — সেটা আলাদা সিদ্ধান্ত।
 
 ## Known limits (basic version)
 
 - Weather আসতে internet লাগে; offline হলে শেষ দেখা temperature বা placeholder দেখায়।
 - পরিচিত brand icon হাতে-আঁকা brand-style SVG — আসল logo file নয়। অজানা site-এর icon Chrome-এর favicon API থেকে আসে (শুধু extension-এর ভিতরে); web preview-তে সেখানে পরিষ্কার letter tile দেখায়। কোনো remote favicon service ব্যবহার হয় না।
-- Sync নেই — data শুধু এই Chrome profile-এ। Export করে backup রাখা যায়।
+- Sync নেই — data শুধু এই Chrome profile-এ (কারণ উপরে Chrome sync note-এ)। Export করে backup রাখা যায়; export-এ Google profile-এর email/photo থাকে না।
+- Google sign-in-এর code তৈরি, কিন্তু Google Cloud OAuth client ID বসানো বাকি (উপরে ধাপগুলো) — ততদিন button-এ "setup pending" message দেখাবে।
 - Popup থেকে preset বদলালে homepage-এর Customize থেকে preset apply করতে হয়।
 
 ## পরে update-এর idea

@@ -90,7 +90,7 @@ function renderGreeting(greet){
  typeTimer=setTimeout(step,START_DELAY_MS);
 }
 function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
- renderGreeting(greet); const pn=$("#profileName"); if(pn){pn.textContent=state.name||"You"; $("#avatarInitial").textContent=(state.name||"Y")[0].toUpperCase();}
+ renderGreeting(greet); renderProfileHead();
  $("#dailyMessage").textContent=state.message||"";
  $("#dateLine").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
  $("#todayDate").textContent=now.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
@@ -201,7 +201,7 @@ searchInput.addEventListener("input",()=>{const q=searchInput.value.trim().toLow
  launcher.hidden=false});
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();searchInput.focus();searchInput.select()}
- if(e.key==="Escape"){launcher.hidden=true;$("#googleApps").hidden=true;$("#customizePanel").hidden=true}});
+ if(e.key==="Escape"){launcher.hidden=true;$("#googleApps").hidden=true;$("#customizePanel").hidden=true;closeProfileMenu()}});
 searchInput.addEventListener("blur",()=>setTimeout(()=>launcher.hidden=true,180));
 
 
@@ -244,10 +244,10 @@ $("#setPreset").onchange=e=>{const p=e.target.value;if(!confirm("Switch preset? 
  state.preset=p;state.groups=JSON.parse(JSON.stringify(PRESETS[p].groups));state.message=PRESETS[p].message;
  if(p==="minimal"){state.show.today=false;state.show.templates=false}else{state.show.today=true;state.show.templates=true}
  save();renderAll();toast("Preset applied")};
-$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+$("#exportBtn").onclick=()=>{const clean={...state};delete clean.googleProfile;delete clean.authToken;delete clean.token;const blob=new Blob([JSON.stringify(clean,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-homepage-settings.json";a.click();URL.revokeObjectURL(a.href)};
 $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{state=Object.assign(defaults(),JSON.parse(r.result));save();renderAll();toast("Settings imported")}catch(err){alert("This file is not a valid settings file.")}};r.readAsText(f)};
+ r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);save();renderAll();toast("Settings imported")}catch(err){alert("This file is not a valid settings file.")}};r.readAsText(f)};
 
 /* Today + templates forms */
 $("#todayForm").onsubmit=e=>{e.preventDefault();const v=$("#todayInput").value.trim();if(!v)return;
@@ -314,7 +314,7 @@ if(locBtn)locBtn.onclick=async()=>{
  }
  go()};
 
-load().then(()=>{renderApps();renderAll();drawFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
+load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();renderProfileMenu();drawFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
 
 const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",()=>document.querySelector("#customizeBtn").click());
 
@@ -327,3 +327,128 @@ document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="setName"){g
  const update=()=>{bar.classList.toggle("scrolled",window.scrollY>8);ticking=false};
  window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
  update()})();
+
+
+/* v0.2.12 Google profile sign-in (Omar: Continue with Google করলে নাম
+   আর profile photo automatically get হয়ে যাবে). Standard Chrome
+   extension practice: chrome.identity OAuth — Google shows its own
+   sign-in/consent, this page never sees or asks for a password, and
+   no token is stored. Only the returned name/email/photo are saved,
+   locally on this computer, in a separate storage key so settings
+   export/import never carries them. Until Omar creates a Google
+   Cloud OAuth client and pastes its client_id into manifest.json
+   (steps in README), the menu shows a friendly "setup pending" note
+   instead of a broken error. Other providers (Apple/Microsoft/
+   GitHub) need a backend OAuth server, so they are shown disabled
+   as "coming later" — never faked. */
+const GOOGLE_PLACEHOLDER_ID="YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com";
+let googleProfile=null;
+const hasIdentity=()=>typeof chrome!=="undefined"&&chrome.identity&&typeof chrome.identity.getAuthToken==="function";
+function manifestClientId(){try{const m=chrome.runtime&&chrome.runtime.getManifest&&chrome.runtime.getManifest();
+ return (m&&m.oauth2&&m.oauth2.client_id)||""}catch(e){return""}}
+function profileStorage(){return (typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local)||null}
+function loadGoogleProfile(){return new Promise(res=>{const store=profileStorage();
+ if(store){store.get("googleProfile",r=>{googleProfile=(r&&r.googleProfile)||null;res()})}
+ else{try{googleProfile=JSON.parse(localStorage.getItem("my-homepage-google-profile")||"null")}catch(e){googleProfile=null}res()}})}
+function saveGoogleProfile(){const store=profileStorage();
+ if(store){if(googleProfile)store.set({googleProfile});else store.remove("googleProfile")}
+ else{try{if(googleProfile)localStorage.setItem("my-homepage-google-profile",JSON.stringify(googleProfile));
+  else localStorage.removeItem("my-homepage-google-profile")}catch(e){}}}
+function renderProfileHead(){const pn=$("#profileName");if(!pn)return;
+ const display=(googleProfile&&googleProfile.name)||state.name||"You";
+ pn.textContent=display;
+ $("#avatarInitial").textContent=(display.trim()[0]||"Y").toUpperCase();
+ const img=$("#avatarPhoto"),pic=googleProfile&&googleProfile.picture;
+ if(pic){if(img.getAttribute("src")!==pic)img.src=pic;img.hidden=false}
+ else{img.hidden=true;img.removeAttribute("src")}}
+const GOOGLE_G_SVG='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.658-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.341-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.658-.389-3.917z"/></svg>';
+function pmAvatarHTML(){const pic=googleProfile&&googleProfile.picture;
+ const name=(googleProfile&&googleProfile.name)||state.name||"You";
+ return '<span class="pm-avatar">'+esc((name.trim()[0]||"Y").toUpperCase())+
+  (pic?'<img src="'+esc(pic)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':"")+"</span>"}
+function renderProfileMenu(){const menu=$("#profileMenu");if(!menu)return;
+ if(googleProfile){
+  menu.innerHTML='<div class="pm-head">'+pmAvatarHTML()+'<div class="pm-who"><strong>'+esc(googleProfile.name||"")+
+   "</strong><small>"+esc(googleProfile.email||"")+'</small></div></div>'+
+   '<p class="pm-note" id="profileNote">Signed in with Google. Your name and photo filled in automatically and are saved on this computer only.</p>'+
+   '<button type="button" class="pm-signout" id="googleSignOutBtn">Sign out</button>';
+  $("#googleSignOutBtn").onclick=signOutGoogle;
+ }else{
+  menu.innerHTML='<div class="pm-head">'+pmAvatarHTML()+'<div class="pm-who"><strong>Welcome</strong>'+
+   "<small>Sign in and your name &amp; photo fill in automatically</small></div></div>"+
+   '<button type="button" class="google-btn" id="googleSignInBtn">'+GOOGLE_G_SVG+"Continue with Google</button>"+
+   '<p class="pm-note" id="profileNote">Google handles the sign-in — this page never asks for or sees your password.</p>'+
+   '<div class="pm-providers" aria-hidden="true"><button type="button" disabled>Apple</button><button type="button" disabled>Microsoft</button><button type="button" disabled>GitHub</button></div>'+
+   '<p class="pm-coming">Other sign-ins coming later</p>';
+  $("#googleSignInBtn").onclick=signInGoogle;
+ }}
+function profileNote(msg){const n=$("#profileNote");if(n)n.textContent=msg}
+function getAuthToken(interactive){return new Promise((resolve,reject)=>{
+ try{const maybe=chrome.identity.getAuthToken({interactive},result=>{
+   const err=chrome.runtime&&chrome.runtime.lastError;
+   if(err){reject(new Error(err.message||"Sign-in was not completed"));return}
+   resolve(typeof result==="string"?result:(result&&result.token)||"")});
+  if(maybe&&typeof maybe.catch==="function")maybe.catch(reject);
+ }catch(e){reject(e)}})}
+function chromeProfileEmail(){return new Promise(res=>{
+ if(!hasIdentity()||typeof chrome.identity.getProfileUserInfo!=="function"){res("");return}
+ try{chrome.identity.getProfileUserInfo({accountStatus:"ANY"},info=>{
+  res((info&&info.email)||"")})}catch(e){res("")}})}
+async function signInGoogle(){
+ if(!hasIdentity()){
+  profileNote("Google sign-in works in the installed Chrome extension. This web preview can't sign you in — install the extension, then use Continue with Google there.");
+  toast("Sign-in works in the installed extension");return}
+ const clientId=manifestClientId();
+ if(!clientId||clientId===GOOGLE_PLACEHOLDER_ID){
+  const email=await chromeProfileEmail();
+  profileNote("Google sign-in setup is pending: a free Google Cloud OAuth client ID still needs to be added (steps are in the README)."+
+   (email?" Your Chrome profile email is "+email+", but name and photo need that setup first.":""));
+  toast("Google sign-in setup is pending");return}
+ const btn=$("#googleSignInBtn");if(btn){btn.disabled=true;btn.lastChild.textContent="Signing in…"}
+ try{
+  const token=await getAuthToken(true);
+  if(!token)throw new Error("No token returned");
+  const resp=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",
+   {headers:{Authorization:"Bearer "+token}});
+  if(!resp.ok)throw new Error("Google profile request failed ("+resp.status+")");
+  const info=await resp.json();
+  const fullName=(info.name||"").trim();
+  const given=(info.given_name||fullName.split(/\s+/)[0]||"").trim();
+  googleProfile={provider:"google",name:fullName||given,givenName:given,
+   email:info.email||"",picture:info.picture||"",signedInAt:Date.now()};
+  saveGoogleProfile();
+  if(given){state.name=given;save();greetKey=null}
+  renderProfileHead();renderProfileMenu();renderClock();syncPanel();
+  toast("Signed in as "+(googleProfile.name||googleProfile.email));
+ }catch(e){
+  renderProfileMenu();
+  profileNote("Sign-in didn't finish. Nothing was saved — you can try Continue with Google again.");
+ }}
+async function signOutGoogle(){
+ try{if(hasIdentity()){
+  try{const token=await getAuthToken(false);
+   if(token&&chrome.identity.removeCachedAuthToken)
+    await new Promise(r=>chrome.identity.removeCachedAuthToken({token},r));
+  }catch(e){/* no cached token: nothing to remove */}
+  if(chrome.identity.clearAllCachedAuthTokens)
+   try{await new Promise(r=>chrome.identity.clearAllCachedAuthTokens(r))}catch(e){}
+ }}catch(e){}
+ googleProfile=null;saveGoogleProfile();
+ state.name=defaults().name;save();greetKey=null;
+ renderProfileHead();renderProfileMenu();renderClock();syncPanel();
+ toast("Signed out")}
+const profileBtn=$("#profileBtn"),profileMenu=$("#profileMenu");
+function closeProfileMenu(){if(profileMenu&&!profileMenu.hidden){profileMenu.hidden=true;
+ profileBtn.setAttribute("aria-expanded","false")}}
+if(profileBtn&&profileMenu){
+ profileBtn.onclick=()=>{const open=profileMenu.hidden;
+  if(open){renderProfileMenu();$("#googleApps").hidden=true}
+  profileMenu.hidden=!open;profileBtn.setAttribute("aria-expanded",String(open))};
+ document.addEventListener("click",e=>{
+  /* sign-in/out re-render the menu mid-click, detaching the target:
+     a detached target was inside the menu, so don't close for it */
+  if(!e.target.isConnected)return;
+  if(!profileMenu.hidden&&!e.target.closest("#profileMenu,#profileBtn"))closeProfileMenu()});
+ const photo=$("#avatarPhoto");
+ if(photo)photo.addEventListener("error",()=>{photo.hidden=true});
+}

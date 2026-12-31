@@ -9,7 +9,7 @@
 <body>
 <div id="bg" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="profile-row" aria-label="Profile"><span class="avatar" id="avatarInitial">O</span><span class="profile-text"><strong id="profileName">Omar</strong><small id="profilePreset">Seller Light</small></span><span class="chev" data-ui-icon="chevron-down" data-size="16"></span></div>
+  <button type="button" class="profile-row" id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Profile menu" title="Profile"><span class="avatar" id="avatarBox"><span id="avatarInitial">O</span><img id="avatarPhoto" alt="" hidden referrerpolicy="no-referrer"></span><span class="profile-text"><strong id="profileName">Omar</strong><small id="profilePreset">Seller Light</small></span><span class="chev" data-ui-icon="chevron-down" data-size="16"></span></button>
   <div class="top-right">
     <div id="weather" class="weather" title="Weather — set your city in Customize">
       <span id="weatherIcon" aria-hidden="true"></span><div><strong id="weatherTemp">--°</strong><small id="weatherCity">Your city</small></div>
@@ -19,6 +19,7 @@
     </button>
     <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false"><span data-ui-icon="sliders-horizontal" data-size="17"></span> Customize <span data-ui-icon="chevron-down" data-size="15"></span></button>
   </div>
+  <div id="profileMenu" class="profile-menu glass" hidden role="menu" aria-label="Profile"></div>
   <div id="googleApps" class="apps-panel glass" hidden role="menu" aria-label="Google apps"></div>
 </header>
 

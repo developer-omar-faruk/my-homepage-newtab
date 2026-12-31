@@ -12,7 +12,7 @@
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
-  "description": "A glossy, customizable new-tab homepage: grouped shortcuts, today list, copy templates, focus timer. Local-first, no account, no ads.",
+  "description": "A glossy, customizable new-tab homepage: grouped shortcuts, today list, copy templates, focus timer. Local-first, no ads.",
   "icons": {
     "128": "icons/icon128.png",
     "16": "icons/icon16.png",
@@ -20,15 +20,28 @@
     "48": "icons/icon48.png"
   },
   "manifest_version": 3,
-  "name": "My Homepage \u2014 New Tab",
+  "name": "My Homepage — New Tab",
   "permissions": [
     "storage",
     "search",
-    "favicon"
+    "favicon",
+    "identity",
+    "identity.email"
   ],
   "short_name": "My Homepage",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "optional_permissions": [
     "geolocation"
-  ]
+  ],
+  "host_permissions": [
+    "https://www.googleapis.com/*"
+  ],
+  "oauth2": {
+    "client_id": "YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "openid",
+      "email",
+      "profile"
+    ]
+  }
 }
