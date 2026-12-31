@@ -360,6 +360,73 @@ document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="setName"){g
    GitHub) need a backend OAuth server, so they are shown disabled
    as "coming later" — never faked. */
 const GOOGLE_PLACEHOLDER_ID="YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com";
+/* v0.2.15: real Google sign-in on the WEB demo via Google Identity
+   Services (GIS), using the Web-application OAuth client from Omar's
+   Google Cloud project my-homepage-new-tab. The client ID is public
+   (not a secret). GIS is remote code, so it is loaded ONLY on
+   http/https pages — never inside the extension page (MV3 forbids
+   remote code there; the extension keeps the chrome.identity path,
+   which needs its own Chrome-extension OAuth client — see README).
+   The web client ID must NOT go into manifest oauth2: getAuthToken
+   only accepts a Chrome-extension client tied to the extension ID. */
+const GOOGLE_WEB_CLIENT_ID="259353465933-4st7b7msvje3bsbho3v2qf8aghv7ai2r.apps.googleusercontent.com";
+const isExtensionPage=()=>location.protocol==="chrome-extension:"||location.protocol==="moz-extension:";
+let webAccessToken=""; /* memory only, never stored; used for revoke */
+let gisLoading=null;
+function loadGIS(){
+ if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+ if(gisLoading)return gisLoading;
+ gisLoading=new Promise((resolve,reject)=>{
+  const sc=document.createElement("script");
+  sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.defer=true;
+  const timer=setTimeout(()=>reject(new Error("gis-timeout")),12000);
+  sc.onload=()=>{clearTimeout(timer);
+   if(window.google&&google.accounts&&google.accounts.oauth2)resolve();
+   else reject(new Error("gis-unavailable"))};
+  sc.onerror=()=>{clearTimeout(timer);gisLoading=null;reject(new Error("gis-load-failed"))};
+  document.head.appendChild(sc)});
+ return gisLoading}
+function applyGoogleProfile(info){
+ const fullName=(info.name||"").trim();
+ const given=(info.given_name||fullName.split(/\s+/)[0]||"").trim();
+ googleProfile={provider:"google",name:fullName||given,givenName:given,
+  email:info.email||"",picture:info.picture||"",signedInAt:Date.now()};
+ saveGoogleProfile();
+ if(given){state.name=given;save();greetKey=null}
+ renderProfileHead();renderProfileMenu();renderClock();syncPanel();
+ toast("Signed in as "+(googleProfile.name||googleProfile.email))}
+async function fetchGoogleProfile(token){
+ const resp=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",
+  {headers:{Authorization:"Bearer "+token}});
+ if(!resp.ok)throw new Error("Google profile request failed ("+resp.status+")");
+ return resp.json()}
+function webSignInError(type){
+ renderProfileMenu();
+ const msgs={
+  popup_failed_to_open:"The Google sign-in window could not open. Allow popups for this site, then try Continue with Google again.",
+  popup_closed:"The Google sign-in window was closed before finishing. Nothing was saved — you can try again.",
+  access_denied:"Google did not allow this account. The app is still in Testing mode, so only approved test accounts can sign in for now.",
+  immediate_failed:"Google sign-in could not start. Check your connection, then try Continue with Google again."};
+ profileNote(msgs[type]||"Sign-in didn't finish. Nothing was saved — you can try Continue with Google again.")}
+async function signInWeb(){
+ const btn=$("#googleSignInBtn");
+ if(btn){btn.disabled=true;btn.lastChild.textContent="Signing in…"}
+ try{await loadGIS()}catch(e){
+  renderProfileMenu();
+  profileNote("Google sign-in could not load. Check your internet connection, then try Continue with Google again.");
+  return}
+ try{
+  const client=google.accounts.oauth2.initTokenClient({
+   client_id:GOOGLE_WEB_CLIENT_ID,
+   scope:"openid email profile",
+   callback:async resp=>{
+    if(!resp||resp.error||!resp.access_token){webSignInError(resp&&resp.error);return}
+    webAccessToken=resp.access_token;
+    try{applyGoogleProfile(await fetchGoogleProfile(resp.access_token))}
+    catch(e){webAccessToken="";webSignInError("")}},
+   error_callback:err=>webSignInError(err&&err.type)});
+  client.requestAccessToken({prompt:"select_account"});
+ }catch(e){webSignInError("")}}
 let googleProfile=null;
 const hasIdentity=()=>typeof chrome!=="undefined"&&chrome.identity&&typeof chrome.identity.getAuthToken==="function";
 function manifestClientId(){try{const m=chrome.runtime&&chrome.runtime.getManifest&&chrome.runtime.getManifest();
@@ -413,36 +480,32 @@ function chromeProfileEmail(){return new Promise(res=>{
  try{chrome.identity.getProfileUserInfo({accountStatus:"ANY"},info=>{
   res((info&&info.email)||"")})}catch(e){res("")}})}
 async function signInGoogle(){
+ if(!isExtensionPage()){await signInWeb();return}
  if(!hasIdentity()){
-  profileNote("Google sign-in works in the installed Chrome extension. This web preview can't sign you in — install the extension, then use Continue with Google there.");
-  toast("Sign-in works in the installed extension");return}
+  profileNote("Google sign-in setup is pending for the extension (steps are in the README).");
+  toast("Google sign-in setup is pending");return}
  const clientId=manifestClientId();
  if(!clientId||clientId===GOOGLE_PLACEHOLDER_ID){
   const email=await chromeProfileEmail();
-  profileNote("Google sign-in setup is pending: a free Google Cloud OAuth client ID still needs to be added (steps are in the README)."+
+  profileNote("Google sign-in setup is pending: a Chrome-extension OAuth client ID still needs to be added in the same Google Cloud project (steps are in the README)."+
    (email?" Your Chrome profile email is "+email+", but name and photo need that setup first.":""));
   toast("Google sign-in setup is pending");return}
  const btn=$("#googleSignInBtn");if(btn){btn.disabled=true;btn.lastChild.textContent="Signing in…"}
  try{
   const token=await getAuthToken(true);
   if(!token)throw new Error("No token returned");
-  const resp=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",
-   {headers:{Authorization:"Bearer "+token}});
-  if(!resp.ok)throw new Error("Google profile request failed ("+resp.status+")");
-  const info=await resp.json();
-  const fullName=(info.name||"").trim();
-  const given=(info.given_name||fullName.split(/\s+/)[0]||"").trim();
-  googleProfile={provider:"google",name:fullName||given,givenName:given,
-   email:info.email||"",picture:info.picture||"",signedInAt:Date.now()};
-  saveGoogleProfile();
-  if(given){state.name=given;save();greetKey=null}
-  renderProfileHead();renderProfileMenu();renderClock();syncPanel();
-  toast("Signed in as "+(googleProfile.name||googleProfile.email));
+  applyGoogleProfile(await fetchGoogleProfile(token));
  }catch(e){
   renderProfileMenu();
   profileNote("Sign-in didn't finish. Nothing was saved — you can try Continue with Google again.");
  }}
 async function signOutGoogle(){
+ try{if(!isExtensionPage()&&window.google&&google.accounts){
+  if(google.accounts.id&&google.accounts.id.disableAutoSelect)
+   try{google.accounts.id.disableAutoSelect()}catch(e){}
+  if(webAccessToken&&google.accounts.oauth2&&google.accounts.oauth2.revoke)
+   await new Promise(r=>{try{google.accounts.oauth2.revoke(webAccessToken,()=>r())}catch(e){r()}});
+  webAccessToken=""}}catch(e){}
  try{if(hasIdentity()){
   try{const token=await getAuthToken(false);
    if(token&&chrome.identity.removeCachedAuthToken)

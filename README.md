@@ -1,6 +1,6 @@
-# My Homepage — New Tab (v0.2.12)
+# My Homepage — New Tab (v0.2.15)
 
-A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
+A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
 > নাম এখনো ঠিক হয়নি — "My Homepage" শুধু placeholder নাম। পরে Omar নাম ঠিক করলে manifest-এ বদলে দেওয়া হবে।
 
@@ -22,10 +22,10 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - সময় অনুযায়ী greeting + নিজের নাম, date, live clock
 - Search bar (Chrome-এর default search engine ব্যবহার করে) + **Ctrl+K** দিয়ে shortcut খোঁজা
 - **Google apps grid (9-dot) button** — Gmail, Drive, Docs, Sheets, Calendar, YouTube, Maps, Photos, Translate, Meet, News, Gemini
-- Group অনুযায়ী shortcut card: Chat / Sell / Money / Ship (preset বদলালে group বদলায়)
+- Group অনুযায়ী shortcut card: Chat / AI / Shopping / Money (preset বদলালে group বদলায়)
 - Shortcut add / edit / delete, group add / rename / delete
 - **Drag-and-drop** দিয়ে shortcut ও group card সাজানো — সাজানো অবস্থা save থাকে
-- **Customize button**: dark/light, background (gradient, animated aurora, minimal, নিজের ছবি upload), glass blur, widget on/off, নাম/daily message, preset (Business/Seller, Normal, Student, Minimal), export/import settings, reset
+- **Customize button**: dark/light, background (gradient, animated aurora, minimal, নিজের ছবি upload), glass blur, widget on/off, নাম/daily message, preset (Everyday, Normal, Student, Minimal), export/import settings, reset
 - Today to-do list + progress bar
 - Copy Templates — এক click-এ copy
 - Focus timer 25:00
@@ -45,26 +45,27 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 
 Weather-এর জন্য কোনো host permission লাগে না — Open-Meteo CORS-open। শহরের নাম weather খোঁজার জন্য Open-Meteo-তে যায়, আর কিছু বাইরে পাঠানো হয় না।
 
-## Google sign-in কীভাবে কাজ করে (আর চালু করতে যা লাগবে)
+## Google sign-in কীভাবে কাজ করে
 
-Extension-এ sign-in-এর standard নিয়মই ব্যবহার করা হয়েছে: `chrome.identity` OAuth।
+Google Cloud project তৈরি হয়ে গেছে: **my-homepage-new-tab** (project number 259353465933)। OAuth consent screen External, এখন **Testing** mode-এ, scopes শুধু `openid`, `email`, `profile`, test user হিসেবে Omar-এর Google account যোগ করা। Testing mode-এ শুধু test user-রাই sign in করতে পারবে — সবার জন্য খুলতে হলে পরে consent screen **Publish** করতে হবে।
+
+### Web demo (Vercel) — এখন আসল sign-in কাজ করে (v0.2.15)
 
 1. Profile-এ click → **Continue with Google**।
-2. Chrome নিজে Google-এর sign-in/consent window খোলে। Password শুধু Google-এর কাছেই যায় — extension কখনো password দেখে না।
-3. রাজি হলে extension Google-এর userinfo থেকে নাম, email, profile photo পায়; নাম/photo উপরে বামদিকে আর greeting-এ automatically বসে যায়। Sign out করলে cached token মুছে যায় আর profile আগের অবস্থায় ফিরে যায়।
-4. Profile তথ্য শুধু এই computer-এ save হয় (`chrome.storage.local`-এর আলাদা key-তে)। Settings **export/import-এ email/photo/token কখনো যায় না** (privacy-র জন্য বাদ রাখা হয়েছে)।
-5. Apple / Microsoft / GitHub sign-in-এর জন্য নিজের backend OAuth server লাগে, তাই menu-তে ওগুলো এখন disabled "coming later" — ভুয়া sign-in বানানো হয়নি।
-6. Web preview (Vercel)-এ sign-in হয় না — সেখানে button click করলে বলা হয় sign-in installed extension-এ কাজ করে।
+2. Google Identity Services-এর window খোলে; Google নিজে sign-in/consent নেয়। Password শুধু Google-এর কাছেই যায় — page কখনো password দেখে না।
+3. রাজি হলে Google-এর userinfo থেকে নাম, email, profile photo আসে; নাম/photo উপরে বামদিকে আর greeting-এ automatically বসে যায়। Sign out করলে profile মুছে যায় আর Google token revoke করা হয়।
+4. Web OAuth client ID (public, secret নয়): `259353465933-4st7b7msvje3bsbho3v2qf8aghv7ai2r.apps.googleusercontent.com` — authorized origin `https://my-homepage-newtab.vercel.app` আর `http://localhost`। কোনো client secret কোথাও ব্যবহার হয় না।
+5. Google-এর sign-in script শুধু web page-এ (http/https) load হয় — extension page-এ কখনো remote code load হয় না (MV3 নিয়ম)।
 
-### চালু করার ধাপ (একবার, free)
+### Extension — আরেকটা client ID লাগবে (বাকি ধাপ)
 
-এখন `manifest.json`-এ `oauth2.client_id` placeholder আছে (`YOUR_GOOGLE_OAUTH_CLIENT_ID...`), তাই button click করলে "setup pending" message দেখায় — ভাঙা error নয়। আসল sign-in চালু করতে:
+Extension-এ standard `chrome.identity` OAuth ব্যবহার করা হয়েছে, কিন্তু সেটার জন্য **Chrome extension** type-এর আলাদা OAuth client লাগে — web client ID `manifest.json`-এর `oauth2.client_id`-তে বসালে কাজ করবে না, তাই এখনো placeholder আছে আর button-এ "setup pending" message দেখায়। চালু করতে:
 
-1. [Google Cloud Console](https://console.cloud.google.com)-এ free একটা project বানাও (billing লাগবে না)।
-2. **APIs & Services → OAuth consent screen**: External, app-এর নাম আর তোমার email দাও, scopes-এ `openid`, `email`, `profile` রাখো। Test mode-এ থাকলে নিজের Google account-টা test user হিসেবে যোগ করো।
-3. Extension-টা Chrome-এ Load unpacked করে `chrome://extensions` থেকে তার **Extension ID**-টা copy করো। (পরে Chrome Web Store-এ publish হলে store-এর দেওয়া ID ব্যবহার করতে হবে — তখন client ID-ও সেই ID দিয়ে বানাতে হবে।)
-4. **APIs & Services → Credentials → Create credentials → OAuth client ID → Application type: Chrome extension**, Item ID-তে ওই Extension ID বসাও।
-5. পাওয়া client ID-টা `manifest.json`-এর `oauth2.client_id`-তে placeholder-এর জায়গায় বসাও, extension reload করো — ব্যস, Continue with Google আসলভাবে কাজ করবে।
+1. Extension-টা Chrome-এ Load unpacked করে `chrome://extensions` থেকে তার **Extension ID**-টা copy করো। (পরে Chrome Web Store-এ publish হলে store-এর দেওয়া ID ব্যবহার করতে হবে — তখন client ID-ও সেই ID দিয়ে বানাতে হবে।)
+2. [Google Cloud Console](https://console.cloud.google.com)-এর একই **my-homepage-new-tab** project-এ **APIs & Services → Credentials → Create credentials → OAuth client ID → Application type: Chrome extension**, Item ID-তে ওই Extension ID বসাও।
+3. পাওয়া client ID-টা `manifest.json`-এর `oauth2.client_id`-তে placeholder-এর জায়গায় বসাও, extension reload করো — ব্যস, extension-এও Continue with Google আসলভাবে কাজ করবে।
+
+Profile তথ্য শুধু এই computer-এ save হয় (extension-এ `chrome.storage.local`-এর আলাদা key-তে, web-এ localStorage-এ)। Settings **export/import-এ email/photo/token কখনো যায় না** (privacy-র জন্য বাদ রাখা হয়েছে)। কোনো token save করা হয় না। Apple / Microsoft / GitHub sign-in-এর জন্য নিজের backend OAuth server লাগে, তাই menu-তে ওগুলো এখন disabled "coming later" — ভুয়া sign-in বানানো হয়নি।
 
 ### Chrome sync নিয়ে note
 
@@ -75,7 +76,7 @@ Chrome-এ sign in করা থাকলে `chrome.storage.sync` দিয়�
 - Weather আসতে internet লাগে; offline হলে শেষ দেখা temperature বা placeholder দেখায়।
 - পরিচিত brand icon হাতে-আঁকা brand-style SVG — আসল logo file নয়। অজানা site-এর icon Chrome-এর favicon API থেকে আসে (শুধু extension-এর ভিতরে); web preview-তে সেখানে পরিষ্কার letter tile দেখায়। কোনো remote favicon service ব্যবহার হয় না।
 - Sync নেই — data শুধু এই Chrome profile-এ (কারণ উপরে Chrome sync note-এ)। Export করে backup রাখা যায়; export-এ Google profile-এর email/photo থাকে না।
-- Google sign-in-এর code তৈরি, কিন্তু Google Cloud OAuth client ID বসানো বাকি (উপরে ধাপগুলো) — ততদিন button-এ "setup pending" message দেখাবে।
+- Google sign-in web demo-তে চালু (Testing mode — শুধু test user); extension-এ Chrome-extension OAuth client ID বসানো বাকি (উপরে ধাপগুলো) — ততদিন extension-এর button-এ "setup pending" message দেখাবে।
 - Popup থেকে preset বদলালে homepage-এর Customize থেকে preset apply করতে হয়।
 
 ## পরে update-এর idea
