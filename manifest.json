@@ -29,7 +29,7 @@
     "identity.email"
   ],
   "short_name": "Daynest",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "optional_permissions": [
     "geolocation"
   ],
