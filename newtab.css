@@ -455,3 +455,18 @@ body.dark .profile-row{background:linear-gradient(140deg,rgba(46,58,102,.55),rgb
   .date-line{margin-top:14px}
 }
 .topbar .profile-row{margin:0;max-width:min(320px,100%)}
+
+/* v0.2.8 (Omar): no background bubbles; profile transparent (no background
+   colour, no border); bigger gaps around the right section; alignment
+   tightened to one shared content edge. Soft aurora gradient stays. */
+#bg::before,#bg::after{content:none;display:none}
+.profile-row,body.dark .profile-row{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;padding:0}
+@media(max-width:760px){.profile-row{padding:0}}
+.layout{grid-template-columns:minmax(0,1fr) clamp(252px,19vw,320px);gap:clamp(24px,2.6vw,44px)}
+.side-col{gap:26px}
+@media(max-width:1400px){.side-col{gap:22px}}
+@media(max-width:1180px){.layout{grid-template-columns:minmax(0,1fr) 290px;gap:28px}}
+@media(max-width:980px){.layout{grid-template-columns:1fr;gap:26px}.side-col{gap:22px}}
+.topbar,.layout,.footer{max-width:1720px;margin-inline:auto;padding-inline:clamp(16px,1.5vw,32px)}
+.topbar{align-items:center}
+.date-line{margin-top:18px}
