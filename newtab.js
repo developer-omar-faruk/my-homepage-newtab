@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"Omar",message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:true,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:true,tag:"Calendar",time:"11:00 AM"},{id:uid(),text:"Finish one important task",done:false,tag:"Work",time:"2:00 PM"},{id:uid(),text:"Take a short walk",done:false,tag:"Health",time:"5:30 PM"},{id:uid(),text:"Plan tomorrow",done:false,tag:"Plan",time:"8:00 PM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:true,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:true,tag:"Calendar",time:"11:00 AM"},{id:uid(),text:"Finish one important task",done:false,tag:"Work",time:"2:00 PM"},{id:uid(),text:"Take a short walk",done:false,tag:"Health",time:"5:30 PM"},{id:uid(),text:"Plan tomorrow",done:false,tag:"Plan",time:"8:00 PM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -38,6 +38,8 @@ const OLD_DEFAULT_TODAY=[["Reply to WhatsApp buyers",true],["Update listing phot
 const PREV_DEFAULT_TODAY=[["Reply to messages",true],["Check today's calendar",true],["Finish one important task",false],["Take a short walk",false],["Plan tomorrow",false]];
 const OLD_DEFAULT_TEMPLATES=[["Shipping update","Your order is on its way. Thank you for shopping with us!"],["New buyer message","Hi! Thanks for your order. How can I help you?"],["Return / Refund reply","We can help with that. Please share your order number."]];
 function migratePresetAndDefaults(){
+ if(state.name==="Omar"&&!state.customName)state.name="User";
+ if(!state.name)state.name="User";
  if(state.preset==="seller")state.preset="everyday";
  if(!PRESETS[state.preset])state.preset="everyday";
  try{
@@ -341,7 +343,7 @@ $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=re
 $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",submitLabel:"Add group",fields:[{name:"name",label:"Group name",placeholder:"e.g. Study"}]});if(!r||!r.name.trim())return;state.groups.push({id:uid(),name:r.name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
 
 /* Customize bindings */
-$("#setName").oninput=e=>{state.name=e.target.value;save();renderClock()};
+$("#setName").oninput=e=>{state.name=e.target.value;state.customName=true;save();renderClock();renderProfileHead()};
 $("#setMessage").oninput=e=>{state.message=e.target.value;save();renderClock()};
 let cityTimer;$("#setCity").oninput=e=>{state.city=e.target.value;state.coords=null;save();renderWeather();clearTimeout(cityTimer);cityTimer=setTimeout(()=>fetchWeather(true),900)};
 $("#setTheme").onchange=e=>{state.theme=e.target.value;save();applyLook()};
@@ -544,7 +546,7 @@ function applyGoogleProfile(info){
  googleProfile={provider:"google",name:fullName||given,givenName:given,
   email:info.email||"",picture:info.picture||"",signedInAt:Date.now()};
  saveGoogleProfile();
- if(given){state.name=given;save();greetKey=null}
+ if(given){state.name=given;state.customName=false;save();greetKey=null}
  renderProfileHead();renderProfileMenu();renderClock();syncPanel();
  toast("Signed in as "+(googleProfile.name||googleProfile.email))}
 async function fetchGoogleProfile(token){
@@ -592,7 +594,7 @@ function saveGoogleProfile(){const store=profileStorage();
  else{try{if(googleProfile)localStorage.setItem("my-homepage-google-profile",JSON.stringify(googleProfile));
   else localStorage.removeItem("my-homepage-google-profile")}catch(e){}}}
 function renderProfileHead(){const pn=$("#profileName");if(!pn)return;
- const display=(googleProfile&&googleProfile.name)||state.name||"You";
+ const display=(state.customName&&state.name)||(googleProfile&&googleProfile.name)||state.name||"User";
  pn.textContent=display;
  $("#avatarInitial").textContent=(display.trim()[0]||"Y").toUpperCase();
  const img=$("#avatarPhoto"),pic=googleProfile&&googleProfile.picture;
@@ -600,7 +602,7 @@ function renderProfileHead(){const pn=$("#profileName");if(!pn)return;
  else{img.hidden=true;img.removeAttribute("src")}}
 const GOOGLE_G_SVG='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.658-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.341-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.658-.389-3.917z"/></svg>';
 function pmAvatarHTML(){const pic=googleProfile&&googleProfile.picture;
- const name=(googleProfile&&googleProfile.name)||state.name||"You";
+ const name=(state.customName&&state.name)||(googleProfile&&googleProfile.name)||state.name||"User";
  return '<span class="pm-avatar">'+esc((name.trim()[0]||"Y").toUpperCase())+
   (pic?'<img src="'+esc(pic)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':"")+"</span>"}
 function renderProfileMenu(){const menu=$("#profileMenu");if(!menu)return;
@@ -667,7 +669,7 @@ async function signOutGoogle(){
    try{await new Promise(r=>chrome.identity.clearAllCachedAuthTokens(r))}catch(e){}
  }}catch(e){}
  googleProfile=null;saveGoogleProfile();
- state.name=defaults().name;save();greetKey=null;
+ state.name=defaults().name;state.customName=false;save();greetKey=null;
  renderProfileHead();renderProfileMenu();renderClock();syncPanel();
  toast("Signed out")}
 const profileBtn=$("#profileBtn"),profileMenu=$("#profileMenu");
