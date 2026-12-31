@@ -44,27 +44,50 @@ document.addEventListener("error",e=>{const img=e.target;
   tile.textContent=img.dataset.letter||"?";
  }},true);
 
-/* v0.2.10: greeting name types in letter by letter like a keyboard,
-   soft blinking caret while typing, underline draws when done.
-   Width is reserved by a hidden copy so nothing shifts; the full name
-   stays in the heading aria-label for screen readers. */
-let greetKey=null,typeTimer=null,typeDelay=null;
+/* v0.2.11: greeting name typing loop at a relaxed, medium website
+   pace — types letter by letter, holds the full name with its
+   underline, deletes a little faster, pauses, and retypes. The loop
+   pauses while the tab is hidden. Width is reserved by a hidden copy
+   so nothing shifts; the full name stays in the heading aria-label
+   for screen readers, and reduced-motion users get a static name. */
+const TYPE_MS=165,DELETE_MS=80,HOLD_MS=4000,EMPTY_PAUSE_MS=650,START_DELAY_MS=500;
+let greetKey=null,typeTimer=null,typeGen=0;
 function renderGreeting(greet){
  const el=$("#greeting"),name=(state.name||"").trim(),key=greet+"|"+name;
  el.setAttribute("aria-label",name?greet+", "+name:greet);
  if(key===greetKey&&el.querySelector(".name-accent"))return;
- const first=greetKey===null;greetKey=key;
- clearInterval(typeTimer);clearTimeout(typeDelay);
+ greetKey=key;
+ const gen=++typeGen;clearTimeout(typeTimer);
  if(!name){el.innerHTML='<span aria-hidden="true">'+esc(greet)+"</span>";return}
  el.innerHTML='<span aria-hidden="true">'+esc(greet)+', <span class="name-accent"><span class="name-ghost">'+esc(name)+'</span><span class="name-typed"></span></span></span>';
  const accent=el.querySelector(".name-accent"),typed=el.querySelector(".name-typed");
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  const editing=document.activeElement&&document.activeElement.id==="setName";
  if(reduced||editing){typed.textContent=name;accent.classList.add("done");return}
+ const letters=[...name];let i=0,phase="typing";
+ /* One scheduler for the whole loop. While the tab is hidden it
+    re-checks without advancing, so the animation pauses cleanly and
+    resumes where it left off. */
+ const step=()=>{
+  if(gen!==typeGen)return;
+  if(document.hidden){typeTimer=setTimeout(step,400);return}
+  if(phase==="typing"){
+   accent.classList.add("typing");accent.classList.remove("hold","done");
+   i++;typed.textContent=letters.slice(0,i).join("");
+   if(i>=letters.length){phase="hold";accent.classList.remove("typing");accent.classList.add("hold","done");
+    typeTimer=setTimeout(step,HOLD_MS)}
+   else typeTimer=setTimeout(step,TYPE_MS);
+  }else if(phase==="hold"){
+   phase="deleting";accent.classList.remove("hold","done");accent.classList.add("typing");
+   typeTimer=setTimeout(step,DELETE_MS);
+  }else if(phase==="deleting"){
+   i--;typed.textContent=letters.slice(0,Math.max(i,0)).join("");
+   if(i<=0){phase="pause";typeTimer=setTimeout(step,EMPTY_PAUSE_MS)}
+   else typeTimer=setTimeout(step,DELETE_MS);
+  }else{phase="typing";i=0;typeTimer=setTimeout(step,TYPE_MS)}
+ };
  accent.classList.add("typing");
- let i=0;const letters=[...name];
- typeDelay=setTimeout(()=>{typeTimer=setInterval(()=>{i++;typed.textContent=letters.slice(0,i).join("");
-   if(i>=letters.length){clearInterval(typeTimer);accent.classList.remove("typing");accent.classList.add("done")}},80)},first?350:250);
+ typeTimer=setTimeout(step,START_DELAY_MS);
 }
 function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
  renderGreeting(greet); const pn=$("#profileName"); if(pn){pn.textContent=state.name||"You"; $("#avatarInitial").textContent=(state.name||"Y")[0].toUpperCase();}
