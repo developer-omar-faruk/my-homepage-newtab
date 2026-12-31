@@ -294,7 +294,7 @@ searchInput.addEventListener("input",()=>{const q=searchInput.value.trim().toLow
  launcher.hidden=false});
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();searchInput.focus();searchInput.select()}
- if(e.key==="Escape"){if(modalResolve){closeModal(null);return}launcher.hidden=true;$("#googleApps").hidden=true;$("#customizePanel").hidden=true;closeProfileMenu();if(typeof closeBell==="function")closeBell()}});
+ if(e.key==="Escape"){if(modalResolve){closeModal(null);return}launcher.hidden=true;$("#googleApps").hidden=true;togglePanel(true);closeProfileMenu();if(typeof closeBell==="function")closeBell()}});
 searchInput.addEventListener("blur",()=>setTimeout(()=>launcher.hidden=true,180));
 
 
@@ -313,9 +313,28 @@ const appsBtn=$("#googleAppsBtn"),appsPanel=$("#googleApps");
 appsBtn.onclick=()=>{appsPanel.hidden=!appsPanel.hidden;appsBtn.setAttribute("aria-expanded",String(!appsPanel.hidden))};
 document.addEventListener("click",e=>{if(!appsPanel.hidden&&!e.target.closest("#googleApps,#googleAppsBtn"))appsPanel.hidden=true});
 const panel=$("#customizePanel");
-function togglePanel(force){panel.hidden=force!==undefined?force:!panel.hidden;$("#customizeBtn").setAttribute("aria-expanded",String(!panel.hidden))}
+let panelCloseTimer=null;
+function togglePanel(force){
+ const shouldHide=force!==undefined?force:!panel.hidden;
+ const btn=$("#customizeBtn");
+ if(shouldHide){
+  if(panel.hidden)return;
+  btn.setAttribute("aria-expanded","false");
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){panel.hidden=true;return}
+  panel.classList.add("closing");
+  clearTimeout(panelCloseTimer);
+  panelCloseTimer=setTimeout(()=>{panel.hidden=true;panel.classList.remove("closing")},230);
+ }else{
+  clearTimeout(panelCloseTimer);
+  panel.classList.remove("closing");
+  panel.hidden=false;
+  btn.setAttribute("aria-expanded","true");
+ }}
 $("#customizeBtn").onclick=()=>togglePanel();
 $("#customizeClose").onclick=()=>togglePanel(true);
+document.addEventListener("click",e=>{
+ if(panel.hidden||panel.classList.contains("closing"))return;
+ if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,[data-nav='settings']"))togglePanel(true)});
 $("#footerTheme").onclick=()=>{state.theme=state.theme==="dark"?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
 async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;save();renderAll();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;

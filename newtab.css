@@ -825,3 +825,12 @@ body.dark button:focus-visible,body.dark input:focus-visible,body.dark select:fo
 .weather-unavailable{font-size:13px;font-weight:600;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 body.dark #bg{background:radial-gradient(55% 48% at 88% 0%,rgba(150,90,110,.45),transparent 62%),radial-gradient(58% 62% at 68% 6%,rgba(80,110,210,.5),transparent 66%),linear-gradient(120deg,#141b3a,#1e2a58,#2c2158)}
+
+/* v0.2.20: Customize panel slide in/out + outside-click close;
+   apps/bell/profile get the same slide-in for consistency. */
+@keyframes panelSlideIn{from{opacity:0;transform:translate(14px,-8px)}to{opacity:1;transform:translate(0,0)}}
+@keyframes panelSlideOut{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(14px,-8px)}}
+#customizePanel{animation:panelSlideIn .24s ease both}
+#customizePanel.closing{animation:panelSlideOut .23s ease both;pointer-events:none}
+#googleApps,#bellPanel,#profileMenu{animation:panelSlideIn .22s ease both}
+@media(prefers-reduced-motion:reduce){#customizePanel,#googleApps,#bellPanel,#profileMenu{animation:none!important}}

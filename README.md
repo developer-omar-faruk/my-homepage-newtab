@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.19)
+# Daynest — New Tab (v0.2.20)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -106,3 +106,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 - Accessibility: visible focus rings (light + dark), aria labels, small-text contrast, Esc closes panels/modal, reduced-motion respected.
 - Verified at 1920/1366/1280/1024: footer edges align with content, chips filter + All reset, card-to-card gap unchanged, Daynest name/logo everywhere, no placeholder/seller wording in the UI.
 - Still external (not faked): extension Google sign-in needs a Chrome-extension OAuth client created with the extension Item ID; consent screen is in Testing mode (test users only); Chrome Web Store publish + final zip only on Omar's word.
+
+## v0.2.20
+
+- Settings/Customize panel: click outside to close, slide-in on open and slide-out (~230ms) on close (outside click, Esc, close button, gear/Customize toggle); reduced-motion safe. Apps/bell/profile panels share the slide-in and already close on outside click.
