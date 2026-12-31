@@ -5,11 +5,11 @@ const COLORS=["#25a35a","#7b4dff","#e05252","#2f7de1","#f08c1e","#0aa3a3","#d94f
 const colorFor=name=>COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const S=(name,url)=>({id:uid(),name,url});
 const PRESETS={
- seller:{message:"Here's your day, ready to sell. Let's make it count.",groups:[
+ seller:{message:"Here's your day, everything in one place. Let's make it count.",groups:[
   {id:uid(),name:"Chat",icon:"message-circle",items:[S("WhatsApp","https://web.whatsapp.com"),S("Messenger","https://www.messenger.com"),S("Gmail","https://mail.google.com"),S("Telegram","https://web.telegram.org"),S("Instagram","https://www.instagram.com"),S("Facebook","https://www.facebook.com"),S("Slack","https://slack.com")]},
-  {id:uid(),name:"Sell",icon:"shopping-bag",items:[S("eBay","https://www.ebay.com"),S("Etsy","https://www.etsy.com"),S("Amazon Seller","https://sellercentral.amazon.com"),S("Shopify","https://www.shopify.com"),S("Printify","https://printify.com"),S("Facebook Page","https://www.facebook.com")]},
-  {id:uid(),name:"Money",icon:"circle-dollar-sign",items:[S("PayPal","https://www.paypal.com"),S("Wise","https://wise.com"),S("Stripe","https://dashboard.stripe.com"),S("Revolut","https://www.revolut.com"),S("Notion","https://www.notion.so"),S("Sheets","https://sheets.google.com")]},
-  {id:uid(),name:"Ship",icon:"truck",items:[S("DHL","https://www.dhl.com"),S("UPS","https://www.ups.com"),S("FedEx","https://www.fedex.com"),S("USPS","https://www.usps.com"),S("ShipStation","https://www.shipstation.com")]}]},
+  {id:uid(),name:"AI",icon:"sparkles",items:[S("ChatGPT","https://chatgpt.com"),S("Gemini","https://gemini.google.com"),S("Claude","https://claude.ai"),S("Copilot","https://copilot.microsoft.com"),S("Perplexity","https://www.perplexity.ai"),S("DeepSeek","https://chat.deepseek.com"),S("Midjourney","https://www.midjourney.com")]},
+  {id:uid(),name:"Shopping",icon:"shopping-bag",items:[S("Amazon","https://www.amazon.com"),S("Daraz","https://www.daraz.com.bd"),S("Alibaba","https://www.alibaba.com"),S("AliExpress","https://www.aliexpress.com"),S("eBay","https://www.ebay.com"),S("Etsy","https://www.etsy.com")]},
+  {id:uid(),name:"Money",icon:"circle-dollar-sign",items:[S("Binance","https://www.binance.com"),S("PayPal","https://www.paypal.com"),S("Wise","https://wise.com"),S("Stripe","https://dashboard.stripe.com"),S("Revolut","https://www.revolut.com"),S("Coinbase","https://www.coinbase.com")]}]},
  normal:{message:"Everything you need, in one calm place.",groups:[
   {id:uid(),name:"Favorites",icon:"star",items:[S("YouTube","https://www.youtube.com"),S("Gmail","https://mail.google.com"),S("Facebook","https://www.facebook.com"),S("WhatsApp","https://web.whatsapp.com")]},
   {id:uid(),name:"Work",icon:"briefcase",items:[S("Drive","https://drive.google.com"),S("Docs","https://docs.google.com"),S("Calendar","https://calendar.google.com"),S("GitHub","https://github.com")]},
@@ -26,7 +26,25 @@ function defaults(){return{name:"Omar",message:PRESETS.seller.message,city:"Dhak
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
-function load(){return new Promise(res=>{if(hasChromeStorage)chrome.storage.local.get("state",r=>{if(r&&r.state)state=Object.assign(defaults(),r.state);res()});else{try{const s=localStorage.getItem("my-homepage-state");if(s)state=Object.assign(defaults(),JSON.parse(s))}catch(e){}res()}})}
+function load(){return new Promise(res=>{if(hasChromeStorage)chrome.storage.local.get("state",r=>{if(r&&r.state)state=Object.assign(defaults(),r.state);migrateDefaultGroups();res()});else{try{const s=localStorage.getItem("my-homepage-state");if(s)state=Object.assign(defaults(),JSON.parse(s))}catch(e){}migrateDefaultGroups();res()}})}
+
+/* v0.2.14: default categories are now Chat / AI / Shopping / Money for a
+   normal user. Saved groups that exactly match the old untouched
+   Chat/Sell/Money/Ship defaults are replaced once; any customized
+   groups are left exactly as the user arranged them. */
+const OLD_DEFAULT_GROUPS=[["Chat",["WhatsApp","Messenger","Gmail","Telegram","Instagram","Facebook","Slack"]],["Sell",["eBay","Etsy","Amazon Seller","Shopify","Printify","Facebook Page"]],["Money",["PayPal","Wise","Stripe","Revolut","Notion","Sheets"]],["Ship",["DHL","UPS","FedEx","USPS","ShipStation"]]];
+function migrateDefaultGroups(){
+ try{
+  const g=state.groups;
+  const untouched=Array.isArray(g)&&g.length===OLD_DEFAULT_GROUPS.length&&g.every((grp,i)=>
+    grp&&grp.name===OLD_DEFAULT_GROUPS[i][0]&&Array.isArray(grp.items)&&
+    grp.items.length===OLD_DEFAULT_GROUPS[i][1].length&&
+    grp.items.every((it,j)=>it&&it.name===OLD_DEFAULT_GROUPS[i][1][j]));
+  if(untouched){state.groups=JSON.parse(JSON.stringify(PRESETS.seller.groups));
+   if(state.message==="Here's your day, ready to sell. Let's make it count.")state.message=PRESETS.seller.message;
+   save();}
+ }catch(e){}
+}
 let toastTimer;function toast(msg){const t=$("#toast");t.innerHTML=uiIcon("circle-check",16)+"<span>"+esc(msg)+"</span>";t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function normUrl(u){u=u.trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return u}
