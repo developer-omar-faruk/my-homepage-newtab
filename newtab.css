@@ -150,3 +150,26 @@ body.dark .chip-all{background:#eef2ff;color:#16264d}
 .foot-brand strong{color:var(--ink)}
 .mode-toggle{width:40px;height:22px;border-radius:999px;background:var(--card-solid);border:1px solid var(--line);font-size:11px;color:#f5a623}
 .side-col{padding-top:6px}
+
+/* v0.2.0 brand icons + weather */
+.tile .letter.brand-tile{background:#fff;border:1px solid rgba(20,38,77,.07);box-shadow:0 6px 16px rgba(20,38,77,.13)}
+.tile .letter svg{width:66%;height:66%;display:block}
+.apps-panel .letter.app-letter{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;box-shadow:0 5px 14px rgba(20,38,77,.14)}
+.apps-panel .letter.app-letter svg{width:66%;height:66%}
+#weatherIcon{font-size:26px;line-height:1}
+.weather strong{font-size:17px}
+.group-icon{font-size:17px}
+.chip{display:inline-flex;align-items:center;gap:7px}
+.tile>span:nth-child(2){font-size:clamp(9.5px,.62vw,11.5px);letter-spacing:-.2px;white-space:nowrap;word-break:normal}
+.chip-icon{display:inline-grid;width:18px;height:18px}
+.chip-icon .letter{width:18px;height:18px;border-radius:5px;font-size:10px;box-shadow:none}
+.chip-icon .letter svg{width:72%;height:72%}
+.search-icon-btn{font-size:17px;padding:4px 6px;border-radius:50%}
+.search-icon-btn:hover{background:var(--card-solid)}
+.add-template{margin-top:12px}
+.add-template summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:6px 2px}
+.layout{max-width:1720px}
+.footer{max-width:1720px}
+.tile{overflow:visible}
+.tile>span:nth-child(2){max-width:none;overflow:visible}
+@media(max-width:1400px){.tile>span:nth-child(2){font-size:9px;letter-spacing:-.3px}}

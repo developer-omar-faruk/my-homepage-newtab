@@ -1,1 +1,33 @@
-{"action":{"default_icon":{"128":"icons/icon128.png","16":"icons/icon16.png","32":"icons/icon32.png","48":"icons/icon48.png"},"default_popup":"popup.html","default_title":"My Homepage"},"chrome_url_overrides":{"newtab":"newtab.html"},"description":"A glossy, customizable new-tab homepage: grouped shortcuts, today list, copy templates, focus timer. Local-first, no account, no ads.","icons":{"128":"icons/icon128.png","16":"icons/icon16.png","32":"icons/icon32.png","48":"icons/icon48.png"},"manifest_version":3,"name":"My Homepage — New Tab","permissions":["storage","search"],"short_name":"My Homepage","version":"0.1.0"}
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "My Homepage"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "description": "A glossy, customizable new-tab homepage: grouped shortcuts, today list, copy templates, focus timer. Local-first, no account, no ads.",
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "My Homepage \u2014 New Tab",
+  "permissions": [
+    "storage",
+    "search"
+  ],
+  "short_name": "My Homepage",
+  "version": "0.2.0",
+  "optional_permissions": [
+    "geolocation"
+  ]
+}

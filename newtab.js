@@ -7,9 +7,9 @@ const S=(name,url)=>({id:uid(),name,url});
 const PRESETS={
  seller:{message:"Here's your day, ready to sell. Let's make it count.",groups:[
   {id:uid(),name:"Chat",icon:"💬",items:[S("WhatsApp","https://web.whatsapp.com"),S("Messenger","https://www.messenger.com"),S("Gmail","https://mail.google.com"),S("Telegram","https://web.telegram.org"),S("Instagram","https://www.instagram.com"),S("Facebook","https://www.facebook.com")]},
-  {id:uid(),name:"Sell",icon:"🛍️",items:[S("eBay","https://www.ebay.com"),S("Etsy","https://www.etsy.com"),S("Amazon Seller","https://sellercentral.amazon.com"),S("Shopify","https://www.shopify.com"),S("Facebook Page","https://www.facebook.com")]},
-  {id:uid(),name:"Money",icon:"💲",items:[S("PayPal","https://www.paypal.com"),S("Wise","https://wise.com"),S("Stripe","https://dashboard.stripe.com"),S("Sheets","https://sheets.google.com")]},
-  {id:uid(),name:"Ship",icon:"🚚",items:[S("DHL","https://www.dhl.com"),S("UPS","https://www.ups.com"),S("FedEx","https://www.fedex.com"),S("USPS","https://www.usps.com")]}]},
+  {id:uid(),name:"Sell",icon:"🛍️",items:[S("eBay","https://www.ebay.com"),S("Etsy","https://www.etsy.com"),S("Amazon Seller","https://sellercentral.amazon.com"),S("Shopify","https://www.shopify.com"),S("Printify","https://printify.com"),S("Facebook Page","https://www.facebook.com")]},
+  {id:uid(),name:"Money",icon:"💲",items:[S("PayPal","https://www.paypal.com"),S("Wise","https://wise.com"),S("Stripe","https://dashboard.stripe.com"),S("Revolut","https://www.revolut.com"),S("Notion","https://www.notion.so"),S("Sheets","https://sheets.google.com")]},
+  {id:uid(),name:"Ship",icon:"🚚",items:[S("DHL","https://www.dhl.com"),S("UPS","https://www.ups.com"),S("FedEx","https://www.fedex.com"),S("USPS","https://www.usps.com"),S("ShipStation","https://www.shipstation.com")]}]},
  normal:{message:"Everything you need, in one calm place.",groups:[
   {id:uid(),name:"Favorites",icon:"⭐",items:[S("YouTube","https://www.youtube.com"),S("Gmail","https://mail.google.com"),S("Facebook","https://www.facebook.com"),S("WhatsApp","https://web.whatsapp.com")]},
   {id:uid(),name:"Work",icon:"💼",items:[S("Drive","https://drive.google.com"),S("Docs","https://docs.google.com"),S("Calendar","https://calendar.google.com"),S("GitHub","https://github.com")]},
@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"✦",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"Omar",message:PRESETS.seller.message,city:"",preset:"seller",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.seller.groups)),today:[{id:uid(),text:"Reply to WhatsApp buyers",done:true},{id:uid(),text:"Update listing photos",done:true},{id:uid(),text:"Print shipping labels (3)",done:false},{id:uid(),text:"Check payout",done:false},{id:uid(),text:"Follow up on tracking",done:false}],templates:[{id:uid(),title:"Shipping update",body:"Your order is on its way. Thank you for shopping with us!"},{id:uid(),title:"New buyer message",body:"Hi! Thanks for your order. How can I help you?"},{id:uid(),title:"Return / Refund reply",body:"We can help with that. Please share your order number."}]}}
+function defaults(){return{name:"Omar",message:PRESETS.seller.message,city:"Dhaka",coords:null,weather:null,preset:"seller",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.seller.groups)),today:[{id:uid(),text:"Reply to WhatsApp buyers",done:true},{id:uid(),text:"Update listing photos",done:true},{id:uid(),text:"Print shipping labels (3)",done:false},{id:uid(),text:"Check payout",done:false},{id:uid(),text:"Follow up on tracking",done:false}],templates:[{id:uid(),title:"Shipping update",body:"Your order is on its way. Thank you for shopping with us!"},{id:uid(),title:"New buyer message",body:"Hi! Thanks for your order. How can I help you?"},{id:uid(),title:"Return / Refund reply",body:"We can help with that. Please share your order number."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -38,8 +38,7 @@ function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"G
  $("#todayDate").textContent=now.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
  let hh=h%12||12;$("#clockTime").textContent=String(hh).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
  $("#clockAmpm").textContent=h<12?"AM":"PM";
- $("#clockSub").textContent=now.toLocaleDateString(undefined,{weekday:"long"})+(state.city?" · "+state.city:"");
- $("#weatherCity").textContent=state.city?state.city+", Clear":"Set city in Customize";
+ renderWeather();
  $("#footerMode").textContent=(state.theme==="dark"?"Dark":"Light")+" mode";
 }
 function applyLook(){document.body.classList.toggle("dark",state.theme==="dark");document.body.dataset.bg=state.bg;
@@ -49,7 +48,7 @@ function applyLook(){document.body.classList.toggle("dark",state.theme==="dark")
  $("#focusPill").hidden=!state.show.focus;$("#groups").hidden=!state.show.groups;$("#addGroupBtn").hidden=!state.show.groups;
  renderClock()}
 function renderChips(){const first=state.groups.flatMap(g=>g.items).slice(0,5);
- $("#quickChips").innerHTML='<span class="chip chip-all">All</span>'+first.map(i=>`<a class="chip" href="${esc(i.url)}">${esc(i.name)}</a>`).join("")}
+ $("#quickChips").innerHTML='<span class="chip chip-all">All</span>'+first.map(i=>`<a class="chip" href="${esc(i.url)}"><span class="chip-icon">${tileIconHTML(i.name,i.url)}</span>${esc(i.name)}</a>`).join("")}
 
 let dragData=null;
 function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
@@ -59,7 +58,7 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
   const tiles=card.querySelector(".tiles");
   g.items.forEach(item=>{
    const a=document.createElement("a");a.className="tile";a.href=item.url;a.draggable=true;a.dataset.id=item.id;
-   a.innerHTML=`<span class="letter" style="background:${colorFor(item.name)}">${esc(item.name.trim()[0]||"?").toUpperCase()}</span><span>${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">✎</button><button data-act="del" aria-label="Delete shortcut">✕</button></span>`;
+   a.innerHTML=`${tileIconHTML(item.name,item.url)}<span>${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">✎</button><button data-act="del" aria-label="Delete shortcut">✕</button></span>`;
    a.addEventListener("click",e=>{if(e.target.closest("button"))e.preventDefault()});
    a.querySelector('[data-act="edit"]').onclick=()=>{const name=prompt("Shortcut name",item.name);if(name===null)return;const url=prompt("Website URL",item.url);if(url===null)return;item.name=name.trim()||item.name;item.url=normUrl(url)||item.url;save();renderAll()};
    a.querySelector('[data-act="del"]').onclick=()=>{if(confirm("Delete shortcut "+item.name+"?")){g.items=g.items.filter(x=>x.id!==item.id);save();renderAll()}};
@@ -107,7 +106,7 @@ function renderTemplates(){const list=$("#templateList");list.innerHTML="";
   edit.onclick=()=>{const title=prompt("Template title",t.title);if(title===null)return;const body=prompt("Template text",t.body);if(body===null)return;t.title=title;t.body=body;save();renderTemplates()};
   del.onclick=()=>{if(confirm("Delete template "+t.title+"?")){state.templates=state.templates.filter(x=>x.id!==t.id);save();renderTemplates()}};
   list.appendChild(li)})}
-function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a href="${u}" role="menuitem"><span class="app-tile" style="background:${c}">${n[0]}</span>${n}</a>`).join("")}
+function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a href="${u}" role="menuitem">${tileIconHTML(n,u).replace('class="letter','class="letter app-letter')}${n}</a>`).join("")}
 function syncPanel(){$("#setName").value=state.name;$("#setMessage").value=state.message;$("#setCity").value=state.city;
  $("#setPreset").value=state.preset;$("#setTheme").value=state.theme;$("#setBg").value=state.bg;$("#setBlur").value=state.blur;
  $("#showToday").checked=state.show.today;$("#showTemplates").checked=state.show.templates;$("#showWeather").checked=state.show.weather;
@@ -134,6 +133,17 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){launcher.hidden=true;$("#googleApps").hidden=true;$("#customizePanel").hidden=true}});
 searchInput.addEventListener("blur",()=>setTimeout(()=>launcher.hidden=true,180));
 
+
+/* Voice + lens search buttons */
+const micBtn=$("#micBtn"),lensBtn=$("#lensBtn");
+if(micBtn)micBtn.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast("Voice search is not available in this browser");searchInput.focus();return}
+ const r=new SR();r.lang=navigator.language||"en-US";
+ r.onresult=e=>{searchInput.value=e.results[0][0].transcript;doSearch(searchInput.value)};
+ r.onerror=()=>toast("Could not hear that — please type instead");
+ toast("Listening…");try{r.start()}catch(e){}};
+if(lensBtn)lensBtn.onclick=()=>{window.open("https://lens.google.com/upload","_blank")};
+
 /* Panels */
 const appsBtn=$("#googleAppsBtn"),appsPanel=$("#googleApps");
 appsBtn.onclick=()=>{appsPanel.hidden=!appsPanel.hidden;appsBtn.setAttribute("aria-expanded",String(!appsPanel.hidden))};
@@ -151,7 +161,7 @@ $("#addGroupBtn").onclick=()=>{const name=prompt("New group name");if(!name)retu
 /* Customize bindings */
 $("#setName").oninput=e=>{state.name=e.target.value;save();renderClock()};
 $("#setMessage").oninput=e=>{state.message=e.target.value;save();renderClock()};
-$("#setCity").oninput=e=>{state.city=e.target.value;save();renderClock()};
+let cityTimer;$("#setCity").oninput=e=>{state.city=e.target.value;state.coords=null;save();renderWeather();clearTimeout(cityTimer);cityTimer=setTimeout(()=>fetchWeather(true),900)};
 $("#setTheme").onchange=e=>{state.theme=e.target.value;save();applyLook()};
 $("#setBg").onchange=e=>{state.bg=e.target.value;save();applyLook()};
 $("#setBlur").oninput=e=>{state.blur=+e.target.value;save();applyLook()};
@@ -182,6 +192,58 @@ $("#focusToggle").onclick=()=>{if(focusTimer){clearInterval(focusTimer);focusTim
  else{focusTimer=setInterval(()=>{focusLeft--;if(focusLeft<=0){focusLeft=0;clearInterval(focusTimer);focusTimer=null;toast("Focus session complete 🎉")}drawFocus()},1000)}drawFocus()};
 $("#focusReset").onclick=()=>{clearInterval(focusTimer);focusTimer=null;focusLeft=25*60;drawFocus()};
 
-load().then(()=>{renderApps();renderAll();drawFocus();setInterval(renderClock,20000)});
+
+/* Real weather via Open-Meteo (free, no API key, CORS-open: no host permission needed) */
+const WMO={0:["Clear","☀️"],1:["Mostly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],45:["Fog","🌫️"],48:["Fog","🌫️"],51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Drizzle","🌦️"],56:["Freezing drizzle","🌧️"],57:["Freezing drizzle","🌧️"],61:["Light rain","🌦️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],66:["Freezing rain","🌧️"],67:["Freezing rain","🌧️"],71:["Light snow","🌨️"],73:["Snow","❄️"],75:["Heavy snow","❄️"],77:["Snow grains","🌨️"],80:["Light showers","🌦️"],81:["Showers","🌧️"],82:["Heavy showers","⛈️"],85:["Snow showers","🌨️"],86:["Snow showers","🌨️"],95:["Thunderstorm","⛈️"],96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]};
+function renderWeather(){const w=state.weather,city=state.city||"Your city";
+ const now=new Date();
+ let sub=now.toLocaleDateString(undefined,{weekday:"long"})+(state.city?" · "+state.city:"");
+ if(w&&w.sunrise&&w.sunset)sub="Sunrise "+w.sunrise+" · Sunset "+w.sunset;
+ $("#clockSub").textContent=sub;
+ if(w&&typeof w.temp==="number"&&w.city===city){
+  $("#weatherTemp").textContent=Math.round(w.temp)+"°";
+  $("#weatherIcon").textContent=(WMO[w.code]||["","⛅"])[1];
+  $("#weatherCity").textContent=city+", "+(WMO[w.code]||[""])[0];
+ }else{
+  $("#weatherTemp").textContent="--°";$("#weatherIcon").textContent="⛅";
+  $("#weatherCity").textContent=state.city?state.city:"Set city in Customize";
+ }}
+async function fetchWeather(force){
+ const city=(state.city||"").trim();
+ if(!city&&!state.coords){renderWeather();return}
+ const w=state.weather;
+ if(!force&&w&&w.city===city&&Date.now()-w.ts<30*60*1000){renderWeather();return}
+ try{
+  let lat,lon;
+  if(state.coords){lat=state.coords.lat;lon=state.coords.lon}
+  else{
+   const g=await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(city))).json();
+   if(!g.results||!g.results.length){renderWeather();return}
+   lat=g.results[0].latitude;lon=g.results[0].longitude;
+  }
+  const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=auto&forecast_days=1";
+  const d=await(await fetch(url)).json();
+  const fmt=t=>t?new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false}):"";
+  state.weather={temp:d.current.temperature_2m,code:d.current.weather_code,city:city||"My location",
+   sunrise:fmt(d.daily&&d.daily.sunrise&&d.daily.sunrise[0]),sunset:fmt(d.daily&&d.daily.sunset&&d.daily.sunset[0]),ts:Date.now()};
+  if(!state.city)state.city="My location";
+  save();renderWeather();
+ }catch(e){renderWeather()/* offline: keep placeholder/last value */}
+}
+const locBtn=$("#useLocationBtn");
+if(locBtn)locBtn.onclick=async()=>{
+ const go=()=>{if(!navigator.geolocation){toast("Location not available in this browser");return}
+  navigator.geolocation.getCurrentPosition(p=>{
+   state.coords={lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3)};
+   if(!state.city||state.city==="Dhaka")state.city="My location";
+   save();syncPanel();fetchWeather(true);toast("Weather location saved on this computer");
+  },()=>toast("Location permission was not given"))};
+ if(typeof chrome!=="undefined"&&chrome.permissions&&chrome.permissions.request){
+  try{const granted=await chrome.permissions.request({permissions:["geolocation"]});
+   if(granted)go();else toast("Location permission was not given");return}catch(e){}
+ }
+ go()};
+
+load().then(()=>{renderApps();renderAll();drawFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
 
 const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",()=>document.querySelector("#customizeBtn").click());
