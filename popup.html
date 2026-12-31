@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Daynest</title>
+<html lang="en"><head><meta charset="utf-8"><title>Daynest</title><link rel="icon" type="image/png" href="icons/icon32.png">
 <style>
 body{font-family:system-ui,sans-serif;width:260px;margin:0;padding:18px;color:#14264d;background:linear-gradient(140deg,#eaf2ff,#f6e8ff)}
-h1{display:flex;align-items:center;gap:8px;.pop-logo{display:inline-grid}.pop-logo svg{width:26px;height:26px;display:block}font-size:17px;margin:0 0 4px}p{color:#5b6b8c;font-size:13px;margin:0 0 14px}
-button,select{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px;border-radius:12px;border:1px solid rgba(20,38,77,.15);background:#fff;font:inherit;margin-bottom:9px;cursor:pointer}
+h1{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 0 4px}.pop-logo{display:inline-grid}.pop-logo svg{width:26px;height:26px;display:block}button:focus-visible,select:focus-visible{outline:2px solid #2f5cff;outline-offset:2px}p{color:#5b6b8c;font-size:13px;margin:0 0 14px}
+button,select{font:inherit;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px;border-radius:12px;border:1px solid rgba(20,38,77,.15);background:#fff;font:inherit;margin-bottom:9px;cursor:pointer}
 .primary{background:#2f5cff;color:#fff;border:0;font-weight:700}
 label{font-size:12px;font-weight:700;color:#5b6b8c}
 </style></head><body>
@@ -15,4 +15,3 @@ label{font-size:12px;font-weight:700;color:#5b6b8c}
 <button id="theme"><span data-ui-icon="sun" data-size="15"></span> Dark / Light <span data-ui-icon="moon" data-size="15"></span></button>
 <script src="ui-icons.js"></script><script src="popup.js"></script>
 </body></html>
-<style>.ui-icon{display:block;flex:none}</style>

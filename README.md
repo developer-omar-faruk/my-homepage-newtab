@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.18)
+# Daynest — New Tab (v0.2.19)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -96,3 +96,13 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## Default category (v0.2.14)
 
 সাধারণ user-এর জন্য default ৪টা category card: **Chat** (WhatsApp, Messenger, Gmail, Telegram, Instagram, Facebook, Slack), **AI** (ChatGPT, Gemini, Claude, Copilot, Perplexity, DeepSeek, Midjourney), **Shopping** (Amazon, Daraz, Alibaba, AliExpress, eBay, Etsy), **Money** (Binance, PayPal, Wise, Stripe, Revolut, Coinbase)। পুরনো untouched default থাকলে একবার automatically নতুন default-এ বদলে যাবে; নিজে সাজানো shortcut থাকলে সেগুলো একদমই বদলানো হবে না।
+
+
+## v0.2.19 final polish
+
+- Dark mode softer glossy glass (search/cards/panels less heavy navy); disabled Apple/Microsoft/GitHub sign-in text readable.
+- Weather failure state is graceful: "Weather unavailable" + city, no `--°`, no repeated date line under the clock; sunrise/sunset only when real weather data loaded.
+- Favicon links (32/128 + apple-touch) so the web demo no longer 404s `favicon.ico`.
+- Accessibility: visible focus rings (light + dark), aria labels, small-text contrast, Esc closes panels/modal, reduced-motion respected.
+- Verified at 1920/1366/1280/1024: footer edges align with content, chips filter + All reset, card-to-card gap unchanged, Daynest name/logo everywhere, no placeholder/seller wording in the UI.
+- Still external (not faked): extension Google sign-in needs a Chrome-extension OAuth client created with the extension Item ID; consent screen is in Testing mode (test users only); Chrome Web Store publish + final zip only on Omar's word.

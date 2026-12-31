@@ -808,3 +808,20 @@ body.dark .template-list .mini-btn{background:rgba(34,46,84,.94)}
   .search{margin:22px 0 16px}
   .chips-row{margin-bottom:18px}
 }
+
+/* v0.2.19 final polish: softer glossy dark, readable disabled text,
+   stronger focus rings + small-text contrast, reduced motion complete. */
+body.dark{--muted:#c3cdea}
+body.dark .glass{background:linear-gradient(140deg,rgba(96,116,180,.34),rgba(52,64,116,.26) 55%,rgba(72,84,140,.30));border-color:rgba(190,205,255,.20);box-shadow:0 14px 40px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.16)}
+body.dark .search{background:linear-gradient(140deg,rgba(110,128,190,.36),rgba(58,70,124,.30));border-color:rgba(200,214,255,.26)}
+body.dark .chip,body.dark .pill-btn,body.dark .icon-btn,body.dark .focus-pill{background:linear-gradient(140deg,rgba(100,118,180,.36),rgba(54,66,118,.30));border-color:rgba(190,205,255,.20)}
+body.dark .today-list li,body.dark .template-list li{background:linear-gradient(140deg,rgba(104,122,186,.32),rgba(56,68,120,.28));border-color:rgba(190,205,255,.16)}
+body.dark .panel.glass,body.dark .profile-menu.glass,body.dark .bell-panel.glass,body.dark .apps-panel.glass,body.dark .modal{background:linear-gradient(150deg,rgba(62,76,134,.94),rgba(38,48,92,.92))}
+body.dark .pm-providers button{color:#d7e0f8;opacity:.85;border-color:rgba(200,214,255,.35)}
+.pm-providers button{opacity:.8}
+body.dark .pm-coming,body.dark .pm-note{color:#c3cdea}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.dark button:focus-visible,body.dark input:focus-visible,body.dark select:focus-visible,body.dark a:focus-visible,body.dark summary:focus-visible{outline-color:#a9c2ff}
+.weather-unavailable{font-size:13px;font-weight:600;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body.dark #bg{background:radial-gradient(55% 48% at 88% 0%,rgba(150,90,110,.45),transparent 62%),radial-gradient(58% 62% at 68% 6%,rgba(80,110,210,.5),transparent 66%),linear-gradient(120deg,#141b3a,#1e2a58,#2c2158)}

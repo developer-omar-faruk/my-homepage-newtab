@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daynest — New Tab</title>
-<link rel="icon" href="icons/icon32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png">
+<link rel="icon" type="image/png" sizes="128x128" href="icons/icon128.png">
+<link rel="apple-touch-icon" href="icons/icon128.png">
+<meta name="description" content="Daynest — a glossy, customizable new-tab homepage.">
 <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
@@ -13,7 +16,7 @@
   <button type="button" class="profile-row" id="profileBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Profile menu" title="Profile"><span class="avatar" id="avatarBox"><span id="avatarInitial">O</span><img id="avatarPhoto" alt="" hidden referrerpolicy="no-referrer"></span><span class="profile-text"><strong id="profileName">Omar</strong><small id="profilePreset">Everyday</small></span><span class="chev" data-ui-icon="chevron-down" data-size="16"></span></button>
   <div class="top-right">
     <div id="weather" class="weather" title="Weather — set your city in Customize">
-      <span id="weatherIcon" aria-hidden="true"></span><div><strong id="weatherTemp">--°</strong><small id="weatherCity">Your city</small></div>
+      <span id="weatherIcon" aria-hidden="true"></span><div><strong id="weatherTemp" class="weather-unavailable">Weather unavailable</strong><small id="weatherCity">Set city in Customize</small></div>
     </div>
     <span class="vdiv"></span><button type="button" id="bellBtn" class="icon-btn bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" title="Notifications"><span data-ui-icon="bell" data-size="20"></span><i id="bellDot" hidden></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings"><span data-ui-icon="settings" data-size="20"></span></button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1.8"/><circle cx="10" cy="3.5" r="1.8"/><circle cx="16.5" cy="3.5" r="1.8"/><circle cx="3.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.5" cy="10" r="1.8"/><circle cx="3.5" cy="16.5" r="1.8"/><circle cx="10" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></g></svg>
