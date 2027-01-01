@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.38)
+# Daynest — New Tab (v0.2.39)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -21,7 +21,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - User-এর নাম ও profile উপরে বামদিকে (transparent, কোনো background/border নেই); profile-এ click করলে glass profile menu খোলে — **Continue with Google** দিয়ে sign in করলে নাম আর profile photo automatically বসে যায়, greeting-এও প্রথম নাম typing animation-এ আসে; weather, notification, settings, Google apps ও Customize উপরে ডানদিকে
 - সময় অনুযায়ী greeting + নিজের নাম, date, live clock
 - Search bar (Chrome-এর default search engine ব্যবহার করে) + **Ctrl+K** দিয়ে shortcut খোঁজা
-- **Google apps grid (9-dot) button** — Gmail, Drive, Docs, Sheets, Calendar, YouTube, Maps, Photos, Translate, Meet, News, Gemini
+- **Google apps grid (9-dot) button** — full default Google app launcher set, 36 services (Account, Search, Maps, YouTube, Play, News, Gmail, Meet, Chat, Contacts, Drive, Calendar, Translate, Photos, Shopping, Finance, Docs, Sheets, Slides, Books, Blogger, Keep, Earth, Saved, Arts and Culture, Google Ads, Merchant Center, Travel, Forms, Store, Gemini, NotebookLM, Classroom, Tasks, Chrome, My Ad Center), scrollable panel
 - Group অনুযায়ী shortcut card: Work / Chat / AI / Shopping (preset বদলালে group বদলায়)
 - Shortcut add / edit / delete, group add / rename / delete
 - **Drag-and-drop** দিয়ে shortcut ও group card সাজানো — সাজানো অবস্থা save থাকে
@@ -174,3 +174,9 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.38
 
 - Search focus is now subtle like Chrome's default search: clicking the main search bar or the navbar search (on scroll) no longer shows a strong coloured border/outline — only a soft neutral shadow lift, in light and dark. Keyboard focus keeps a gentle soft ring. Navbar search now appears once the main search bar is about one-third scrolled away (its top third passes under the navbar), not only when fully gone.
+
+## v0.2.39
+
+- Recent row background removed: recent-site chips, the empty hint and the "Show recent" action are now fully transparent (no glass fill, border, shadow or blur) so they blend with the page background in light and dark, with only a soft hover tint. The dark "Recent" label pill stays.
+- Google apps grid expanded from 12 to the full default Google app launcher set (36 services: Account, Search, Maps, YouTube, Play, News, Gmail, Meet, Chat, Contacts, Drive, Calendar, Translate, Photos, Shopping, Finance, Docs, Sheets, Slides, Books, Blogger, Keep, Earth, Saved, Arts and Culture, Google Ads, Merchant Center, Travel, Forms, Store, Gemini, NotebookLM, Classroom, Tasks, Chrome, My Ad Center) in a scrollable glossy panel with an icon and correct link for each. The exact launcher set varies by account/region; account-specific entries (e.g. Business Profile, Google One, Wallet, Password Manager, Analytics, YouTube Studio, Chrome Web Store) are not in the default grid for everyone and are omitted.
+- Full visual UI audit fixes: dark-mode "Recent" label is readable again (light pill, navy text — it was navy on dark); Today progress-bar track is visible in light mode; at 800px the weather no longer overlaps the round Bookmarks button; the Daily message textarea no longer shows a stray resize handle.
