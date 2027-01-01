@@ -1234,3 +1234,42 @@ body.dark .progress{background:rgba(255,255,255,.16)}
 .ob-nav{display:flex;justify-content:space-between;align-items:center;min-height:36px}
 @media(max-width:560px){.ob-card{padding:26px 20px 16px}.ob-card h2{font-size:23px}
  .ob-bg-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* v0.2.42 (Omar screenshot): remove the search focus area colour
+   completely. No blue border, ring or glow on the main or navbar
+   search in light or dark — the border and background stay exactly
+   as at rest, focus only adds a very soft neutral shadow (Chrome). */
+.search input:focus,.search input:focus-visible,
+.nav-search input:focus,.nav-search input:focus-visible,
+.search button:focus-visible,.nav-search button:focus-visible{outline:none}
+.search:focus-within,.search:has(>input:focus-visible){
+  border-color:rgba(255,255,255,.62);
+  background:linear-gradient(180deg,rgba(255,255,255,.74),rgba(255,255,255,.50) 55%,rgba(255,255,255,.60));
+  box-shadow:0 1px 6px rgba(32,33,36,.16)}
+body.dark .search:focus-within,body.dark .search:has(>input:focus-visible){
+  border-color:rgba(200,214,255,.26);
+  background:linear-gradient(140deg,rgba(110,128,190,.36),rgba(58,70,124,.30));
+  box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.topbar.nav-search-visible .nav-search:focus-within,
+.topbar.nav-search-visible .nav-search:has(>input:focus-visible){
+  border-color:rgba(255,255,255,.7);
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+  box-shadow:0 1px 6px rgba(32,33,36,.16)}
+body.dark .topbar.nav-search-visible .nav-search:focus-within,
+body.dark .topbar.nav-search-visible .nav-search:has(>input:focus-visible){
+  border-color:rgba(160,180,230,.25);
+  background:linear-gradient(180deg,rgba(46,58,102,.75),rgba(24,32,64,.62));
+  box-shadow:0 1px 6px rgba(0,0,0,.35)}
+
+/* v0.2.42 correction (Omar): no inner pill inside the search bars.
+   The input/placeholder area itself is fully transparent with no
+   border, radius or padding box — only the outer search glass shows,
+   main + navbar, light + dark, focused or not. */
+.search input,.nav-search input,body.dark .search input,body.dark .nav-search input,
+.search input:focus,.nav-search input:focus{
+  background:transparent;background-image:none;border:0;border-radius:0;
+  box-shadow:none;outline:none;padding:4px 0;-webkit-appearance:none;appearance:none}
+.nav-search input,body.dark .nav-search input{padding:0}
+.search input:-webkit-autofill,.nav-search input:-webkit-autofill{
+  -webkit-box-shadow:0 0 0 60px transparent inset;box-shadow:0 0 0 60px transparent inset;
+  -webkit-text-fill-color:var(--ink);transition:background-color 9999s ease-in-out 0s}

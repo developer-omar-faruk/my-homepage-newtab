@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.41)
+# Daynest — New Tab (v0.2.42)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -192,3 +192,8 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 - **Theme Auto by PC** — নতুন user-এর theme তার computer-এর system অনুযায়ী auto select হয় (light PC = light, dark PC = dark)।
 - **Rating popup** — ৩ দিন ব্যবহারের পর একবার আসে: Rate / Later / Never। Store publish-এর আগে Rate button toast দেখায় (store link placeholder)।
 - পুরনো user-দের onboarding জোর করে দেখানো হয় না, তাদের data untouched। Customize-এ **Show guide again** button আছে।
+
+
+## v0.2.42
+
+- Search focus colour removed completely (Omar screenshot): main + navbar search, light + dark — no blue border/ring/glow on focus, border/background stay as at rest, only a very soft neutral shadow like Chrome. Inner input/placeholder area has no background pill of its own — fully transparent, only the outer search glass shows.
