@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true,bookmarks:false},bookmarks:[],groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true},bookmarks:[],groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -38,6 +38,8 @@ const OLD_DEFAULT_TODAY=[["Reply to WhatsApp buyers",true],["Update listing phot
 const PREV_DEFAULT_TODAY=[["Reply to messages",true],["Check today's calendar",true],["Finish one important task",false],["Take a short walk",false],["Plan tomorrow",false]];
 const OLD_DEFAULT_TEMPLATES=[["Shipping update","Your order is on its way. Thank you for shopping with us!"],["New buyer message","Hi! Thanks for your order. How can I help you?"],["Return / Refund reply","We can help with that. Please share your order number."]];
 function migratePresetAndDefaults(){let _mig=false;
+ /* v0.2.33: Bookmarks button is always in the top bar (Omar) — drop the old Show Bookmarks flag so a saved hidden state becomes visible. */
+ state.show=Object.assign(defaults().show,(state.show&&typeof state.show==="object")?state.show:{});if("bookmarks" in state.show){delete state.show.bookmarks;_mig=true}
  if(state.name==="Omar"&&!state.customName)state.name="User";
  if(!state.name)state.name="User";
  if(state.preset==="seller")state.preset="everyday";
@@ -168,8 +170,7 @@ function applyLook(){document.body.classList.toggle("dark",effectiveDark()||DARK
  syncBgThemes();
  $("#weather").hidden=!state.show.weather;$("#todayCard").hidden=!state.show.today;$("#templatesCard").hidden=!state.show.templates;
  $("#focusPill").hidden=!state.show.focus;$("#groups").hidden=!state.show.groups;$("#addGroupBtn").hidden=!state.show.groups;
- const bmBtn=$("#bookmarksBtn");if(bmBtn)bmBtn.hidden=!state.show.bookmarks;
- if(!state.show.bookmarks&&typeof closeBookmarks==="function")closeBookmarks();
+ const bmBtn=$("#bookmarksBtn");if(bmBtn)bmBtn.hidden=false; /* v0.2.33: always visible */
  renderClock()}
 
 /* v0.2.17: glossy in-UI modal replacing browser prompt/confirm/alert.
@@ -310,7 +311,7 @@ function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a 
 function syncPanel(){$("#setName").value=greetingName();$("#setMessage").value=state.message;$("#setCity").value=state.city;
  $("#setPreset").value=state.preset;$("#setBlur").value=state.blur;syncBgThemes();
  $("#showToday").checked=state.show.today;$("#showTemplates").checked=state.show.templates;$("#showWeather").checked=state.show.weather;
- $("#showFocus").checked=state.show.focus;$("#showGroups").checked=state.show.groups;$("#showBookmarks").checked=!!state.show.bookmarks}
+ $("#showFocus").checked=state.show.focus;$("#showGroups").checked=state.show.groups}
 function renderAll(){applyLook();renderGroups();renderToday();renderTemplates();syncPanel();if(typeof renderBookmarks==="function")renderBookmarks()}
 
 /* Search + launcher */
@@ -523,10 +524,11 @@ if(bellBtn&&bellPanel){
 
 
 /* v0.2.32 Bookmarks (Option A, Omar): topbar button + glass panel,
-   ONE flat list — no categories/folders. Hidden until the user turns
-   on "Show Bookmarks" in Customize (persisted). In the extension the
-   optional "bookmarks" permission is requested only on that enable /
-   panel click, then chrome.bookmarks is read flat (title/url/favicon
+   ONE flat list — no categories/folders. v0.2.33: the button is
+   always visible in the top bar; the Settings toggle was removed.
+   In the extension the optional "bookmarks" permission is requested
+   only on the panel click / Allow button, then chrome.bookmarks is
+   read flat (title/url/favicon
    via the existing tile icon). On the web demo there is no
    chrome.bookmarks, so bookmarks are added manually and saved
    locally; installing the extension imports Chrome bookmarks
@@ -602,11 +604,6 @@ if(bmBtnEl&&bmPanelEl){
  document.addEventListener("click",e=>{
   if(!e.target.isConnected)return;
   if(!bmPanelEl.hidden&&!e.target.closest("#bookmarksPanel,#bookmarksBtn"))closeBookmarks()});
- const sb=$("#showBookmarks");
- if(sb)sb.onchange=async e=>{state.show.bookmarks=e.target.checked;save();applyLook();
-  if(e.target.checked){await loadChromeBookmarks(true);
-   toast(bmIsExtension()&&bmPermission!=="granted"?"Bookmarks on — allow access from the Bookmarks panel":"Bookmarks button is now in the top bar")}
-  else toast("Bookmarks hidden")};
 }
 
 
