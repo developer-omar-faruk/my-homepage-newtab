@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.35)
+# Daynest — New Tab (v0.2.37)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -22,14 +22,14 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - সময় অনুযায়ী greeting + নিজের নাম, date, live clock
 - Search bar (Chrome-এর default search engine ব্যবহার করে) + **Ctrl+K** দিয়ে shortcut খোঁজা
 - **Google apps grid (9-dot) button** — Gmail, Drive, Docs, Sheets, Calendar, YouTube, Maps, Photos, Translate, Meet, News, Gemini
-- Group অনুযায়ী shortcut card: Chat / AI / Shopping / Money (preset বদলালে group বদলায়)
+- Group অনুযায়ী shortcut card: Work / Chat / AI / Shopping (preset বদলালে group বদলায়)
 - Shortcut add / edit / delete, group add / rename / delete
 - **Drag-and-drop** দিয়ে shortcut ও group card সাজানো — সাজানো অবস্থা save থাকে
 - **Customize button**: **Background & Themes** section — Light/Dark/Auto theme + thumbnail background grid (Aurora Light, Sky, Peach, Mint, Aurora Dark, Night, Minimal, Animal/Nature/Hills/Motivation photo, নিজের ছবি upload), glass blur, widget on/off, নাম/daily message, preset (Everyday, Normal, Student, Minimal), export/import settings, reset
 - Today to-do list + progress bar
 - Copy Templates — এক click-এ copy
 - Focus timer 25:00 (refresh/new tab-এও save থাকে)
-- **Bookmarks (Option A)** — top bar-এ Bookmarks button default-ভাবেই সবসময় থাকে (Settings-এ কোনো on/off toggle নেই); click করলে glass panel-এ এক flat list (কোনো category/folder নেই) + search। Extension-এ Chrome permission দিলে তোমার আসল Chrome bookmarks automatically আসে; web demo-তে manually add করতে হয় (নিচে form), delete-ও করা যায়
+- **Bookmarks (Option A)** — top bar-এ Bookmarks button default-ভাবেই সবসময় থাকে (Settings-এ কোনো on/off toggle নেই); click করলে glass panel-এ এক flat list (কোনো category/folder নেই) + search। Extension-এ Chrome permission দিলে তোমার আসল Chrome bookmarks automatically আসে এবং Work / Chat / AI / Shopping card-এ one-click shortcut tile হয়ে import হয় (domain দেখে category, unknown গুলো Work-এ, Money skip; panel-এর **Import bookmarks into cards** button দিয়ে আবার import করা যায়); web demo-তে manually add করলেও একইভাবে card-এ যায়, delete-ও করা যায়
 - Today task-এ tag + time chip (যেমন Messages 9:30 AM); নতুন task যোগ করার সময় tag/time দেওয়া যায়
 - Add/Edit/Delete-এ browser-এর পুরনো popup-এর বদলে glossy in-UI modal
 - Search-এর নিচে **Recent websites** chips — সম্প্রতি খোলা site গুলো (favicon + নাম), click করলেই আবার সেই site-এ যাওয়া যায়। একই site আবার খুললে duplicate হয় না, সামনে চলে আসে; সর্বোচ্চ ৭টা। Extension-এ "Show recent" click করে history permission দিলে browser-এর recent site auto আসে ও update হয়; web demo-তে এই page থেকে খোলা site গুলোই locally track হয়
@@ -47,7 +47,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - `identity` — **Continue with Google** sign-in-এর জন্য। Chrome নিজে Google-এর sign-in/consent window খোলে (`chrome.identity` OAuth); extension কখনো password দেখে না, চায়ও না। Sign in হলে Google থেকে শুধু নাম, email আর profile photo আসে, সেগুলো এই computer-এই save হয়। কোনো token save করা হয় না।
 - `identity.email` — sign in করা Chrome profile-এর email জানার জন্য (profile menu-তে দেখানোর জন্য, আর OAuth setup-এর আগে fallback হিসেবে)।
 - Host permission `https://www.googleapis.com/*` — শুধু Google-এর userinfo endpoint (`/oauth2/v3/userinfo`) থেকে নাম/email/photo আনার জন্য। অন্য কোনো host-এ এই permission দিয়ে request যায় না।
-- `bookmarks` (optional) — শুধু Bookmarks button/panel-এ click করলে (বা panel-এর Allow button-এ) Chrome permission চাইবে। দিলে তোমার Chrome bookmarks পড়ে flat list-এ দেখানো হয়; কোথাও পাঠানো হয় না, Chrome-এর bookmark বদলানো/মোছা হয় না। না দিলে manually add করা bookmark দিয়েই চলবে।
+- `bookmarks` (optional) — শুধু Bookmarks button/panel-এ click করলে (বা panel-এর Allow button-এ) Chrome permission চাইবে। দিলে তোমার Chrome bookmarks পড়ে flat list-এ দেখানো হয় এবং Work/Chat/AI/Shopping card-এ shortcut tile হিসেবে import হয়; কোথাও পাঠানো হয় না, Chrome-এর bookmark বদলানো/মোছা হয় না। না দিলে manually add করা bookmark দিয়েই চলবে।
 - `history` (optional) — শুধু "Show recent" chip-এ click করলে Chrome permission চাইবে। দিলে recent website chips-এ তোমার সর্বশেষ খোলা site গুলো (domain অনুযায়ী dedupe, সর্বোচ্চ ৭টা) দেখানো হয় এবং browser-এর সাথে auto update হয়; history কোথাও পাঠানো বা save করা হয় না। না দিলে chips-এ "Show recent" button-ই থাকবে।
 - `geolocation` (optional) — শুধু Customize-এ "Use my location for weather" button-এ click করলে Chrome permission চাইবে; না দিলে শহরের নাম দিয়েই weather চলবে। Location শুধু weather আনার জন্য Open-Meteo-তে পাঠানো হয়, save থাকে এই computer-এই (3 decimal পর্যন্ত round করে)।
 
@@ -162,3 +162,11 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.31
 
 - Focus timer persists across refresh and new tabs: running sessions resume from their saved end time, paused sessions keep remaining time, finishing while away shows complete, and the bell shows running/paused/complete status.
+
+## v0.2.36
+
+- Recent websites chips replace the old filter chips under search: favicon + name, click to return, deduped by domain (max 7). Extension asks the optional `history` permission only on "Show recent" click; web demo tracks sites opened from the page locally.
+
+## v0.2.37
+
+- Bookmark-to-cards import: after bookmarks permission, saved Chrome bookmarks become one-click tiles in Work / Chat / AI / Shopping cards (known-domain classification first, then keyword rules in domain/title/url — shop/store/mart/market/ecommerce -> Shopping, ai/chatbot/gpt -> AI, chat/mail/messenger -> Chat — unknown -> Work, Money skipped, deduped, max 12 per card, toast with counts). Auto-import once on first grant; re-import anytime from the panel button. Manual web-demo bookmarks classify the same way. Default Everyday cards are now Work / Chat / AI / Shopping (untouched old defaults migrate; customized groups, including a custom Money group, are preserved).
