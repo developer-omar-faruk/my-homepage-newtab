@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.33)
+# Daynest — New Tab (v0.2.34)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
