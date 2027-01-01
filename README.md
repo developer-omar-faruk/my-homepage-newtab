@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.30)
+# Daynest — New Tab (v0.2.31)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -155,3 +155,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 - Edit/delete buttons are larger, visible on keyboard focus and touch, and edit modals include Delete.
 - Undo toast for deleting a shortcut, group, task or template (restores the exact item and position).
 - Uploaded custom backgrounds are resized (max 1920px) and compressed (WebP/JPEG) before saving.
+
+## v0.2.31
+
+- Focus timer persists across refresh and new tabs: running sessions resume from their saved end time, paused sessions keep remaining time, finishing while away shows complete, and the bell shows running/paused/complete status.

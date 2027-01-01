@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -377,7 +377,7 @@ document.addEventListener("click",e=>{
  if(!document.contains(e.target))return; /* modal buttons detach on close */
  if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,#modalRoot,[data-nav='settings']"))togglePanel(true)});
 $("#footerTheme").onclick=()=>{state.theme=effectiveDark()?"light":"dark";if(state.theme==="light"&&DARK_BGS.includes(state.bg)){state.bg="aurora-light";toast("Background switched to Aurora Light to match Light theme")}save();renderAll()};
-async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;greetKey=null;save();renderAll();toast("Reset done")}}
+async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;greetKey=null;save();renderAll();restoreFocus();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
 $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",submitLabel:"Add group",fields:[{name:"name",label:"Group name",placeholder:"e.g. Study"}]});if(!r||!r.name.trim())return;state.groups.push({id:uid(),name:r.name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
 
@@ -413,7 +413,7 @@ $("#setPreset").onchange=async e=>{const p=e.target.value;if(!(await confirmModa
 $("#exportBtn").onclick=()=>{const clean={...state};delete clean.googleProfile;delete clean.authToken;delete clean.token;const blob=new Blob([JSON.stringify(clean,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="daynest-settings.json";a.click();URL.revokeObjectURL(a.href)};
 $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);if(!KNOWN_BGS.includes(state.bg))state.bg="aurora-light";if(!["light","dark","auto"].includes(state.theme))state.theme="light";migratePresetAndDefaults();greetKey=null;save();renderAll();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
+ r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);if(!KNOWN_BGS.includes(state.bg))state.bg="aurora-light";if(!["light","dark","auto"].includes(state.theme))state.theme="light";migratePresetAndDefaults();greetKey=null;save();renderAll();restoreFocus();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
 
 /* Today + templates forms */
 function fmtTime(v){if(!v)return"";const[h,m]=v.split(":").map(Number);if(isNaN(h))return v;
@@ -425,14 +425,44 @@ $("#todayForm").onsubmit=e=>{e.preventDefault();const v=$("#todayInput").value.t
 $("#templateForm").onsubmit=e=>{e.preventDefault();const title=$("#templateTitle").value.trim(),body=$("#templateBody").value.trim();
  if(!title||!body)return;state.templates.push({id:uid(),title,body});$("#templateTitle").value="";$("#templateBody").value="";save();renderTemplates()};
 
-/* Focus timer */
+/* Focus timer — state persists in saved settings (v0.2.31):
+   running sessions store an end timestamp so refresh/new tab
+   resumes with the true remaining time; paused sessions store
+   remaining seconds. Finishing while away shows complete. */
 let focusLeft=25*60,focusTimer=null;
-function drawFocus(){$("#focusTime").textContent=String(Math.floor(focusLeft/60)).padStart(2,"0")+":"+String(focusLeft%60).padStart(2,"0");
+function focusState(){const d=defaults().focus;let f=state.focus;
+ if(!f||typeof f!=="object")f=state.focus=d;
+ f.duration=Math.max(60,Math.min(86400,Math.round(+f.duration)||d.duration));
+ f.remaining=Math.max(0,Math.min(f.duration,Math.round(+f.remaining)));
+ if(isNaN(f.remaining))f.remaining=f.duration;
+ f.endsAt=(+f.endsAt>0)?+f.endsAt:null;f.running=!!f.running&&!!f.endsAt;f.finished=!!f.finished;
+ return f}
+function fmtFocus(sec){sec=Math.max(0,Math.round(sec));return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function drawFocus(){$("#focusTime").textContent=fmtFocus(focusLeft);
  $("#focusToggle").innerHTML=uiIcon(focusTimer?"pause":"play",15);
+ $("#focusToggle").setAttribute("aria-label",focusTimer?"Pause focus timer":"Start focus timer");
  const bp=$("#bellPanel");if(bp&&!bp.hidden&&typeof renderBell==="function")renderBell()}
-$("#focusToggle").onclick=()=>{if(focusTimer){clearInterval(focusTimer);focusTimer=null}
- else{focusTimer=setInterval(()=>{focusLeft--;if(focusLeft<=0){focusLeft=0;clearInterval(focusTimer);focusTimer=null;toast("Focus session complete")}drawFocus()},1000)}drawFocus()};
-$("#focusReset").onclick=()=>{clearInterval(focusTimer);focusTimer=null;focusLeft=25*60;drawFocus()};
+function stopFocusInterval(){if(focusTimer){clearInterval(focusTimer);focusTimer=null}}
+function finishFocus(announce){const f=focusState();stopFocusInterval();
+ f.running=false;f.endsAt=null;f.remaining=0;f.finished=true;focusLeft=0;save();drawFocus();
+ if(announce)toast("Focus session complete")}
+function tickFocus(){const f=focusState();if(!f.running||!f.endsAt)return;
+ focusLeft=Math.ceil((f.endsAt-Date.now())/1000);
+ if(focusLeft<=0){finishFocus(true);return}drawFocus()}
+function startFocusInterval(){stopFocusInterval();focusTimer=setInterval(tickFocus,250);tickFocus()}
+function restoreFocus(){const f=focusState();stopFocusInterval();
+ if(f.running&&f.endsAt){
+  focusLeft=Math.ceil((f.endsAt-Date.now())/1000);
+  if(focusLeft<=0){finishFocus(true);return}
+  f.remaining=focusLeft;startFocusInterval();return}
+ focusLeft=f.finished?0:f.remaining;drawFocus()}
+$("#focusToggle").onclick=()=>{const f=focusState();
+ if(focusTimer){focusLeft=Math.max(0,Math.ceil((f.endsAt-Date.now())/1000));
+  stopFocusInterval();f.running=false;f.endsAt=null;f.remaining=focusLeft;f.finished=false;save();drawFocus();return}
+ if(f.finished||focusLeft<=0)focusLeft=f.duration;
+ f.finished=false;f.remaining=focusLeft;f.endsAt=Date.now()+focusLeft*1000;f.running=true;save();startFocusInterval()};
+$("#focusReset").onclick=()=>{const f=focusState();stopFocusInterval();
+ f.running=false;f.endsAt=null;f.finished=false;f.remaining=f.duration;focusLeft=f.duration;save();drawFocus()};
 
 /* v0.2.16: bell, footer links and All chip are real (Omar audit fix).
    Bell shows only genuine state from this page — remaining Today
@@ -461,8 +491,8 @@ function renderBell(){
  const dot=$("#bellDot");if(dot)dot.hidden=remaining===0;
  if(bellBtn)bellBtn.setAttribute("aria-label",remaining?("Notifications, "+remaining+" task"+(remaining===1?"":"s")+" remaining today"):"Notifications");
  if(!bellPanel)return;
- const ft=String(Math.floor(focusLeft/60)).padStart(2,"0")+":"+String(focusLeft%60).padStart(2,"0");
- const focusText=focusTimer?("Running — "+ft+" left"):(focusLeft<25*60?("Paused — "+ft+" left"):"Ready — 25:00 session");
+ const ft=fmtFocus(focusLeft);const fs=focusState();
+ const focusText=focusTimer?("Running — "+ft+" left"):(fs.finished?"Complete — nice work":(focusLeft<fs.duration?("Paused — "+ft+" left"):("Ready — "+fmtFocus(fs.duration)+" session")));
  const w=state.weather;
  const weatherText=(w&&typeof w.temp==="number"&&w.city===(state.city||"Your city"))
    ?(Math.round(w.temp)+"° in "+(state.city||w.city)+", "+((WMO[w.code]||[""])[0]||""))
@@ -539,7 +569,7 @@ if(locBtn)locBtn.onclick=async()=>{
  }
  go()};
 
-load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();renderBell();renderProfileMenu();drawFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
+load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();renderBell();renderProfileMenu();restoreFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
 
 const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",()=>document.querySelector("#customizeBtn").click());
 
