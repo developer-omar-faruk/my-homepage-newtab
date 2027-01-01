@@ -73,6 +73,7 @@
       <p class="progress-text"><span id="todayCount"></span><span id="todayPct"></span></p>
       <ul id="todayList" class="today-list"></ul>
       <form id="todayForm" class="inline-form today-form"><input id="todayInput" placeholder="Add a task…" aria-label="Add a task"><input id="todayTag" placeholder="Tag" aria-label="Task tag" maxlength="14"><input id="todayTime" type="time" aria-label="Task time"><button>Add</button></form>
+      <p class="today-hint">Tip: add a tag and time so your day stays organized.</p>
     </section>
 
     <section id="templatesCard" class="card glass" aria-label="Copy templates">
@@ -96,9 +97,10 @@
 
 <div id="customizePanel" class="panel glass" hidden role="dialog" aria-label="Customize">
   <div class="panel-head"><h2><span data-ui-icon="sliders-horizontal" data-size="19"></span>Customize</h2><button id="customizeClose" class="mini-btn" aria-label="Close customize"><span data-ui-icon="x" data-size="18"></span></button></div>
+  <div class="panel-scroll" id="panelScroll">
   <label>Your name <input id="setName" type="text"></label>
   <p class="muted small">Guest name is “User”. Sign in with Google and your name fills in automatically. A name you type here wins until your next sign-in.</p>
-  <label>Daily message <input id="setMessage" type="text"></label>
+  <label>Daily message <textarea id="setMessage" rows="2"></textarea></label>
   <label>Weather city <input id="setCity" type="text" placeholder="e.g. Dhaka"></label>
   <div class="panel-actions"><button id="useLocationBtn" type="button"><span data-ui-icon="map-pin" data-size="16"></span> Use my location for weather</button></div>
   <p class="muted small" id="weatherNote">Weather by Open-Meteo (free, no account). Location is only used if you click the button.</p>
@@ -148,6 +150,8 @@
     <button id="resetBtn" class="danger"><span data-ui-icon="rotate-ccw" data-size="16"></span> Reset to defaults</button>
   </div>
   <p class="muted small">Drag shortcuts and group cards to arrange them. Everything is saved on this computer only.</p>
+  </div>
+  <div class="panel-fade-hint" id="panelFadeHint" aria-hidden="true"><span>Scroll for more</span><span data-ui-icon="chevron-down" data-size="15"></span></div>
 </div>
 
 <div id="modalRoot"></div>

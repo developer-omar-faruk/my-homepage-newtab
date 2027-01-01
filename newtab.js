@@ -731,3 +731,13 @@ if(profileBtn&&profileMenu){
  const photo=$("#avatarPhoto");
  if(photo)photo.addEventListener("error",()=>{photo.hidden=true});
 }
+
+/* v0.2.29: Customize panel scroll hint fades out at the bottom */
+(function(){
+ const sc=document.querySelector("#panelScroll"),hint=document.querySelector("#panelFadeHint");
+ if(!sc||!hint)return;
+ const update=()=>{hint.classList.toggle("gone",sc.scrollTop+sc.clientHeight>=sc.scrollHeight-24)};
+ sc.addEventListener("scroll",update,{passive:true});
+ new ResizeObserver(update).observe(sc);
+ update();
+})();

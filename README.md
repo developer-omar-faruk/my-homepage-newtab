@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.28)
+# Daynest — New Tab (v0.2.29)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -143,3 +143,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.28
 
 - Full UI audit fix: navbar search height now matches the other topbar items (44px), so the navbar does not grow when it appears.
+
+## v0.2.29
+
+- Audit improvements: chips + Focus stay on one row on laptop/small widths; Customize panel has a fixed head, scrolling body and a "Scroll for more" fade hint; Today card has a helpful hint line; bell panel text wraps instead of clipping; Daily message is a textarea so the full text is visible; shorter laptop screens bring templates nearer the fold; small-width footer stacks tidily.
