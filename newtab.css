@@ -1350,3 +1350,10 @@ body.dark .focus-panel{background:linear-gradient(160deg,rgba(38,50,92,.97),rgba
    profile panels live inside the topbar stacking context. */
 .chips-row{z-index:20}
 #toast{z-index:130}
+
+/* v0.2.46 (Omar): navbar elements top/bottom space equal. Measured
+   v0.2.45: padding 20/14 desktop + 12/10 short screens put every
+   element centre 3px (1px short) below bar centre. Equalise padding
+   keeping total + bar height unchanged: 17/17 desktop, 11/11 short. */
+.topbar{padding-top:17px;padding-bottom:17px}
+@media(max-height:860px) and (min-width:981px){.topbar{padding-top:11px;padding-bottom:11px}}

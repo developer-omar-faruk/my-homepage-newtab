@@ -205,3 +205,6 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 
 ## v0.2.45
 - Scroll stacking fix: Recent chips + Focus pill now slide under the sticky navbar instead of painting over it (row z-index lowered below the navbar; Focus panel still opens above the cards, Customize/bookmarks/bell/Google apps/modals/onboarding/toast layers unchanged).
+
+## v0.2.46
+- Navbar elements top/bottom space equalised: padding 17px/17px desktop, 11px/11px on short screens (bar height unchanged), so profile, weather, bookmarks, bell, Google apps, Customize and navbar search sit exactly on the bar centre.
