@@ -22,7 +22,7 @@
     <div id="weather" class="weather" title="Weather — set your city in Customize">
       <span id="weatherIcon" aria-hidden="true"></span><div><strong id="weatherTemp" class="weather-unavailable" title="Weather unavailable">—</strong><small id="weatherCity">Set city in Customize</small></div>
     </div>
-    <span class="vdiv"></span><button type="button" id="bellBtn" class="icon-btn bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" title="Notifications"><span data-ui-icon="bell" data-size="20"></span><i id="bellDot" hidden></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings"><span data-ui-icon="settings" data-size="20"></span></button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
+    <span class="vdiv"></span><button type="button" id="bookmarksBtn" class="icon-btn bookmarks-btn" aria-label="Bookmarks" aria-haspopup="true" aria-expanded="false" title="Bookmarks" hidden><span data-ui-icon="bookmark" data-size="20"></span><span class="bookmarks-btn-label">Bookmarks</span></button><button type="button" id="bellBtn" class="icon-btn bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" title="Notifications"><span data-ui-icon="bell" data-size="20"></span><i id="bellDot" hidden></i></button><button id="gearBtn" class="icon-btn" aria-label="Settings" title="Settings"><span data-ui-icon="settings" data-size="20"></span></button><button id="googleAppsBtn" class="icon-btn" aria-label="Google apps" aria-haspopup="true" aria-expanded="false" title="Google apps">
       <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1.8"/><circle cx="10" cy="3.5" r="1.8"/><circle cx="16.5" cy="3.5" r="1.8"/><circle cx="3.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16.5" cy="10" r="1.8"/><circle cx="3.5" cy="16.5" r="1.8"/><circle cx="10" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></g></svg>
     </button>
     <button id="customizeBtn" class="pill-btn" aria-haspopup="true" aria-expanded="false"><span data-ui-icon="sliders-horizontal" data-size="17"></span> Customize <span data-ui-icon="chevron-down" data-size="15"></span></button>
@@ -30,6 +30,17 @@
   <div id="profileMenu" class="profile-menu glass" hidden role="menu" aria-label="Profile"></div>
   <div id="googleApps" class="apps-panel glass" hidden role="menu" aria-label="Google apps"></div>
   <div id="bellPanel" class="bell-panel glass" hidden role="menu" aria-label="Notifications"></div>
+  <div id="bookmarksPanel" class="bookmarks-panel glass" hidden role="dialog" aria-label="Bookmarks">
+    <div class="bm-head"><strong><span data-ui-icon="bookmark" data-size="17"></span>Bookmarks</strong><span id="bmCount" class="bm-count"></span><button type="button" id="bmClose" class="mini-btn" aria-label="Close bookmarks"><span data-ui-icon="x" data-size="17"></span></button></div>
+    <div class="bm-search"><span data-ui-icon="search" data-size="16"></span><input id="bmSearch" type="text" placeholder="Search bookmarks…" autocomplete="off" aria-label="Search bookmarks"></div>
+    <div id="bmNote" class="bm-note"></div>
+    <ul id="bmList" class="bm-list"></ul>
+    <form id="bmForm" class="bm-form">
+      <input id="bmName" placeholder="Name (optional)" aria-label="Bookmark name" autocomplete="off">
+      <input id="bmUrl" placeholder="example.com" aria-label="Bookmark URL" autocomplete="off">
+      <button type="submit"><span data-ui-icon="plus" data-size="15"></span>Add</button>
+    </form>
+  </div>
 </header>
 
 <main class="layout">
@@ -149,6 +160,8 @@
     <label class="check"><input type="checkbox" id="showWeather"> Weather</label>
     <label class="check"><input type="checkbox" id="showFocus"> Focus timer</label>
     <label class="check"><input type="checkbox" id="showGroups"> Shortcut groups</label>
+    <label class="check"><input type="checkbox" id="showBookmarks"> Show Bookmarks</label>
+    <p class="muted small">Turn on Show Bookmarks and a Bookmarks button appears in the top bar. In the extension, Chrome will ask permission to read your bookmarks — they stay on this computer and are shown as one flat list, no categories.</p>
   </fieldset>
   <div class="panel-actions">
     <button id="exportBtn"><span data-ui-icon="download" data-size="16"></span> Export settings</button>

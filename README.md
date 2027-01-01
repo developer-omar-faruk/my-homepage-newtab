@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.31)
+# Daynest — New Tab (v0.2.32)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -28,7 +28,8 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - **Customize button**: **Background & Themes** section — Light/Dark/Auto theme + thumbnail background grid (Aurora Light, Sky, Peach, Mint, Aurora Dark, Night, Minimal, Animal/Nature/Hills/Motivation photo, নিজের ছবি upload), glass blur, widget on/off, নাম/daily message, preset (Everyday, Normal, Student, Minimal), export/import settings, reset
 - Today to-do list + progress bar
 - Copy Templates — এক click-এ copy
-- Focus timer 25:00
+- Focus timer 25:00 (refresh/new tab-এও save থাকে)
+- **Bookmarks (Option A)** — Customize-এ **Show Bookmarks** on করলেই top bar-এ Bookmarks button আসে; click করলে glass panel-এ এক flat list (কোনো category/folder নেই) + search। Extension-এ Chrome permission দিলে তোমার আসল Chrome bookmarks automatically আসে; web demo-তে manually add করতে হয় (নিচে form), delete-ও করা যায়
 - Today task-এ tag + time chip (যেমন Messages 9:30 AM); নতুন task যোগ করার সময় tag/time দেওয়া যায়
 - Add/Edit/Delete-এ browser-এর পুরনো popup-এর বদলে glossy in-UI modal
 - উপরের chip click করলে সেই shortcut highlight হয়, বাকিগুলো dim; All click করলে সব আবার দেখায়
@@ -46,6 +47,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - `identity` — **Continue with Google** sign-in-এর জন্য। Chrome নিজে Google-এর sign-in/consent window খোলে (`chrome.identity` OAuth); extension কখনো password দেখে না, চায়ও না। Sign in হলে Google থেকে শুধু নাম, email আর profile photo আসে, সেগুলো এই computer-এই save হয়। কোনো token save করা হয় না।
 - `identity.email` — sign in করা Chrome profile-এর email জানার জন্য (profile menu-তে দেখানোর জন্য, আর OAuth setup-এর আগে fallback হিসেবে)।
 - Host permission `https://www.googleapis.com/*` — শুধু Google-এর userinfo endpoint (`/oauth2/v3/userinfo`) থেকে নাম/email/photo আনার জন্য। অন্য কোনো host-এ এই permission দিয়ে request যায় না।
+- `bookmarks` (optional) — শুধু Customize-এ **Show Bookmarks** on করলে বা Bookmarks panel খুললে Chrome permission চাইবে। দিলে তোমার Chrome bookmarks পড়ে flat list-এ দেখানো হয়; কোথাও পাঠানো হয় না, Chrome-এর bookmark বদলানো/মোছা হয় না। না দিলে manually add করা bookmark দিয়েই চলবে।
 - `geolocation` (optional) — শুধু Customize-এ "Use my location for weather" button-এ click করলে Chrome permission চাইবে; না দিলে শহরের নাম দিয়েই weather চলবে। Location শুধু weather আনার জন্য Open-Meteo-তে পাঠানো হয়, save থাকে এই computer-এই (3 decimal পর্যন্ত round করে)।
 
 Weather-এর জন্য কোনো host permission লাগে না — Open-Meteo CORS-open। শহরের নাম weather খোঁজার জন্য Open-Meteo-তে যায়, আর কিছু বাইরে পাঠানো হয় না।

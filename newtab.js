@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true,bookmarks:false},bookmarks:[],groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -168,6 +168,8 @@ function applyLook(){document.body.classList.toggle("dark",effectiveDark()||DARK
  syncBgThemes();
  $("#weather").hidden=!state.show.weather;$("#todayCard").hidden=!state.show.today;$("#templatesCard").hidden=!state.show.templates;
  $("#focusPill").hidden=!state.show.focus;$("#groups").hidden=!state.show.groups;$("#addGroupBtn").hidden=!state.show.groups;
+ const bmBtn=$("#bookmarksBtn");if(bmBtn)bmBtn.hidden=!state.show.bookmarks;
+ if(!state.show.bookmarks&&typeof closeBookmarks==="function")closeBookmarks();
  renderClock()}
 
 /* v0.2.17: glossy in-UI modal replacing browser prompt/confirm/alert.
@@ -308,8 +310,8 @@ function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a 
 function syncPanel(){$("#setName").value=greetingName();$("#setMessage").value=state.message;$("#setCity").value=state.city;
  $("#setPreset").value=state.preset;$("#setBlur").value=state.blur;syncBgThemes();
  $("#showToday").checked=state.show.today;$("#showTemplates").checked=state.show.templates;$("#showWeather").checked=state.show.weather;
- $("#showFocus").checked=state.show.focus;$("#showGroups").checked=state.show.groups}
-function renderAll(){applyLook();renderGroups();renderToday();renderTemplates();syncPanel()}
+ $("#showFocus").checked=state.show.focus;$("#showGroups").checked=state.show.groups;$("#showBookmarks").checked=!!state.show.bookmarks}
+function renderAll(){applyLook();renderGroups();renderToday();renderTemplates();syncPanel();if(typeof renderBookmarks==="function")renderBookmarks()}
 
 /* Search + launcher */
 const searchInput=$("#searchInput"),launcher=$("#launcherResults");
@@ -328,7 +330,7 @@ searchInput.addEventListener("input",()=>{const q=searchInput.value.trim().toLow
  launcher.hidden=false});
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();const t=document.querySelector(".topbar.nav-search-visible")?navSearchInput:searchInput;t.focus();t.select()}
- if(e.key==="Escape"){if(modalResolve){closeModal(null);return}launcher.hidden=true;$("#googleApps").hidden=true;togglePanel(true);closeProfileMenu();if(typeof closeBell==="function")closeBell()}});
+ if(e.key==="Escape"){if(modalResolve){closeModal(null);return}launcher.hidden=true;$("#googleApps").hidden=true;togglePanel(true);closeProfileMenu();if(typeof closeBell==="function")closeBell();if(typeof closeBookmarks==="function")closeBookmarks()}});
 searchInput.addEventListener("blur",()=>setTimeout(()=>launcher.hidden=true,180));
 
 /* v0.2.27 navbar search: same search behaviour as the main bar. */
@@ -375,7 +377,7 @@ $("#customizeClose").onclick=()=>togglePanel(true);
 document.addEventListener("click",e=>{
  if(panel.hidden||panel.classList.contains("closing"))return;
  if(!document.contains(e.target))return; /* modal buttons detach on close */
- if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,#modalRoot,[data-nav='settings']"))togglePanel(true)});
+ if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,#bookmarksPanel,#bookmarksBtn,#modalRoot,[data-nav='settings']"))togglePanel(true)});
 $("#footerTheme").onclick=()=>{state.theme=effectiveDark()?"light":"dark";if(state.theme==="light"&&DARK_BGS.includes(state.bg)){state.bg="aurora-light";toast("Background switched to Aurora Light to match Light theme")}save();renderAll()};
 async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;greetKey=null;save();renderAll();restoreFocus();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
@@ -518,6 +520,94 @@ if(bellBtn&&bellPanel){
  document.addEventListener("click",e=>{
   if(!e.target.isConnected)return;
   if(!bellPanel.hidden&&!e.target.closest("#bellPanel,#bellBtn"))closeBell()})}
+
+
+/* v0.2.32 Bookmarks (Option A, Omar): topbar button + glass panel,
+   ONE flat list — no categories/folders. Hidden until the user turns
+   on "Show Bookmarks" in Customize (persisted). In the extension the
+   optional "bookmarks" permission is requested only on that enable /
+   panel click, then chrome.bookmarks is read flat (title/url/favicon
+   via the existing tile icon). On the web demo there is no
+   chrome.bookmarks, so bookmarks are added manually and saved
+   locally; installing the extension imports Chrome bookmarks
+   automatically. Manual bookmarks can be deleted (with undo);
+   Chrome bookmarks are never modified. */
+let chromeBookmarks=[],bmPermission="unknown"; /* unknown|granted|denied|web */
+const bmBtnEl=$("#bookmarksBtn"),bmPanelEl=$("#bookmarksPanel");
+function bmIsExtension(){return location.protocol==="chrome-extension:"||location.protocol==="moz-extension:"}
+function closeBookmarks(){if(bmPanelEl&&!bmPanelEl.hidden){bmPanelEl.hidden=true;
+ if(bmBtnEl)bmBtnEl.setAttribute("aria-expanded","false")}}
+function bmHost(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}}
+function bmManual(){if(!Array.isArray(state.bookmarks))state.bookmarks=[];
+ return state.bookmarks.filter(b=>b&&b.url).map(b=>({id:b.id,title:b.title||nameFromUrl(b.url),url:b.url,manual:true}))}
+function bmAll(){const seen=new Set(),out=[];
+ [...chromeBookmarks,...bmManual()].forEach(b=>{const k=b.url;if(seen.has(k)&&!b.manual)return;seen.add(k);out.push(b)});
+ return out}
+function renderBookmarks(){const list=$("#bmList");if(!list)return;
+ const q=($("#bmSearch").value||"").trim().toLowerCase();
+ const all=bmAll();
+ const hits=q?all.filter(b=>(b.title+" "+b.url).toLowerCase().includes(q)):all;
+ $("#bmCount").textContent=all.length?all.length+" saved":"";
+ const note=$("#bmNote");
+ if(!bmIsExtension())note.innerHTML="Web demo can't read your Chrome bookmarks. Add them manually below — or install the extension and your Chrome bookmarks import automatically.";
+ else if(bmPermission==="denied")note.innerHTML='Chrome bookmarks permission was not given. <button type="button" id="bmAllow" class="bm-allow">Allow bookmarks access</button> Manual bookmarks below still work.';
+ else if(bmPermission==="granted")note.textContent=chromeBookmarks.length?"Your Chrome bookmarks, one flat list. Click to open.":"No Chrome bookmarks found yet. Add one manually below.";
+ else note.textContent="Loading your bookmarks…";
+ const allow=$("#bmAllow");if(allow)allow.onclick=()=>loadChromeBookmarks(true);
+ list.innerHTML="";
+ if(!hits.length){list.innerHTML='<li class="bm-empty">'+(q?"No bookmarks match your search.":"No bookmarks yet — add your first one below.")+"</li>";return}
+ hits.slice(0,300).forEach(b=>{
+  const li=document.createElement("li");li.className="bm-item";
+  li.innerHTML=`<a class="bm-link" href="${esc(b.url)}"><span class="bm-icon">${tileIconHTML(b.title,b.url)}</span><span class="bm-text"><strong>${esc(b.title)}</strong><small>${esc(bmHost(b.url))}</small></span></a>${b.manual?`<button type="button" class="mini-btn bm-del" aria-label="Delete bookmark">${uiIcon("x",14)}</button>`:""}`;
+  const del=li.querySelector(".bm-del");
+  if(del)del.onclick=()=>{const idx=state.bookmarks.findIndex(x=>x.id===b.id);if(idx<0)return;
+   const[removed]=state.bookmarks.splice(idx,1);save();renderBookmarks();
+   undoToast(b.title+" bookmark",()=>state.bookmarks.splice(Math.min(idx,state.bookmarks.length),0,removed))};
+  list.appendChild(li)});
+ if(hits.length>300){const li=document.createElement("li");li.className="bm-empty";
+  li.textContent="Showing first 300 — search to find the rest.";list.appendChild(li)}}
+function flattenBookmarks(nodes,out){(nodes||[]).forEach(n=>{
+ if(n.url&&/^https?:\/\//i.test(n.url))out.push({id:"chrome-"+n.id,title:(n.title||"").trim()||nameFromUrl(n.url),url:n.url,manual:false});
+ if(n.children)flattenBookmarks(n.children,out)});return out}
+async function loadChromeBookmarks(request){
+ if(!bmIsExtension()){bmPermission="web";renderBookmarks();return}
+ try{
+  if(typeof chrome==="undefined"||!chrome.permissions){bmPermission="denied";renderBookmarks();return}
+  let granted=false;
+  if(chrome.permissions.contains)granted=await chrome.permissions.contains({permissions:["bookmarks"]});
+  if(!granted&&request)granted=await chrome.permissions.request({permissions:["bookmarks"]});
+  if(!granted){bmPermission=request?"denied":"unknown";renderBookmarks();return}
+  bmPermission="granted";
+  if(chrome.bookmarks&&chrome.bookmarks.getTree){
+   const tree=await chrome.bookmarks.getTree();
+   chromeBookmarks=flattenBookmarks(tree,[]);
+  }
+ }catch(e){bmPermission="denied"}
+ renderBookmarks()}
+if(bmBtnEl&&bmPanelEl){
+ bmBtnEl.onclick=()=>{const open=bmPanelEl.hidden;
+  if(open){$("#googleApps").hidden=true;closeBell();closeProfileMenu();renderBookmarks();loadChromeBookmarks(true);
+   setTimeout(()=>$("#bmSearch").focus(),40)}
+  bmPanelEl.hidden=!open;bmBtnEl.setAttribute("aria-expanded",String(open))};
+ $("#bmClose").onclick=closeBookmarks;
+ $("#bmSearch").addEventListener("input",renderBookmarks);
+ $("#bmForm").onsubmit=e=>{e.preventDefault();
+  const raw=$("#bmUrl").value.trim();if(!raw)return;
+  const url=normUrl(raw);let ok=false;try{ok=/^https?:$/.test(new URL(url).protocol)}catch(err){}
+  if(!ok){toast("Please enter a valid website");return}
+  const title=$("#bmName").value.trim()||nameFromUrl(url);
+  if(!Array.isArray(state.bookmarks))state.bookmarks=[];
+  state.bookmarks.push({id:uid(),title,url});
+  $("#bmName").value="";$("#bmUrl").value="";save();renderBookmarks();toast("Bookmark added: "+title)};
+ document.addEventListener("click",e=>{
+  if(!e.target.isConnected)return;
+  if(!bmPanelEl.hidden&&!e.target.closest("#bookmarksPanel,#bookmarksBtn"))closeBookmarks()});
+ const sb=$("#showBookmarks");
+ if(sb)sb.onchange=async e=>{state.show.bookmarks=e.target.checked;save();applyLook();
+  if(e.target.checked){await loadChromeBookmarks(true);
+   toast(bmIsExtension()&&bmPermission!=="granted"?"Bookmarks on — allow access from the Bookmarks panel":"Bookmarks button is now in the top bar")}
+  else toast("Bookmarks hidden")};
+}
 
 
 /* Real weather via Open-Meteo (free, no API key, CORS-open: no host permission needed) */
