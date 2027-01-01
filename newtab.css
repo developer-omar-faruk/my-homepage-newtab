@@ -1132,3 +1132,15 @@ body.dark .bm-form input{background:rgba(30,40,74,.6);border-color:rgba(255,255,
   #bookmarksBtn.bookmarks-btn{width:40px;padding:0;border-radius:50%}
   .bookmarks-btn-label{display:none}
 }
+
+/* v0.2.36 Recent websites chips (replace old filter chips) */
+.chip-recent-label{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:default}
+.chip-recent{text-decoration:none}
+.chip-recent-name{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-recent-action{font:inherit;cursor:pointer;font-weight:600}
+.chip-recent-hint{cursor:default;opacity:.85}
+.chip-recent:focus-visible,.chip-recent-action:focus-visible{outline:2px solid rgba(47,92,255,.55);outline-offset:2px}
+.layout>*{min-width:0}
+.chips-row{min-width:0;max-width:100%}
+.chips{flex:1 1 auto;min-width:0}
+.focus-pill{flex:none}

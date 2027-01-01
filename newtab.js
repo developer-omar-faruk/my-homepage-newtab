@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true},bookmarks:[],groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true},bookmarks:[],recents:[],groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -40,6 +40,8 @@ const OLD_DEFAULT_TEMPLATES=[["Shipping update","Your order is on its way. Thank
 function migratePresetAndDefaults(){let _mig=false;
  /* v0.2.33: Bookmarks button is always in the top bar (Omar) — drop the old Show Bookmarks flag so a saved hidden state becomes visible. */
  state.show=Object.assign(defaults().show,(state.show&&typeof state.show==="object")?state.show:{});if("bookmarks" in state.show){delete state.show.bookmarks;_mig=true}
+ if(!Array.isArray(state.recents))state.recents=[];
+ state.recents=state.recents.filter(r=>r&&r.url&&/^https?:\/\//i.test(r.url)).slice(0,7);
  if(state.name==="Omar"&&!state.customName)state.name="User";
  if(!state.name)state.name="User";
  if(state.preset==="seller")state.preset="everyday";
@@ -212,26 +214,85 @@ function openModal(opts){
 async function confirmModal(title,message,submitLabel){
  const r=await openModal({title,message,submitLabel:submitLabel||"Delete",danger:true});return r!==null}
 
-let chipFilter=null;
-function applyChipFilter(){
- document.querySelectorAll("#groups .group").forEach(card=>{
-  let anyMatch=false;
-  card.querySelectorAll(".tile[data-id]").forEach(tile=>{
-   const match=!chipFilter||tile.dataset.name===chipFilter;
-   tile.classList.toggle("dim",!match);tile.classList.toggle("match",!!chipFilter&&match);
-   if(match&&chipFilter)anyMatch=true});
-  card.classList.toggle("dim",!!chipFilter&&!anyMatch)});
- document.querySelectorAll("#quickChips .chip").forEach(c=>{
-  const active=(c.dataset.filter||"")=== (chipFilter||"");
-  c.classList.toggle("active",active);c.setAttribute("aria-pressed",String(active))})}
-function renderChips(){const first=state.groups.flatMap(g=>g.items).slice(0,5);
- $("#quickChips").innerHTML='<button type="button" class="chip chip-all" data-filter="" aria-pressed="true" title="Show all shortcuts">All</button>'+first.map(i=>`<button type="button" class="chip" data-filter="${esc(i.name)}" aria-pressed="false" title="Highlight ${esc(i.name)}"><span class="chip-icon">${tileIconHTML(i.name,i.url)}</span>${esc(i.name)}</button>`).join("");
- document.querySelectorAll("#quickChips .chip").forEach(c=>{c.onclick=()=>{
-  chipFilter=c.dataset.filter||null;applyChipFilter();
-  if(chipFilter){const t=document.querySelector('#groups .tile.match');
-   if(t)t.scrollIntoView({behavior:"smooth",block:"center"})}
-  else goToSection("#groups","groups")}});
- applyChipFilter()}
+/* v0.2.36 Recent websites chips (Omar): replaces the old All /
+   WhatsApp / Messenger filter chips under the search bar.
+   Extension: optional "history" permission, requested ONLY when the
+   user clicks "Show recent" (never granted by default). Once given,
+   chrome.history gives the latest visits, deduped by domain (a site
+   visited again moves to the front, never duplicates), and
+   onVisited keeps the chips updated with the browser.
+   Web demo: no browser history is readable, so sites opened from
+   this page (shortcuts, bookmarks, Google apps, search URL) are
+   tracked locally with the same domain dedupe, max 7. */
+let historyPermission="unknown"; /* unknown|granted|denied|web */
+let historyRecents=[];
+function recentDomain(u){try{return new URL(u).hostname.replace(/^www\./,"").toLowerCase()}catch(e){return""}}
+function recentName(url,title){
+ const d=recentDomain(url);
+ const known=state.groups.flatMap(g=>g.items).find(i=>recentDomain(i.url)===d);
+ if(known)return known.name;
+ const t=String(title||"").split(/\s+[|\-–—:]\s+/)[0].trim();
+ if(t&&t.length<=24&&!/^https?:/i.test(t))return t;
+ return nameFromUrl(url)}
+function dedupeRecents(list){
+ const seen=new Set(),out=[];
+ for(const r of list||[]){
+  if(!r||!r.url||!/^https?:\/\//i.test(r.url))continue;
+  const d=recentDomain(r.url);if(!d||seen.has(d))continue;
+  seen.add(d);out.push({name:r.name||recentName(r.url,r.title),url:r.url,title:r.title||""});
+  if(out.length>=7)break}
+ return out}
+function recordRecent(url,name){
+ if(!url||!/^https?:\/\//i.test(url))return;
+ if(bmIsExtension()&&historyPermission==="granted")return; /* history is the source */
+ const d=recentDomain(url);if(!d)return;
+ if(!Array.isArray(state.recents))state.recents=[];
+ state.recents=dedupeRecents([{name:name||recentName(url),url},...state.recents]);
+ save();renderChips()}
+function recentIconHTML(r){
+ const html=tileIconHTML(r.name,r.url);
+ if(html.includes("brand-tile")||html.includes("favicon-tile"))return html;
+ /* web demo: the site's own favicon, letter tile if it fails */
+ try{const origin=new URL(r.url).origin;
+  const letter=(String(r.name||"?").trim()[0]||"?").toUpperCase();
+  return `<span class="letter favicon-tile"><img class="favicon-img" src="${esc(origin)}/favicon.ico" alt="" data-letter="${esc(letter)}" data-color="${colorFor(r.name||"?")}"></span>`}catch(e){return html}}
+function renderChips(){
+ const wrap=$("#quickChips");if(!wrap)return;
+ const label='<span class="chip chip-all chip-recent-label" aria-hidden="true">'+uiIcon("history",15)+"Recent</span>";
+ if(bmIsExtension()&&historyPermission!=="granted"){
+  wrap.innerHTML=label+(historyPermission==="denied"
+   ?'<button type="button" class="chip chip-recent-action" id="showRecentBtn" title="Allow history access to show your recent websites">Recent is off — tap to allow</button>'
+   :'<button type="button" class="chip chip-recent-action" id="showRecentBtn" title="Show your recent websites">Show recent</button>');
+  const b=$("#showRecentBtn");if(b)b.onclick=()=>loadHistoryRecents(true);
+  return}
+ const list=bmIsExtension()?historyRecents:dedupeRecents(state.recents);
+ if(!list.length){
+  wrap.innerHTML=label+'<span class="chip chip-recent-hint">Sites you open will appear here</span>';
+  return}
+ wrap.innerHTML=label+list.map(r=>`<a class="chip chip-recent" href="${esc(r.url)}" title="${esc(r.title||r.url)}"><span class="chip-icon">${recentIconHTML(r)}</span><span class="chip-recent-name">${esc(r.name)}</span></a>`).join("");
+ wrap.querySelectorAll(".chip-recent").forEach((a,i)=>{
+  a.addEventListener("click",()=>recordRecent(list[i].url,list[i].name))})}
+let historyListenerOn=false;
+async function loadHistoryRecents(request){
+ if(!bmIsExtension()){historyPermission="web";renderChips();return}
+ try{
+  if(typeof chrome==="undefined"||!chrome.permissions){historyPermission="denied";renderChips();return}
+  let granted=false;
+  if(chrome.permissions.contains)granted=await chrome.permissions.contains({permissions:["history"]});
+  if(!granted&&request)granted=await chrome.permissions.request({permissions:["history"]});
+  if(!granted){historyPermission=request?"denied":"unknown";renderChips();return}
+  historyPermission="granted";
+  if(chrome.history&&chrome.history.search){
+   const items=await chrome.history.search({text:"",startTime:0,maxResults:200});
+   historyRecents=dedupeRecents((items||[])
+    .filter(i=>i&&i.url&&/^https?:\/\//i.test(i.url))
+    .sort((a,b)=>(b.lastVisitTime||0)-(a.lastVisitTime||0))
+    .map(i=>({name:recentName(i.url,i.title),url:i.url,title:i.title||""})));
+   if(!historyListenerOn&&chrome.history.onVisited){
+    historyListenerOn=true;
+    chrome.history.onVisited.addListener(()=>loadHistoryRecents(false))}}
+ }catch(e){historyPermission="denied"}
+ renderChips()}
 
 
 const GROUP_ICONS={chat:["#12b76a","message-circle"],shopping:["#8b5cf6","shopping-bag"],money:["#0aa36c","circle-dollar-sign"],ship:["#2f7de1","truck"],favorites:["#f08c1e","star"],work:["#2f7de1","briefcase"],fun:["#d94f9e","clapperboard"],class:["#7b4dff","graduation-cap"],study:["#0aa3a3","book-open"],life:["#25a35a","leaf"],essentials:["#5a6b8c","sparkles"]};
@@ -250,7 +311,7 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
   g.items.forEach(item=>{
    const a=document.createElement("a");a.className="tile";a.href=item.url;a.draggable=true;a.dataset.id=item.id;a.dataset.name=item.name;
    a.innerHTML=`${tileIconHTML(item.name,item.url)}<span class="tile-label">${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">${uiIcon("pencil",14)}</button><button data-act="del" aria-label="Delete shortcut">${uiIcon("x",14)}</button></span>`;
-   a.addEventListener("click",e=>{if(e.target.closest("button"))e.preventDefault()});
+   a.addEventListener("click",e=>{if(e.target.closest("button")){e.preventDefault();return}recordRecent(item.url,item.name)});
    const deleteItem=()=>{const idx=g.items.findIndex(x=>x.id===item.id);if(idx<0)return;g.items.splice(idx,1);save();renderAll();undoToast(item.name,()=>g.items.splice(Math.min(idx,g.items.length),0,item))};
    a.querySelector('[data-act="edit"]').onclick=async()=>{const r=await openModal({title:"Edit shortcut",submitLabel:"Save",extraLabel:"Delete",fields:[{name:"url",label:"Website URL",value:item.url,placeholder:"youtube.com"},{name:"name",label:"Name (empty = auto from website)",value:item.name}]});if(!r)return;if(r.__extra){deleteItem();return}item.url=normUrl(r.url)||item.url;item.name=r.name.trim()||nameFromUrl(item.url);save();renderAll()};
    a.querySelector('[data-act="del"]').onclick=async()=>{if(await confirmModal("Delete shortcut","Delete "+item.name+" from "+g.name+"?"))deleteItem()};
@@ -307,7 +368,7 @@ function renderTemplates(){const list=$("#templateList");list.innerHTML="";
   edit.onclick=async()=>{const r=await openModal({title:"Edit template",submitLabel:"Save",extraLabel:"Delete",fields:[{name:"title",label:"Title",value:t.title},{name:"body",label:"Text to copy",value:t.body}]});if(!r)return;if(r.__extra){deleteTemplate();return}t.title=r.title.trim()||t.title;t.body=r.body;save();renderTemplates()};
   del.onclick=async()=>{if(await confirmModal("Delete template","Delete \u201c"+t.title+"\u201d?"))deleteTemplate()};
   list.appendChild(li)})}
-function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a href="${u}" role="menuitem">${tileIconHTML(n,u).replace('class="letter','class="letter app-letter')}${n}</a>`).join("")}
+function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a href="${u}" role="menuitem" data-app-name="${esc(n)}">${tileIconHTML(n,u).replace('class="letter','class="letter app-letter')}${n}</a>`).join("");document.querySelectorAll("#googleApps a").forEach(a=>a.addEventListener("click",()=>recordRecent(a.href,a.dataset.appName)))}
 function syncPanel(){$("#setName").value=greetingName();$("#setMessage").value=state.message;$("#setCity").value=state.city;
  $("#setPreset").value=state.preset;$("#setBlur").value=state.blur;syncBgThemes();
  $("#showToday").checked=state.show.today;$("#showTemplates").checked=state.show.templates;$("#showWeather").checked=state.show.weather;
@@ -317,17 +378,18 @@ function renderAll(){applyLook();renderGroups();renderToday();renderTemplates();
 /* Search + launcher */
 const searchInput=$("#searchInput"),launcher=$("#launcherResults");
 function doSearch(q){q=q.trim();if(!q)return;
- if(/^[^\s]+\.[^\s]{2,}(\/\S*)?$/.test(q)&&!q.includes(" ")){location.href=normUrl(q);return}
+ if(/^[^\s]+\.[^\s]{2,}(\/\S*)?$/.test(q)&&!q.includes(" ")){const u=normUrl(q);recordRecent(u);location.href=u;return}
  if(typeof chrome!=="undefined"&&chrome.search&&chrome.search.query){chrome.search.query({text:q,disposition:"CURRENT_TAB"});return}
  location.href="https://www.google.com/search?q="+encodeURIComponent(q)}
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();
- const active=launcher.querySelector("a.active");if(active&&!launcher.hidden){location.href=active.href;return}
+ const active=launcher.querySelector("a.active");if(active&&!launcher.hidden){recordRecent(active.href,active.dataset.name);location.href=active.href;return}
  doSearch(searchInput.value)});
 searchInput.addEventListener("input",()=>{const q=searchInput.value.trim().toLowerCase();
  if(!q){launcher.hidden=true;return}
  const hits=state.groups.flatMap(g=>g.items.map(i=>({...i,group:g.name}))).filter(i=>i.name.toLowerCase().includes(q)).slice(0,8);
  if(!hits.length){launcher.hidden=true;return}
- launcher.innerHTML=hits.map((i,idx)=>`<a href="${esc(i.url)}" class="${idx===0?"active":""}"><span>${esc(i.name)}</span><small>${esc(i.group)}</small></a>`).join("");
+ launcher.innerHTML=hits.map((i,idx)=>`<a href="${esc(i.url)}" data-name="${esc(i.name)}" class="${idx===0?"active":""}"><span>${esc(i.name)}</span><small>${esc(i.group)}</small></a>`).join("");
+ launcher.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>recordRecent(a.href,a.dataset.name)));
  launcher.hidden=false});
 document.addEventListener("keydown",e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();const t=document.querySelector(".topbar.nav-search-visible")?navSearchInput:searchInput;t.focus();t.select()}
@@ -380,7 +442,7 @@ document.addEventListener("click",e=>{
  if(!document.contains(e.target))return; /* modal buttons detach on close */
  if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,#bookmarksPanel,#bookmarksBtn,#modalRoot,[data-nav='settings']"))togglePanel(true)});
 $("#footerTheme").onclick=()=>{state.theme=effectiveDark()?"light":"dark";if(state.theme==="light"&&DARK_BGS.includes(state.bg)){state.bg="aurora-light";toast("Background switched to Aurora Light to match Light theme")}save();renderAll()};
-async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;greetKey=null;save();renderAll();restoreFocus();toast("Reset done")}}
+async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();historyRecents=bmIsExtension()?historyRecents:[];greetKey=null;save();renderAll();restoreFocus();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
 $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",submitLabel:"Add group",fields:[{name:"name",label:"Group name",placeholder:"e.g. Study"}]});if(!r||!r.name.trim())return;state.groups.push({id:uid(),name:r.name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
 
@@ -467,12 +529,11 @@ $("#focusToggle").onclick=()=>{const f=focusState();
 $("#focusReset").onclick=()=>{const f=focusState();stopFocusInterval();
  f.running=false;f.endsAt=null;f.finished=false;f.remaining=f.duration;focusLeft=f.duration;save();drawFocus()};
 
-/* v0.2.16: bell, footer links and All chip are real (Omar audit fix).
+/* v0.2.16: bell and footer links are real (Omar audit fix).
    Bell shows only genuine state from this page — remaining Today
    tasks, focus timer, loaded weather, sign-in — never fake
    notifications; the orange dot appears only when tasks remain.
-   Footer links each go to their own section; All chip resets to
-   all shortcut groups. */
+   Footer links each go to their own section. */
 function goToSection(sel,showKey){
  if(showKey&&state.show&&state.show[showKey]===false){state.show[showKey]=true;save();applyLook();syncPanel()}
  const el=$(sel);if(!el)return;
@@ -561,6 +622,8 @@ function renderBookmarks(){const list=$("#bmList");if(!list)return;
  hits.slice(0,300).forEach(b=>{
   const li=document.createElement("li");li.className="bm-item";
   li.innerHTML=`<a class="bm-link" href="${esc(b.url)}"><span class="bm-icon">${tileIconHTML(b.title,b.url)}</span><span class="bm-text"><strong>${esc(b.title)}</strong><small>${esc(bmHost(b.url))}</small></span></a>${b.manual?`<button type="button" class="mini-btn bm-del" aria-label="Delete bookmark">${uiIcon("x",14)}</button>`:""}`;
+  const bmLink=li.querySelector(".bm-link");
+  if(bmLink)bmLink.addEventListener("click",()=>recordRecent(b.url,b.title));
   const del=li.querySelector(".bm-del");
   if(del)del.onclick=()=>{const idx=state.bookmarks.findIndex(x=>x.id===b.id);if(idx<0)return;
    const[removed]=state.bookmarks.splice(idx,1);save();renderBookmarks();
@@ -656,7 +719,7 @@ if(locBtn)locBtn.onclick=async()=>{
  }
  go()};
 
-load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();renderBell();renderProfileMenu();restoreFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
+load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();loadHistoryRecents(false);renderBell();renderProfileMenu();restoreFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
 
 const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",()=>document.querySelector("#customizeBtn").click());
 

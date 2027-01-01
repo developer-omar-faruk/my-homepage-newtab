@@ -32,8 +32,8 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - **Bookmarks (Option A)** — top bar-এ Bookmarks button default-ভাবেই সবসময় থাকে (Settings-এ কোনো on/off toggle নেই); click করলে glass panel-এ এক flat list (কোনো category/folder নেই) + search। Extension-এ Chrome permission দিলে তোমার আসল Chrome bookmarks automatically আসে; web demo-তে manually add করতে হয় (নিচে form), delete-ও করা যায়
 - Today task-এ tag + time chip (যেমন Messages 9:30 AM); নতুন task যোগ করার সময় tag/time দেওয়া যায়
 - Add/Edit/Delete-এ browser-এর পুরনো popup-এর বদলে glossy in-UI modal
-- উপরের chip click করলে সেই shortcut highlight হয়, বাকিগুলো dim; All click করলে সব আবার দেখায়
-- Bell button-এ আসল notification panel (বাকি Today task, focus, weather, sign-in অবস্থা — ভুয়া notification নেই, task বাকি থাকলেই orange dot); footer link প্রতিটা নিজের section-এ যায়; All chip সব shortcut group দেখায়, পাশের chip গুলো সেই site খোলে
+- Search-এর নিচে **Recent websites** chips — সম্প্রতি খোলা site গুলো (favicon + নাম), click করলেই আবার সেই site-এ যাওয়া যায়। একই site আবার খুললে duplicate হয় না, সামনে চলে আসে; সর্বোচ্চ ৭টা। Extension-এ "Show recent" click করে history permission দিলে browser-এর recent site auto আসে ও update হয়; web demo-তে এই page থেকে খোলা site গুলোই locally track হয়
+- Bell button-এ আসল notification panel (বাকি Today task, focus, weather, sign-in অবস্থা — ভুয়া notification নেই, task বাকি থাকলেই orange dot); footer link প্রতিটা নিজের section-এ যায়
 - সব লেখা normal user-এর জন্য ("Made for everyone"); profile-এর নিচে preset-এর নাম (Everyday/Normal/Student/Minimal) preset বদলালে বদলায়
 - আসল brand-style shortcut icon (WhatsApp, Gmail, eBay, PayPal, DHL ইত্যাদি) — সব icon code-এর ভিতরে bundled SVG, কোনো remote request যায় না, offline-এও দেখা যায়। নিজে shortcut যোগ করলেই icon automatically আসে — পরিচিত site-এ bundled brand icon, অন্য site-এ Chrome-এর নিজের favicon (site-এর আসল ছোট icon); নাম খালি রাখলে website-এর নাম থেকে automatically নাম বসে। সব icon-এর height/size এক সমান, সারি ধরে সাজানো
 - আসল weather — Open-Meteo (free, API key লাগে না) থেকে temperature + condition + sunrise/sunset; Customize-এ শহর বদলানো যায়, চাইলে "Use my location" button-এ click করে নিজের location-এর weather (শুধু তখনই location চাওয়া হয়)
@@ -48,6 +48,7 @@ English: open `chrome://extensions`, turn on Developer mode, click **Load unpack
 - `identity.email` — sign in করা Chrome profile-এর email জানার জন্য (profile menu-তে দেখানোর জন্য, আর OAuth setup-এর আগে fallback হিসেবে)।
 - Host permission `https://www.googleapis.com/*` — শুধু Google-এর userinfo endpoint (`/oauth2/v3/userinfo`) থেকে নাম/email/photo আনার জন্য। অন্য কোনো host-এ এই permission দিয়ে request যায় না।
 - `bookmarks` (optional) — শুধু Bookmarks button/panel-এ click করলে (বা panel-এর Allow button-এ) Chrome permission চাইবে। দিলে তোমার Chrome bookmarks পড়ে flat list-এ দেখানো হয়; কোথাও পাঠানো হয় না, Chrome-এর bookmark বদলানো/মোছা হয় না। না দিলে manually add করা bookmark দিয়েই চলবে।
+- `history` (optional) — শুধু "Show recent" chip-এ click করলে Chrome permission চাইবে। দিলে recent website chips-এ তোমার সর্বশেষ খোলা site গুলো (domain অনুযায়ী dedupe, সর্বোচ্চ ৭টা) দেখানো হয় এবং browser-এর সাথে auto update হয়; history কোথাও পাঠানো বা save করা হয় না। না দিলে chips-এ "Show recent" button-ই থাকবে।
 - `geolocation` (optional) — শুধু Customize-এ "Use my location for weather" button-এ click করলে Chrome permission চাইবে; না দিলে শহরের নাম দিয়েই weather চলবে। Location শুধু weather আনার জন্য Open-Meteo-তে পাঠানো হয়, save থাকে এই computer-এই (3 decimal পর্যন্ত round করে)।
 
 Weather-এর জন্য কোনো host permission লাগে না — Open-Meteo CORS-open। শহরের নাম weather খোঁজার জন্য Open-Meteo-তে যায়, আর কিছু বাইরে পাঠানো হয় না।
