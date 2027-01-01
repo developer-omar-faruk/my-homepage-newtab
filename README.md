@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.25)
+# Daynest — New Tab (v0.2.26)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -131,3 +131,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.23
 
 - Removed the leftover CSS bubble circle that reappeared in the top-left corner on photo backgrounds; all gradient/photo backgrounds are clean, no bubble/glow orbs anywhere.
+
+## v0.2.26
+
+- Right-side scrollbar hidden everywhere (page, panels, modal, popup); scrolling still works with wheel, touch and keyboard.
