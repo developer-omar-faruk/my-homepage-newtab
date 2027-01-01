@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.24)
+# Daynest — New Tab (v0.2.25)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -114,6 +114,10 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.21
 
 - Guest default name is **User** (greeting + profile). Google sign-in fills the animated greeting with your Google given name automatically. A name typed in Settings/Customize wins until the next sign-in. Existing saved custom names are preserved; only the old default placeholder becomes User. Sign-out returns to User.
+
+## v0.2.25
+
+- Today defaults are now just 2 common tasks (Reply to messages, Check today's calendar), starting at 0 of 2 done. Exact old 5-task defaults migrate automatically; customized tasks stay untouched.
 
 ## v0.2.22
 

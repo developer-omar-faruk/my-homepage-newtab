@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"},{id:uid(),text:"Finish one important task",done:false,tag:"Work",time:"2:00 PM"},{id:uid(),text:"Take a short walk",done:false,tag:"Health",time:"5:30 PM"},{id:uid(),text:"Plan tomorrow",done:false,tag:"Plan",time:"8:00 PM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -46,12 +46,14 @@ function migratePresetAndDefaults(){let _mig=false;
   if(Array.isArray(state.today)&&state.today.length===OLD_DEFAULT_TODAY.length&&
      state.today.every((t,i)=>t&&t.text===OLD_DEFAULT_TODAY[i][0]&&!!t.done===OLD_DEFAULT_TODAY[i][1]))
     state.today=defaults().today;_mig=true;
-  if(Array.isArray(state.today)&&state.today.length===PREV_DEFAULT_TODAY.length&&
-     state.today.every((t,i)=>t&&t.text===PREV_DEFAULT_TODAY[i][0]&&!!t.done===PREV_DEFAULT_TODAY[i][1]&&!t.tag&&!t.time))
-    state.today=defaults().today;_mig=true;
   const PREV_TAGGED_TODAY=[["Messages","9:30 AM"],["Calendar","11:00 AM"],["Work","2:00 PM"],["Health","5:30 PM"],["Plan","8:00 PM"]];
-  if(Array.isArray(state.today)&&state.today.length===PREV_DEFAULT_TODAY.length&&
-     state.today.every((t,i)=>t&&t.text===PREV_DEFAULT_TODAY[i][0]&&!!t.done===PREV_DEFAULT_TODAY[i][1]&&t.tag===PREV_TAGGED_TODAY[i][0]&&t.time===PREV_TAGGED_TODAY[i][1]))
+  const PREV_TEXTS=PREV_DEFAULT_TODAY.map(t=>t[0]);
+  const prevDonePatterns=[[true,true,false,false,false],[false,false,false,false,false]];
+  if(Array.isArray(state.today)&&state.today.length===PREV_TEXTS.length&&
+     state.today.every((t,i)=>t&&t.text===PREV_TEXTS[i])&&
+     prevDonePatterns.some(pat=>state.today.every((t,i)=>!!t.done===pat[i]))&&
+     (state.today.every(t=>!t.tag&&!t.time)||
+      state.today.every((t,i)=>t.tag===PREV_TAGGED_TODAY[i][0]&&t.time===PREV_TAGGED_TODAY[i][1])))
     state.today=defaults().today;_mig=true;
   if(Array.isArray(state.templates)&&state.templates.length===OLD_DEFAULT_TEMPLATES.length&&
      state.templates.every((t,i)=>t&&t.title===OLD_DEFAULT_TEMPLATES[i][0]&&t.body===OLD_DEFAULT_TEMPLATES[i][1]))
