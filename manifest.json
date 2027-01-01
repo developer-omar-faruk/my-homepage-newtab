@@ -29,11 +29,12 @@
     "identity.email"
   ],
   "short_name": "Daynest",
-  "version": "0.2.47",
+  "version": "0.2.48",
   "optional_permissions": [
     "geolocation",
     "bookmarks",
-    "history"
+    "history",
+    "topSites"
   ],
   "host_permissions": [
     "https://www.googleapis.com/*"

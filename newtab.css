@@ -1366,3 +1366,26 @@ body.dark .focus-panel{background:linear-gradient(160deg,rgba(38,50,92,.97),rgba
    white letter stays readable when a favicon fails. */
 body.dark .inline-form button,body.dark .template-form button,
 body.dark .modal-submit,body.dark .focus-presets button.active{background:#2f5cff}
+
+/* v0.2.48 (Omar): clear in-page prompt when Chrome shortcuts were
+   never imported (onboarding skipped / permission not given), and
+   crisper favicon rendering at the larger source size. */
+.shortcut-prompt{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;margin:0 0 18px}
+.shortcut-prompt[hidden]{display:none}
+.sp-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.sp-text strong{font-size:15px}
+.sp-text small{color:var(--muted);font-size:13px}
+.sp-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:#2f5cff;color:#fff;white-space:nowrap}
+.sp-btn:disabled{opacity:.65;cursor:wait}
+.favicon-img{image-rendering:auto}
+@media(max-width:800px){.shortcut-prompt{flex-wrap:wrap}.sp-btn{width:100%;justify-content:center}}
+
+/* v0.2.48 extension Google sign-in setup box (placeholder OAuth client) */
+.pm-setup{margin-top:12px;padding:12px;border-radius:14px;background:rgba(249,171,0,.12);border:1px solid rgba(249,171,0,.35);font-size:12.5px;line-height:1.45}
+.pm-setup strong{display:block;margin-bottom:6px}
+.pm-setup p{margin:0 0 10px;color:var(--muted)}
+.pm-setup label{display:block;font-weight:700;margin:8px 0 4px}
+.pm-copyrow{display:flex;gap:8px;align-items:center}
+.pm-copyrow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(255,255,255,.65);border:1px solid rgba(20,38,77,.15);border-radius:9px;padding:7px 9px;font-size:11.5px}
+body.dark .pm-copyrow code{background:rgba(20,28,58,.6);border-color:rgba(160,180,230,.25)}
+.pm-copyrow button{border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;background:#2f5cff;color:#fff;white-space:nowrap}

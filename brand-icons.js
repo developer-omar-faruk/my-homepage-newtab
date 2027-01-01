@@ -82,7 +82,7 @@ function faviconURL(url){
   if(typeof chrome==="undefined"||!chrome.runtime||!chrome.runtime.getURL||!chrome.runtime.id)return null;
   const u=new URL(url);
   if(u.protocol!=="http:"&&u.protocol!=="https:")return null;
-  return chrome.runtime.getURL("/_favicon/?pageUrl="+encodeURIComponent(u.href)+"&size=64");
+  return chrome.runtime.getURL("/_favicon/?pageUrl="+encodeURIComponent(u.href)+"&size=128");
  }catch(e){return null}
 }
 function tileIconHTML(name,url){
@@ -124,7 +124,11 @@ Object.assign(BRAND_ICONS,{
  "my ad center":{bg:"#fff",s:80,svg:_svg(`<path d="M12 2.8 20 6v6c0 5-3.4 7.9-8 9.2C7.4 19.9 4 17 4 12V6z" fill="#1a73e8"/><path d="m8.6 12 2.4 2.4 4.4-4.8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)}
 });
 
-/* v0.2.43 (Omar): every site/app icon is that site's OWN favicon/app
+/* v0.2.48 (Omar): favicons looked blurry in his Chrome. Tile is 64px
+   and the icon shows at ~50px, so size=64 was upscaled on hidpi /
+   display scaling. Request 128 from Chrome's local API and 256 from
+   the web service; downscaling stays crisp.
+   v0.2.43 (Omar): every site/app icon is that site's OWN favicon/app
    icon — no hand-drawn tiles. Extension: Chrome's local favicon API
    (no remote request). Web demo: Google's favicon service for the
    site's real icon (browser-cached), letter tile if it fails to load.
@@ -144,7 +148,7 @@ function siteFaviconURL(url){
    "slides.google.com":"https://docs.google.com/presentation/",
    "forms.google.com":"https://docs.google.com/forms/"};
   const lookup=appPaths[u.hostname]||u.href;
-  return "https://www.google.com/s2/favicons?domain_url="+encodeURIComponent(lookup)+"&sz=128";
+  return "https://www.google.com/s2/favicons?domain_url="+encodeURIComponent(lookup)+"&sz=256";
  }catch(e){return null}
 }
 function tileIconHTML(name,url){

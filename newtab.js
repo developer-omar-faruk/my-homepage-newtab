@@ -293,8 +293,11 @@ async function loadHistoryRecents(request){
  try{
   if(typeof chrome==="undefined"||!chrome.permissions){historyPermission="denied";renderChips();return}
   let granted=false;
-  if(chrome.permissions.contains)granted=await chrome.permissions.contains({permissions:["history"]});
-  if(!granted&&request)granted=await chrome.permissions.request({permissions:["history"]});
+  /* v0.2.48: request FIRST, inside the click gesture. Awaiting
+     contains() before request() can lose transient activation and
+     Chrome then refuses the prompt silently. */
+  if(request)granted=await chrome.permissions.request({permissions:["history"]});
+  else if(chrome.permissions.contains)granted=await chrome.permissions.contains({permissions:["history"]});
   if(!granted){historyPermission=request?"denied":"unknown";renderChips();return}
   historyPermission="granted";
   if(chrome.history&&chrome.history.search){
@@ -390,7 +393,7 @@ function syncPanel(){$("#setName").value=greetingName();$("#setMessage").value=s
  $("#setPreset").value=state.preset;$("#setBlur").value=state.blur;syncBgThemes();
  $("#showToday").checked=state.show.today;$("#showTemplates").checked=state.show.templates;$("#showWeather").checked=state.show.weather;
  $("#showFocus").checked=state.show.focus;$("#showGroups").checked=state.show.groups}
-function renderAll(){applyLook();renderGroups();renderToday();renderTemplates();syncPanel();if(typeof renderBookmarks==="function")renderBookmarks()}
+function renderAll(){applyLook();renderGroups();renderToday();renderTemplates();syncPanel();if(typeof renderBookmarks==="function")renderBookmarks();if(typeof renderShortcutPrompt==="function")renderShortcutPrompt()}
 
 /* Search + launcher */
 const searchInput=$("#searchInput"),launcher=$("#launcherResults");
@@ -644,7 +647,7 @@ if(bellBtn&&bellPanel){
    locally; installing the extension imports Chrome bookmarks
    automatically. Manual bookmarks can be deleted (with undo);
    Chrome bookmarks are never modified. */
-let chromeBookmarks=[],bmPermission="unknown"; /* unknown|granted|denied|web */
+let chromeBookmarks=[],chromeTopSites=[],bmPermission="unknown"; /* unknown|granted|denied|web */
 const bmBtnEl=$("#bookmarksBtn"),bmPanelEl=$("#bookmarksPanel");
 function bmIsExtension(){return location.protocol==="chrome-extension:"||location.protocol==="moz-extension:"}
 function closeBookmarks(){if(bmPanelEl&&!bmPanelEl.hidden){bmPanelEl.hidden=true;
@@ -662,8 +665,8 @@ function renderBookmarks(){const list=$("#bmList");if(!list)return;
  $("#bmCount").textContent=all.length?all.length+" saved":"";
  const note=$("#bmNote");
  if(!bmIsExtension())note.innerHTML="Web demo can't read your Chrome bookmarks. Add them manually below — each one also lands in its Work / Chat / AI / Shopping card. In the extension, Chrome bookmarks import into cards automatically after permission.";
- else if(bmPermission==="denied")note.innerHTML='Chrome bookmarks permission was not given. <button type="button" id="bmAllow" class="bm-allow">Allow bookmarks access</button> Manual bookmarks below still work.';
- else if(bmPermission==="granted")note.textContent=chromeBookmarks.length?"Your Chrome bookmarks, one flat list. They also import into Work / Chat / AI / Shopping cards.":"No Chrome bookmarks found yet. Add one manually below.";
+ else if(bmPermission==="denied")note.innerHTML='Chrome permission was not given, so your shortcuts/bookmarks cannot be read. <button type="button" id="bmAllow" class="bm-allow">Allow shortcuts + bookmarks</button> Manual bookmarks below still work.';
+ else if(bmPermission==="granted")note.textContent=(chromeBookmarks.length||chromeTopSites.length)?"Your Chrome bookmarks, one flat list. Your most-visited Chrome shortcuts and bookmarks also import into Work / Chat / AI / Shopping cards.":"No Chrome bookmarks or shortcuts found yet. Add one manually below.";
  else note.textContent="Loading your bookmarks…";
  const allow=$("#bmAllow");if(allow)allow.onclick=()=>loadChromeBookmarks(true);
  list.innerHTML="";
@@ -721,38 +724,50 @@ function importBookmarksToCards(list){
   card.items.push({id:uid(),name:(b.title||"").trim().slice(0,40)||nameFromUrl(b.url),url:b.url});
   existing.add(key);added++;perCard[cardName]=(perCard[cardName]||0)+1});
  state.bookmarkImportDone=true;save();renderAll();
- if(added)toast("Imported "+added+" bookmark"+(added===1?"":"s")+" into cards ("+Object.entries(perCard).map(([k,v])=>k+" "+v).join(", ")+")");
- else toast("No new bookmarks to import — cards already have them");
+ if(added)toast("Imported "+added+" shortcut"+(added===1?"":"s")+" into cards ("+Object.entries(perCard).map(([k,v])=>k+" "+v).join(", ")+")");
+ else toast("No new shortcuts to import — cards already have them");
  return{added,skipped,perCard}}
 function flattenBookmarks(nodes,out){(nodes||[]).forEach(n=>{
  if(n.url&&/^https?:\/\//i.test(n.url))out.push({id:"chrome-"+n.id,title:(n.title||"").trim()||nameFromUrl(n.url),url:n.url,manual:false});
  if(n.children)flattenBookmarks(n.children,out)});return out}
+function bmImportList(){return [...chromeTopSites,...chromeBookmarks]}
 async function loadChromeBookmarks(request){
  if(!bmIsExtension()){bmPermission="web";renderBookmarks();return}
  try{
   if(typeof chrome==="undefined"||!chrome.permissions){bmPermission="denied";renderBookmarks();return}
   let granted=false;
-  if(chrome.permissions.contains)granted=await chrome.permissions.contains({permissions:["bookmarks"]});
-  if(!granted&&request)granted=await chrome.permissions.request({permissions:["bookmarks"]});
-  if(!granted){bmPermission=request?"denied":"unknown";renderBookmarks();return}
+  /* v0.2.48 (Omar: "browser shortcut গুলা এখানে হচ্ছে না"): Chrome's
+     new-tab shortcuts are most-visited sites (chrome.topSites), NOT
+     bookmarks — importing bookmarks alone left his cards empty.
+     Request bookmarks+topSites together (optional, only on click),
+     and request FIRST inside the click gesture: awaiting contains()
+     before request() can lose transient activation, then Chrome
+     refuses the prompt and nothing imports. */
+  if(request)granted=await chrome.permissions.request({permissions:["bookmarks","topSites"]});
+  else if(chrome.permissions.contains)granted=await chrome.permissions.contains({permissions:["bookmarks"]});
+  if(!granted){bmPermission=request?"denied":"unknown";renderBookmarks();renderShortcutPrompt();return}
   bmPermission="granted";
+  if(chrome.topSites&&chrome.topSites.get){
+   try{const tops=await chrome.topSites.get();
+    chromeTopSites=(tops||[]).filter(t=>t&&t.url&&/^https?:\/\//i.test(t.url))
+     .map(t=>({id:"top-"+t.url,title:(t.title||"").trim()||nameFromUrl(t.url),url:t.url,manual:false}))}catch(e){chromeTopSites=[]}}
   if(chrome.bookmarks&&chrome.bookmarks.getTree){
    const tree=await chrome.bookmarks.getTree();
    chromeBookmarks=flattenBookmarks(tree,[]);
-   if(request&&!state.bookmarkImportDone&&chromeBookmarks.length)importBookmarksToCards(chromeBookmarks);
   }
  }catch(e){bmPermission="denied"}
- renderBookmarks()}
+ renderBookmarks();renderShortcutPrompt()}
 if(bmBtnEl&&bmPanelEl){
  bmBtnEl.onclick=()=>{const open=bmPanelEl.hidden;
-  if(open){$("#googleApps").hidden=true;closeBell();closeProfileMenu();renderBookmarks();loadChromeBookmarks(true);
+  if(open){$("#googleApps").hidden=true;closeBell();closeProfileMenu();renderBookmarks();
+   loadChromeBookmarks(true).then(()=>{if(bmPermission==="granted"&&!state.bookmarkImportDone&&bmImportList().length)importBookmarksToCards(bmImportList())});
    setTimeout(()=>$("#bmSearch").focus(),40)}
   bmPanelEl.hidden=!open;bmBtnEl.setAttribute("aria-expanded",String(open))};
  $("#bmClose").onclick=closeBookmarks;
  const bmImp=$("#bmImportBtn");if(bmImp)bmImp.onclick=async()=>{
   if(bmIsExtension()){await loadChromeBookmarks(true);
-   if(bmPermission==="granted")importBookmarksToCards(chromeBookmarks);
-   else toast("Allow bookmarks access first, then import")}
+   if(bmPermission==="granted")importBookmarksToCards(bmImportList());
+   else toast("Allow shortcuts + bookmarks access first, then import")}
   else if(bmManual().length)importBookmarksToCards(bmManual());
   else toast("Add a bookmark below first — in the extension your Chrome bookmarks import automatically")};
  $("#bmSearch").addEventListener("input",renderBookmarks);
@@ -772,7 +787,27 @@ if(bmBtnEl&&bmPanelEl){
 }
 
 
-/* Real weather via Open-Meteo (free, no API key, CORS-open: no host permission needed) */
+/* v0.2.48: if onboarding was skipped / permission not given, cards
+   stay empty with no visible way back. Show a clear prompt above the
+   cards in the extension until shortcuts are imported or dismissed. */
+function renderShortcutPrompt(){
+ const el=$("#shortcutPrompt");if(!el)return;
+ const tiles=(state.groups||[]).reduce((n,g)=>n+((g.items||[]).length),0);
+ const show=bmIsExtension()&&state.onboardingDone&&!state.bookmarkImportDone&&!state.shortcutPromptDismissed&&tiles===0;
+ el.hidden=!show;if(!show){el.innerHTML="";return}
+ el.innerHTML='<span class="sp-text"><strong>Your Chrome shortcuts are not here yet.</strong><small>Bring your most-visited sites and bookmarks into the cards below.</small></span>'
+  +'<button type="button" id="spImport" class="sp-btn">'+uiIcon("layout-grid",16)+' Bring my Chrome shortcuts</button>'
+  +'<button type="button" id="spDismiss" class="mini-btn" aria-label="Dismiss">'+uiIcon("x",16)+"</button>";
+ $("#spImport").onclick=async ev=>{const btn=ev.currentTarget;btn.disabled=true;btn.textContent="Asking Chrome…";
+  await loadChromeBookmarks(true);
+  if(bmPermission==="granted"){if(bmImportList().length)importBookmarksToCards(bmImportList());
+   else toast("No Chrome shortcuts or bookmarks found yet")}
+  else toast("Permission was not given — tap Bring my Chrome shortcuts and allow it");
+  renderShortcutPrompt()};
+ $("#spDismiss").onclick=()=>{state.shortcutPromptDismissed=true;save();renderShortcutPrompt()};
+}
+
+ /* Real weather via Open-Meteo (free, no API key, CORS-open: no host permission needed) */
 const WMO={0:["Clear","sun"],1:["Mostly clear","cloud-sun"],2:["Partly cloudy","cloud-sun"],3:["Overcast","cloud"],45:["Fog","cloud-fog"],48:["Fog","cloud-fog"],51:["Light drizzle","cloud-drizzle"],53:["Drizzle","cloud-drizzle"],55:["Drizzle","cloud-drizzle"],56:["Freezing drizzle","cloud-rain"],57:["Freezing drizzle","cloud-rain"],61:["Light rain","cloud-rain"],63:["Rain","cloud-rain"],65:["Heavy rain","cloud-rain"],66:["Freezing rain","cloud-rain"],67:["Freezing rain","cloud-rain"],71:["Light snow","cloud-snow"],73:["Snow","snowflake"],75:["Heavy snow","snowflake"],77:["Snow grains","cloud-snow"],80:["Light showers","cloud-rain"],81:["Showers","cloud-rain"],82:["Heavy showers","cloud-lightning"],85:["Snow showers","cloud-snow"],86:["Snow showers","cloud-snow"],95:["Thunderstorm","cloud-lightning"],96:["Thunderstorm","cloud-lightning"],99:["Thunderstorm","cloud-lightning"]};
 function renderWeather(){const w=state.weather,city=state.city||"Your city";
  const now=new Date();
@@ -953,6 +988,32 @@ function pmAvatarHTML(){const pic=googleProfile&&googleProfile.picture;
  const name=(state.customName&&state.name)||(googleProfile&&googleProfile.name)||state.name||"User";
  return '<span class="pm-avatar">'+esc((name.trim()[0]||"Y").toUpperCase())+
   (pic?'<img src="'+esc(pic)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':"")+"</span>"}
+function extensionSetupHTML(){
+ /* v0.2.48 (Omar: Continue with Google not working in extension):
+    manifest oauth2 client_id is still the placeholder, so
+    chrome.identity.getAuthToken cannot work yet. launchWebAuthFlow
+    with the existing WEB client also cannot work until the redirect
+    URI https://<extension-id>.chromiumapp.org/ is added in Google
+    Cloud, and the unpacked extension ID differs per computer, so it
+    cannot be hardcoded. Show the real ID + redirect URI with copy
+    buttons so Omar can create the Chrome-extension OAuth client.
+    Web demo sign-in is unaffected. */
+ if(!isExtensionPage())return"";
+ const cid=manifestClientId();
+ if(cid&&cid!==GOOGLE_PLACEHOLDER_ID)return"";
+ const extId=(typeof chrome!=="undefined"&&chrome.runtime&&chrome.runtime.id)||"";
+ const redirect=extId?("https://"+extId+".chromiumapp.org/"):"";
+ return '<div class="pm-setup"><strong>Extension Google sign-in setup pending</strong>'
+  +'<p>Sign-in works on the web demo, but inside the extension Google needs a Chrome-extension OAuth client first. In Google Cloud project <b>my-homepage-new-tab</b>: Clients \u2192 Create client \u2192 Chrome extension \u2192 paste this Extension ID, then put the new client ID in manifest.json (README steps).</p>'
+  +(extId?'<label>Extension ID</label><div class="pm-copyrow"><code id="pmExtId">'+esc(extId)+'</code><button type="button" id="pmCopyId">Copy ID</button></div>'
+   +'<label>Redirect URI (only for web-auth-flow setup)</label><div class="pm-copyrow"><code id="pmRedirect">'+esc(redirect)+'</code><button type="button" id="pmCopyRedirect">Copy</button></div>':"")
+  +"</div>"}
+function wireExtensionSetup(){
+ const copy=async(text,btn)=>{try{await navigator.clipboard.writeText(text);btn.textContent="Copied \u2713";toast("Copied: "+text)}
+  catch(e){toast("Copy failed — select the text and copy it manually")}};
+ const a=$("#pmCopyId"),b=$("#pmCopyRedirect");
+ if(a)a.onclick=()=>copy(($("#pmExtId")||{}).textContent||"",a);
+ if(b)b.onclick=()=>copy(($("#pmRedirect")||{}).textContent||"",b)}
 function renderProfileMenu(){const menu=$("#profileMenu");if(!menu)return;
  if(googleProfile){
   menu.innerHTML='<div class="pm-head">'+pmAvatarHTML()+'<div class="pm-who"><strong>'+esc(googleProfile.name||"")+
@@ -964,10 +1025,11 @@ function renderProfileMenu(){const menu=$("#profileMenu");if(!menu)return;
   menu.innerHTML='<div class="pm-head">'+pmAvatarHTML()+'<div class="pm-who"><strong>Welcome</strong>'+
    "<small>Sign in and your name &amp; photo fill in automatically</small></div></div>"+
    '<button type="button" class="google-btn" id="googleSignInBtn">'+GOOGLE_G_SVG+"Continue with Google</button>"+
-   '<p class="pm-note" id="profileNote">Google handles the sign-in — this page never asks for or sees your password.</p>'+
+   '<p class="pm-note" id="profileNote">Google handles the sign-in — this page never asks for or sees your password.</p>'+extensionSetupHTML()+
    '<div class="pm-providers" aria-hidden="true"><button type="button" disabled>Apple</button><button type="button" disabled>Microsoft</button><button type="button" disabled>GitHub</button></div>'+
    '<p class="pm-coming">Other sign-ins coming later</p>';
   $("#googleSignInBtn").onclick=signInGoogle;
+  wireExtensionSetup();
  }}
 function profileNote(msg){const n=$("#profileNote");if(n)n.textContent=msg}
 function getAuthToken(interactive){return new Promise((resolve,reject)=>{
@@ -989,9 +1051,9 @@ async function signInGoogle(){
  const clientId=manifestClientId();
  if(!clientId||clientId===GOOGLE_PLACEHOLDER_ID){
   const email=await chromeProfileEmail();
-  profileNote("Google sign-in setup is pending: a Chrome-extension OAuth client ID still needs to be added in the same Google Cloud project (steps are in the README)."+
+  profileNote("Google sign-in is not set up inside the extension yet — copy the Extension ID below and create the Chrome-extension OAuth client (steps below + README). The web demo sign-in already works."+
    (email?" Your Chrome profile email is "+email+", but name and photo need that setup first.":""));
-  toast("Google sign-in setup is pending");return}
+  toast("Extension Google sign-in setup pending — see Extension ID below");return}
  const btn=$("#googleSignInBtn");if(btn){btn.disabled=true;btn.lastChild.textContent="Signing in…"}
  try{
   const token=await getAuthToken(true);
@@ -1077,9 +1139,9 @@ function renderOnboarding(){
    body:"Tap one. The light or dark look follows your computer automatically — you can change everything later in Customize.",
    main:'<div class="ob-bg-grid">'+OB_BGS.map(([id,label])=>'<button type="button" class="ob-bg'+(state.bg===id?" active":"")+'" data-ob-bg="'+id+'" aria-pressed="'+String(state.bg===id)+'">'+(id.startsWith("photo-")?'<img src="backgrounds/'+id.slice(6)+'-thumb.webp" alt="">':'<span class="bg-swatch sw-'+id+'"></span>')+"<span>"+label+"</span></button>").join("")+'</div><button type="button" class="ob-primary" data-ob="next">Next '+uiIcon("arrow-right",18)+"</button>"},
   {icon:"bookmark",title:"Bring your own websites",
-   body:"Allow bookmarks and your saved websites will sit in Work, Chat, AI and Shopping cards, ready in one click. Nothing leaves this computer. Skip and the cards stay empty for you to fill.",
+   body:"Allow it and your Chrome shortcuts (most-visited sites) and bookmarks will sit in Work, Chat, AI and Shopping cards, ready in one click. Nothing leaves this computer. Skip and the cards stay empty for you to fill.",
    main:(bmIsExtension()
-     ?'<button type="button" class="ob-primary" data-ob="bookmarks">Allow my bookmarks</button>'
+     ?'<button type="button" class="ob-primary" data-ob="bookmarks">Allow my shortcuts</button>'
      :'<p class="ob-note">In the Chrome extension this step imports your real Chrome bookmarks. On this web demo, add bookmarks from the Bookmarks button — each one lands in its card automatically.</p>')
      +'<button type="button" class="ob-ghost" data-ob="next">Skip for now</button>'},
   {icon:"history",title:"See sites you opened recently",
@@ -1121,8 +1183,8 @@ function renderOnboarding(){
    save();renderClock();renderProfileHead();go(obStep+1)}
   else if(act==="bookmarks"){b.disabled=true;b.textContent="Asking Chrome…";
    await loadChromeBookmarks(true);
-   if(bmPermission==="granted"){if(chromeBookmarks.length)importBookmarksToCards(chromeBookmarks);
-    else toast("No Chrome bookmarks found yet — cards are ready for you")}
+   if(bmPermission==="granted"){if(bmImportList().length)importBookmarksToCards(bmImportList());
+    else toast("No Chrome shortcuts or bookmarks found yet — cards are ready for you")}
    else toast("No problem — cards stay empty, add sites any time");
    go(obStep+1)}
   else if(act==="recent"){b.disabled=true;b.textContent="Asking Chrome…";
