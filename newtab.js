@@ -1,7 +1,7 @@
 "use strict";
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,9);
-const COLORS=["#25a35a","#7b4dff","#e05252","#2f7de1","#f08c1e","#0aa3a3","#d94f9e","#5a6b8c","#8a5a2b","#3d9970"];
+const COLORS=["#1b7340","#6538d6","#c93a3a","#1f63b8","#9c5609","#077a7a","#b83a82","#48576f","#6f4a20","#2b7a55"]; /* v0.2.47 darkened: white letter contrast >=4.88 */
 const colorFor=name=>COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
 const S=(name,url)=>({id:uid(),name,url});
 const PRESETS={

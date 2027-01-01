@@ -1357,3 +1357,12 @@ body.dark .focus-panel{background:linear-gradient(160deg,rgba(38,50,92,.97),rgba
    keeping total + bar height unchanged: 17/17 desktop, 11/11 short. */
 .topbar{padding-top:17px;padding-bottom:17px}
 @media(max-height:860px) and (min-width:981px){.topbar{padding-top:11px;padding-bottom:11px}}
+
+/* v0.2.47 (Omar): dark-mode full audit. Only defect: dark accent
+   #7ea2ff used as button background with white text (Today Add,
+   template Add, modal submit, active focus preset) = contrast 2.47.
+   Use the strong blue #2f5cff for filled buttons in dark (5.13).
+   Letter-fallback tile colours darkened in newtab.js COLORS so the
+   white letter stays readable when a favicon fails. */
+body.dark .inline-form button,body.dark .template-form button,
+body.dark .modal-submit,body.dark .focus-presets button.active{background:#2f5cff}

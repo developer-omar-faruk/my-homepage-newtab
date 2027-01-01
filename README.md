@@ -208,3 +208,6 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 
 ## v0.2.46
 - Navbar elements top/bottom space equalised: padding 17px/17px desktop, 11px/11px on short screens (bar height unchanged), so profile, weather, bookmarks, bell, Google apps, Customize and navbar search sit exactly on the bar centre.
+
+## v0.2.47
+- Dark-mode full audit (1920/1366/800, all panels/onboarding/rating): filled buttons in dark (Today/template Add, modal submit, active focus preset) now strong blue #2f5cff instead of pale #7ea2ff (white-text contrast 2.47 -> 5.13); letter-fallback tile colours darkened (white letter >= 4.88). Everything else verified clean: no white-on-white, no overflow, navbar stays on top on scroll, no page errors.
