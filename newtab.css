@@ -1322,3 +1322,19 @@ body.dark .focus-custom input{background:rgba(20,28,58,.6);border-color:rgba(160
 .chips-row{position:relative;z-index:65}
 .focus-panel{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(240,246,255,.94));border:1px solid rgba(140,170,215,.35);box-shadow:0 24px 60px rgba(31,64,140,.22)}
 body.dark .focus-panel{background:linear-gradient(160deg,rgba(38,50,92,.97),rgba(22,30,60,.96));border-color:rgba(160,180,230,.25)}
+
+/* v0.2.44 (Omar): Recent + Focus labels looked raised above their row.
+   Causes: chips were 38px vs Focus pill 42px, .chips had only
+   padding-bottom:2px (centre sat 1px high, shadow clipped by the
+   sideways-scroll box), chip favicon/letter tile was not grid-centred
+   (icon/letter sat at its top-left), and text used font-default
+   line-height. Fix only this row: equal chip/Focus heights at every
+   breakpoint (row height unchanged), symmetric scroll-box padding
+   cancelled by negative margin, centred icon tile, fixed line-height. */
+.chips{align-items:center;padding:4px 2px;margin:-4px -2px}
+.chip{min-height:42px;line-height:1.2}
+.chip-recent-name,.focus-label,#focusTime{line-height:1.2}
+.chip-icon{display:inline-grid;place-items:center;flex:0 0 auto}
+.chip-icon .letter{display:grid;place-items:center;line-height:1}
+#focusTimeBtn{line-height:1.2}
+@media(max-width:1400px){.chip{min-height:38px}}
