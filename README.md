@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.39)
+# Daynest — New Tab (v0.2.40)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -180,3 +180,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 - Recent row background removed: recent-site chips, the empty hint and the "Show recent" action are now fully transparent (no glass fill, border, shadow or blur) so they blend with the page background in light and dark, with only a soft hover tint. The dark "Recent" label pill stays.
 - Google apps grid expanded from 12 to the full default Google app launcher set (36 services: Account, Search, Maps, YouTube, Play, News, Gmail, Meet, Chat, Contacts, Drive, Calendar, Translate, Photos, Shopping, Finance, Docs, Sheets, Slides, Books, Blogger, Keep, Earth, Saved, Arts and Culture, Google Ads, Merchant Center, Travel, Forms, Store, Gemini, NotebookLM, Classroom, Tasks, Chrome, My Ad Center) in a scrollable glossy panel with an icon and correct link for each. The exact launcher set varies by account/region; account-specific entries (e.g. Business Profile, Google One, Wallet, Password Manager, Analytics, YouTube Studio, Chrome Web Store) are not in the default grid for everyone and are omitted.
 - Full visual UI audit fixes: dark-mode "Recent" label is readable again (light pill, navy text — it was navy on dark); Today progress-bar track is visible in light mode; at 800px the weather no longer overlaps the round Bookmarks button; the Daily message textarea no longer shows a stray resize handle.
+
+## v0.2.40
+
+- Recent correction: the Recent chips/buttons keep their light glass button design as before v0.2.39 (fill, border, shadow). Only the whole Recent section/box background strip behind them is removed — the section container is fully transparent in light and dark. Other v0.2.39 fixes (36 Google apps, dark Recent label, progress track, 800px weather, message resize handle) are kept.

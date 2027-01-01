@@ -1171,23 +1171,17 @@ body.dark .topbar.nav-search-visible .nav-search:focus-within{border-color:rgba(
 body.dark .search:has(>input:focus-visible),body.dark .topbar.nav-search-visible .nav-search:has(>input:focus-visible){
   box-shadow:0 0 0 3px rgba(140,175,255,.22),0 1px 6px rgba(0,0,0,.38),0 16px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}
 
-/* v0.2.39 (Omar): Recent row — no light background strip behind the
-   chips. Recent site chips / hint / action are fully transparent
-   (no glass fill, border, shadow or blur) so they blend with the page
-   background in light and dark; only a soft hover tint shows they are
-   clickable. The dark "Recent" label pill stays as the row marker.
-   Audit fixes in the same pass: dark-mode Recent label was navy text
-   on a dark chip (unreadable); Today progress track was white-on-white;
-   at 800px the weather overlapped the round Bookmarks button; the
-   Daily message textarea showed a stray resize handle. */
-.chips-row,.chips{background:transparent;border:0;box-shadow:none}
-.chip-recent,.chip-recent-hint,.chip-recent-action{
-  background:transparent;background-image:none;border-color:transparent;
+/* v0.2.40 (Omar correction): the Recent chips/buttons themselves keep
+   their light glass button design exactly as before v0.2.39 (fill,
+   border, shadow, blur from the shared .chip rule). What must NOT show
+   is any background strip/box behind the whole Recent section — so the
+   section containers (.chips-row / .chips) are fully transparent with
+   no border, shadow, blur or padding box, in light and dark.
+   v0.2.39 audit fixes kept: dark-mode Recent label readable (light
+   pill, navy text); Today progress track visible; 800px weather no
+   overlap; Daily message textarea no stray resize handle. */
+.chips-row,.chips{background:transparent;background-image:none;border:0;
   box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-body.dark .chip-recent,body.dark .chip-recent-hint,body.dark .chip-recent-action{
-  background:transparent;background-image:none;border-color:transparent;box-shadow:none}
-.chip-recent:hover,.chip-recent-action:hover{background:rgba(255,255,255,.45)}
-body.dark .chip-recent:hover,body.dark .chip-recent-action:hover{background:rgba(255,255,255,.10)}
 body.dark .chip-recent-label{background:#eef2ff;background-image:none;color:#16264d;border-color:#eef2ff}
 .progress{background:rgba(90,120,190,.20)}
 body.dark .progress{background:rgba(255,255,255,.16)}
