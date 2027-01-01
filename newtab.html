@@ -69,8 +69,23 @@
       <div id="quickChips" class="chips" aria-label="Recent websites"></div>
       <div id="focusPill" class="focus-pill glass">
         <button id="focusToggle" aria-label="Start or pause focus timer"></button>
-        <span class="focus-label"><span data-ui-icon="timer" data-size="15"></span>Focus</span><strong id="focusTime">25:00</strong>
-        <button id="focusReset" aria-label="Reset focus timer"><span data-ui-icon="rotate-ccw" data-size="15"></span></button>
+        <button type="button" id="focusTimeBtn" aria-haspopup="true" aria-expanded="false" title="Set focus time"><span class="focus-label"><span data-ui-icon="timer" data-size="15"></span>Focus</span><strong id="focusTime">25:00</strong></button>
+        <button id="focusReset" aria-label="Stop and reset focus timer" title="Stop / reset"><span data-ui-icon="rotate-ccw" data-size="15"></span></button>
+        <div id="focusPanel" class="focus-panel glass" hidden>
+          <strong>Focus time</strong>
+          <div class="focus-presets" role="group" aria-label="Preset minutes">
+            <button type="button" data-focus-min="5">5m</button><button type="button" data-focus-min="10">10m</button><button type="button" data-focus-min="15">15m</button><button type="button" data-focus-min="25">25m</button><button type="button" data-focus-min="45">45m</button><button type="button" data-focus-min="60">60m</button>
+          </div>
+          <form id="focusCustomForm" class="focus-custom">
+            <label for="focusCustomMin">Own minutes</label>
+            <input id="focusCustomMin" type="number" min="1" max="180" step="1" inputmode="numeric" placeholder="e.g. 40">
+            <button type="submit">Set</button>
+          </form>
+          <div class="focus-panel-actions">
+            <button type="button" id="focusStartPause">Start</button>
+            <button type="button" id="focusOff">Off</button>
+          </div>
+        </div>
       </div>
     </div>
 

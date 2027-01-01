@@ -546,6 +546,37 @@ $("#focusToggle").onclick=()=>{const f=focusState();
  f.finished=false;f.remaining=focusLeft;f.endsAt=Date.now()+focusLeft*1000;f.running=true;save();startFocusInterval()};
 $("#focusReset").onclick=()=>{const f=focusState();stopFocusInterval();
  f.running=false;f.endsAt=null;f.finished=false;f.remaining=f.duration;focusLeft=f.duration;save();drawFocus()};
+/* v0.2.43 focus custom time (Omar): presets + own minutes, click the
+   Focus time to open; Start/Pause/Off in panel; duration persists. */
+function setFocusMinutes(min,start){
+ min=Math.max(1,Math.min(180,Math.round(+min)||0));if(!min)return false;
+ const f=focusState();stopFocusInterval();
+ f.duration=min*60;f.remaining=f.duration;f.running=false;f.endsAt=null;f.finished=false;
+ focusLeft=f.duration;save();drawFocus();syncFocusPanel();
+ if(start)$("#focusToggle").click();
+ return true}
+function syncFocusPanel(){
+ const f=focusState(),mins=Math.round(f.duration/60);
+ document.querySelectorAll("[data-focus-min]").forEach(b=>b.classList.toggle("active",+b.dataset.focusMin===mins));
+ const inp=$("#focusCustomMin");if(inp&&document.activeElement!==inp)inp.value=mins;
+ const sp=$("#focusStartPause");if(sp)sp.textContent=focusTimer?"Pause":(f.finished?"Start again":"Start")}
+function closeFocusPanel(){const fp=$("#focusPanel");if(fp&&!fp.hidden){fp.hidden=true;
+ const b=$("#focusTimeBtn");if(b)b.setAttribute("aria-expanded","false")}}
+$("#focusTimeBtn").onclick=e=>{e.stopPropagation();const fp=$("#focusPanel");
+ const open=fp.hidden;fp.hidden=!open;$("#focusTimeBtn").setAttribute("aria-expanded",String(open));
+ if(open)syncFocusPanel()};
+$("#focusPanel").addEventListener("click",e=>e.stopPropagation());
+document.addEventListener("click",()=>closeFocusPanel());
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeFocusPanel()});
+document.querySelectorAll("[data-focus-min]").forEach(b=>b.onclick=()=>{
+ if(setFocusMinutes(+b.dataset.focusMin,false))toast("Focus set to "+b.dataset.focusMin+" minutes")});
+$("#focusCustomForm").onsubmit=e=>{e.preventDefault();
+ const v=+$("#focusCustomMin").value;
+ if(!v||v<1||v>180){toast("Enter 1 to 180 minutes");return}
+ if(setFocusMinutes(v,false))toast("Focus set to "+Math.round(v)+" minutes")};
+$("#focusStartPause").onclick=()=>{$("#focusToggle").click();syncFocusPanel()};
+$("#focusOff").onclick=()=>{$("#focusReset").click();syncFocusPanel();toast("Focus timer off")};
+const _drawFocus=drawFocus;drawFocus=function(){_drawFocus();syncFocusPanel()};
 
 /* v0.2.16: bell and footer links are real (Omar audit fix).
    Bell shows only genuine state from this page — remaining Today

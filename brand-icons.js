@@ -123,3 +123,33 @@ Object.assign(BRAND_ICONS,{
  "chrome":{bg:"#fff",s:84,svg:_svg(`<path d="M12 2.5a9.5 9.5 0 0 1 8.2 4.8H12z" fill="#ea4335"/><path d="M20.2 7.3A9.5 9.5 0 0 1 12 21.5l4.1-7.1z" fill="#f9ab00"/><path d="M12 21.5A9.5 9.5 0 0 1 3.8 7.3l4.1 7.1z" fill="#34a853"/><circle cx="12" cy="12" r="4.2" fill="#4285f4" stroke="#fff" stroke-width="1.4"/>`)},
  "my ad center":{bg:"#fff",s:80,svg:_svg(`<path d="M12 2.8 20 6v6c0 5-3.4 7.9-8 9.2C7.4 19.9 4 17 4 12V6z" fill="#1a73e8"/><path d="m8.6 12 2.4 2.4 4.4-4.8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)}
 });
+
+/* v0.2.43 (Omar): every site/app icon is that site's OWN favicon/app
+   icon — no hand-drawn tiles. Extension: Chrome's local favicon API
+   (no remote request). Web demo: Google's favicon service for the
+   site's real icon (browser-cached), letter tile if it fails to load.
+   Applies everywhere tileIconHTML is used: shortcut cards, the 36
+   Google apps, bookmarks and Recent chips. Square tile size/gaps
+   unchanged. */
+function siteFaviconURL(url){
+ try{
+  const u=new URL(url);
+  if(u.protocol!=="http:"&&u.protocol!=="https:")return null;
+  const local=faviconURL(url); /* extension: chrome _favicon API */
+  if(local)return local;
+  /* Google workspace apps share hosts; point the lookup at the app
+     path so Docs/Sheets/Slides/Forms get their own app icon, not "G" */
+  const appPaths={"docs.google.com":"https://docs.google.com/document/",
+   "sheets.google.com":"https://docs.google.com/spreadsheets/",
+   "slides.google.com":"https://docs.google.com/presentation/",
+   "forms.google.com":"https://docs.google.com/forms/"};
+  const lookup=appPaths[u.hostname]||u.href;
+  return "https://www.google.com/s2/favicons?domain_url="+encodeURIComponent(lookup)+"&sz=128";
+ }catch(e){return null}
+}
+function tileIconHTML(name,url){
+ const letter=(String(name||"?").trim()[0]||"?").toUpperCase();
+ const fav=siteFaviconURL(url);
+ if(fav)return `<span class="letter favicon-tile"><img class="favicon-img" src="${esc(fav)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-letter="${esc(letter)}" data-color="${colorFor(name||"?")}"></span>`;
+ return `<span class="letter" style="background:${colorFor(name||"?")}">${esc(letter)}</span>`;
+}

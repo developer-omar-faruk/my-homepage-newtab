@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.42)
+# Daynest — New Tab (v0.2.43)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -197,3 +197,8 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.42
 
 - Search focus colour removed completely (Omar screenshot): main + navbar search, light + dark — no blue border/ring/glow on focus, border/background stay as at rest, only a very soft neutral shadow like Chrome. Inner input/placeholder area has no background pill of its own — fully transparent, only the outer search glass shows.
+
+## v0.2.43
+- Dark/light full visual audit fixes: light-theme form fields (Customize, Today, panels) no longer white-on-white; done-task strikethrough only on task text (not tag/time chips); light profile provider buttons visible.
+- Every site/app icon is the site's own favicon/app icon (cards, Google apps, bookmarks, Recent): Chrome favicon API inside the extension (local), Google favicon service on the web demo, letter-tile fallback if an icon fails.
+- Focus timer: click the Focus time for presets (5/10/15/25/45/60m) or own minutes (1–180), Start/Pause/Off; navbar gets a tiny top/bottom padding increase only.

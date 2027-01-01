@@ -1273,3 +1273,52 @@ body.dark .topbar.nav-search-visible .nav-search:has(>input:focus-visible){
 .search input:-webkit-autofill,.nav-search input:-webkit-autofill{
   -webkit-box-shadow:0 0 0 60px transparent inset;box-shadow:0 0 0 60px transparent inset;
   -webkit-text-fill-color:var(--ink);transition:background-color 9999s ease-in-out 0s}
+
+/* v0.2.43 dark/light visual audit fixes (Omar re-verify):
+   1) Light-theme form fields were white-on-white (invisible borders in
+      Customize, Today add form, bookmarks/profile panels) — give them
+      a soft tint + visible quiet border. Search inputs stay transparent
+      (v0.2.42 inner-pill rule wins by specificity/order below). */
+body:not(.dark) input,body:not(.dark) select,body:not(.dark) .panel textarea,
+body:not(.dark) .ob-input,body:not(.dark) .bm-search input{
+  background:rgba(255,255,255,.72);border-color:rgba(20,38,77,.20)}
+body:not(.dark) .search input,body:not(.dark) .nav-search input,
+body:not(.dark) .bm-search input{background:transparent}
+body:not(.dark) .bm-search{border-color:rgba(20,38,77,.20)}
+/* 2) Done task: strikethrough only the task text, not tag/time chips. */
+.today-list li.done span{text-decoration:none}
+.today-list li.done .today-text{text-decoration:line-through;color:var(--muted)}
+/* 3) Light profile menu: Apple/Microsoft/GitHub buttons were invisible. */
+body:not(.dark) .pm-providers button{background:rgba(255,255,255,.65);
+  border-color:rgba(20,38,77,.18);color:var(--muted);opacity:1}
+body:not(.dark) input[type="checkbox"],body:not(.dark) input[type="range"],
+body:not(.dark) input[type="file"]{background:transparent;border-color:transparent}
+/* v0.2.43 real favicons: white square tile, icon contained, same size */
+.letter.favicon-tile{background:#fff;border:1px solid rgba(20,38,77,.08)}
+.tile .letter.favicon-tile img,.apps-panel .letter.favicon-tile img,
+.bm-icon .letter.favicon-tile img{width:78%;height:78%;object-fit:contain}
+.chip-icon .letter.favicon-tile img{width:86%;height:86%;object-fit:contain}
+
+/* v0.2.43 navbar breathing room (Omar): top 16->20px, bottom 12->14px
+   desktop; short screens 10/8 -> 12/10px. Sticky bar unchanged otherwise. */
+.topbar{padding-top:20px;padding-bottom:14px}
+@media(max-height:860px) and (min-width:981px){.topbar{padding-top:12px;padding-bottom:10px}}
+/* v0.2.43 focus custom time panel */
+.focus-pill{position:relative}
+#focusTimeBtn{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 2px;border-radius:999px}
+#focusTimeBtn:hover{background:rgba(120,150,220,.14)}
+.focus-panel{position:absolute;right:0;top:calc(100% + 10px);z-index:80;width:252px;padding:16px;border-radius:20px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.focus-panel[hidden]{display:none}
+.focus-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.focus-presets button,.focus-custom button,.focus-panel-actions button{border:1px solid rgba(120,150,220,.35);background:rgba(255,255,255,.65);color:var(--ink);border-radius:12px;padding:8px 6px;font-weight:650;cursor:pointer}
+.focus-presets button.active{background:var(--accent);color:#fff;border-color:transparent}
+body.dark .focus-presets button,body.dark .focus-custom button,body.dark .focus-panel-actions button{background:rgba(30,40,74,.55);border-color:rgba(160,180,230,.25)}
+.focus-custom{display:flex;align-items:center;gap:8px}
+.focus-custom label{font-size:13px;color:var(--muted);white-space:nowrap}
+.focus-custom input{width:74px;padding:8px 10px;border-radius:12px;border:1px solid rgba(20,38,77,.2);background:rgba(255,255,255,.72);color:var(--ink);font:inherit}
+body.dark .focus-custom input{background:rgba(20,28,58,.6);border-color:rgba(160,180,230,.3)}
+.focus-panel-actions{display:flex;gap:8px}
+.focus-panel-actions button{flex:1}
+.chips-row{position:relative;z-index:65}
+.focus-panel{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(240,246,255,.94));border:1px solid rgba(140,170,215,.35);box-shadow:0 24px 60px rgba(31,64,140,.22)}
+body.dark .focus-panel{background:linear-gradient(160deg,rgba(38,50,92,.97),rgba(22,30,60,.96));border-color:rgba(160,180,230,.25)}
