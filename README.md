@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.26)
+# Daynest — New Tab (v0.2.27)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -135,3 +135,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.26
 
 - Right-side scrollbar hidden everywhere (page, panels, modal, popup); scrolling still works with wheel, touch and keyboard.
+
+## v0.2.27
+
+- Navbar search on scroll: when the main search bar scrolls under the sticky navbar, a compact glossy search appears on the right side of the navbar (same search/URL behaviour, Ctrl+K focuses the visible one); it hides again when the main search bar is back in view.

@@ -887,3 +887,30 @@ body[data-bg^="photo-"] .ghost-btn,body[data-bg="custom"] .ghost-btn{background:
   #customizeBtn{padding:8px 10px}
   .profile-text small{display:none}
 }
+
+/* v0.2.27 navbar search on scroll (Omar): when the main search bar
+   scrolls under the sticky navbar, a compact glossy search appears
+   on the right side of the navbar; hides again at the top. */
+.nav-search{display:flex;align-items:center;gap:8px;width:0;opacity:0;overflow:hidden;pointer-events:none;
+  transform:translateX(14px);border-radius:999px;padding:0;border:1px solid transparent;
+  transition:width .32s ease,opacity .25s ease,transform .32s ease,padding .32s ease,border-color .25s ease}
+.topbar.nav-search-visible .nav-search{width:264px;opacity:1;pointer-events:auto;transform:none;padding:8px 16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+  border-color:rgba(255,255,255,.7);box-shadow:0 6px 22px rgba(31,64,140,.13),inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+.nav-search:focus-within{border-color:rgba(47,92,255,.5)!important;box-shadow:0 8px 26px rgba(47,92,255,.18)}
+.nav-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:inherit;font-size:14.5px;color:var(--ink)}
+.nav-search input::placeholder{color:#7c879c;opacity:1}
+.nav-search .search-lead{color:#26324a;flex:none}
+body.dark .topbar.nav-search-visible .nav-search{background:linear-gradient(180deg,rgba(46,58,102,.75),rgba(24,32,64,.62));border-color:rgba(160,180,230,.25)}
+body.dark .nav-search input::placeholder{color:#a7b3cc}
+body.dark .nav-search .search-lead{color:#dbe4ff}
+@media(max-width:1400px){.topbar.nav-search-visible .nav-search{width:218px}}
+@media(max-width:1100px){.topbar.nav-search-visible .nav-search{width:178px}}
+@media(max-width:900px){.topbar.nav-search-visible .nav-search{width:150px;padding:7px 12px}}
+@media(max-width:640px){.topbar.nav-search-visible .nav-search{width:118px;padding:7px 10px}.nav-search input{font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){.nav-search{transition:none}}
+.nav-search{border-width:0;margin-right:-14px;transition:width .32s ease,opacity .25s ease,transform .32s ease,padding .32s ease,margin .32s ease}
+.topbar.nav-search-visible .nav-search{border-width:1px;margin-right:0}
+@media(max-width:900px){.nav-search{margin-right:-6px}.topbar.nav-search-visible .nav-search{margin-right:0}}
+@media(prefers-reduced-motion:reduce){.nav-search{transition:none}}

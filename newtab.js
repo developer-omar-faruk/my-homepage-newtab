@@ -321,9 +321,15 @@ searchInput.addEventListener("input",()=>{const q=searchInput.value.trim().toLow
  launcher.innerHTML=hits.map((i,idx)=>`<a href="${esc(i.url)}" class="${idx===0?"active":""}"><span>${esc(i.name)}</span><small>${esc(i.group)}</small></a>`).join("");
  launcher.hidden=false});
 document.addEventListener("keydown",e=>{
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();searchInput.focus();searchInput.select()}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();const t=document.querySelector(".topbar.nav-search-visible")?navSearchInput:searchInput;t.focus();t.select()}
  if(e.key==="Escape"){if(modalResolve){closeModal(null);return}launcher.hidden=true;$("#googleApps").hidden=true;togglePanel(true);closeProfileMenu();if(typeof closeBell==="function")closeBell()}});
 searchInput.addEventListener("blur",()=>setTimeout(()=>launcher.hidden=true,180));
+
+/* v0.2.27 navbar search: same search behaviour as the main bar. */
+const navSearchInput=$("#navSearchInput");
+$("#navSearchForm").addEventListener("submit",e=>{e.preventDefault();doSearch(navSearchInput.value)});
+navSearchInput.addEventListener("input",()=>{searchInput.value=navSearchInput.value});
+searchInput.addEventListener("input",()=>{navSearchInput.value=searchInput.value});
 
 
 /* Voice + lens search buttons */
@@ -523,7 +529,18 @@ document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="setName"){g
 /* v0.2.11: sticky top bar gets its glossy glass background once the
    page is scrolled; transparent again back at the very top. */
 (()=>{const bar=document.querySelector(".topbar");if(!bar)return;let ticking=false;
- const update=()=>{bar.classList.toggle("scrolled",window.scrollY>8);ticking=false};
+ const mainSearch=document.querySelector("#searchForm"),navForm=document.querySelector("#navSearchForm"),navInput=document.querySelector("#navSearchInput");
+ const update=()=>{bar.classList.toggle("scrolled",window.scrollY>8);
+  /* Navbar search appears once the main search bar has scrolled
+     under the sticky navbar; stays while it is focused. */
+  let show=false;
+  if(mainSearch){show=mainSearch.getBoundingClientRect().bottom<=bar.getBoundingClientRect().bottom}
+  if(document.activeElement===navInput)show=true;
+  bar.classList.toggle("nav-search-visible",show);
+  if(navForm){navForm.setAttribute("aria-hidden",String(!show))}
+  if(navInput){navInput.tabIndex=show?0:-1}
+  ticking=false};
+ if(navInput)navInput.addEventListener("blur",()=>setTimeout(update,60));
  window.addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
  update()})();
 
