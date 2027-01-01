@@ -202,3 +202,6 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 - Dark/light full visual audit fixes: light-theme form fields (Customize, Today, panels) no longer white-on-white; done-task strikethrough only on task text (not tag/time chips); light profile provider buttons visible.
 - Every site/app icon is the site's own favicon/app icon (cards, Google apps, bookmarks, Recent): Chrome favicon API inside the extension (local), Google favicon service on the web demo, letter-tile fallback if an icon fails.
 - Focus timer: click the Focus time for presets (5/10/15/25/45/60m) or own minutes (1–180), Start/Pause/Off; navbar gets a tiny top/bottom padding increase only.
+
+## v0.2.45
+- Scroll stacking fix: Recent chips + Focus pill now slide under the sticky navbar instead of painting over it (row z-index lowered below the navbar; Focus panel still opens above the cards, Customize/bookmarks/bell/Google apps/modals/onboarding/toast layers unchanged).

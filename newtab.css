@@ -1338,3 +1338,15 @@ body.dark .focus-panel{background:linear-gradient(160deg,rgba(38,50,92,.97),rgba
 .chip-icon .letter{display:grid;place-items:center;line-height:1}
 #focusTimeBtn{line-height:1.2}
 @media(max-width:1400px){.chip{min-height:38px}}
+
+/* v0.2.45 (Omar): on scroll the Recent chips + Focus pill were painting
+   OVER the sticky navbar. Cause: v0.2.43 gave the whole .chips-row
+   z-index:65 (to lift the Focus panel above the cards), which is above
+   the sticky .topbar z-index:60. Fix: row sits at z-index:20 — above
+   the cards (so the Focus panel still opens over them) but below the
+   navbar, so Recent/Focus slide underneath it while scrolling.
+   Panels keep their intended layers: Customize 70, modal 90,
+   onboarding/rating 120, toast above navbar; bookmarks/bell/apps/
+   profile panels live inside the topbar stacking context. */
+.chips-row{z-index:20}
+#toast{z-index:130}
