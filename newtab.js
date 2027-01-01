@@ -22,11 +22,20 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Account","https://myaccount.google.com"],["Search","https://www.google.com"],["Maps","https://maps.google.com"],["YouTube","https://www.youtube.com"],["Play","https://play.google.com"],["News","https://news.google.com"],["Gmail","https://mail.google.com"],["Meet","https://meet.google.com"],["Chat","https://chat.google.com"],["Contacts","https://contacts.google.com"],["Drive","https://drive.google.com"],["Calendar","https://calendar.google.com"],["Translate","https://translate.google.com"],["Photos","https://photos.google.com"],["Shopping","https://shopping.google.com"],["Finance","https://www.google.com/finance"],["Docs","https://docs.google.com"],["Sheets","https://sheets.google.com"],["Slides","https://slides.google.com"],["Books","https://books.google.com"],["Blogger","https://www.blogger.com"],["Keep","https://keep.google.com"],["Earth","https://earth.google.com"],["Saved","https://www.google.com/saved"],["Arts and Culture","https://artsandculture.google.com"],["Google Ads","https://ads.google.com"],["Merchant Center","https://merchants.google.com"],["Travel","https://travel.google.com"],["Forms","https://forms.google.com"],["Store","https://store.google.com"],["Gemini","https://gemini.google.com"],["NotebookLM","https://notebooklm.google.com"],["Classroom","https://classroom.google.com"],["Tasks","https://tasks.google.com"],["Chrome","https://www.google.com/chrome"],["My Ad Center","https://myadcenter.google.com"]];
-function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true},bookmarks:[],recents:[],groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function BM_EMPTY_CARDS(){return[["Work","briefcase"],["Chat","message-circle"],["AI","sparkles"],["Shopping","shopping-bag"]].map(([name,icon])=>({id:uid(),name,icon,items:[]}))}
+function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"auto",bg:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"aurora-dark":"aurora-light",customBg:"",blur:14,focus:{duration:1500,remaining:1500,endsAt:null,running:false,finished:false},show:{today:true,templates:true,weather:true,focus:true,groups:true},bookmarks:[],recents:[],groups:BM_EMPTY_CARDS(),onboardingDone:false,firstUsedAt:null,rating:{status:"pending",lastPromptAt:null},today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
-function load(){return new Promise(res=>{const finish=()=>{delete state.onboarded;migratePresetAndDefaults();migrateDefaultGroups();res()};if(hasChromeStorage)chrome.storage.local.get("state",r=>{if(r&&r.state)state=Object.assign(defaults(),r.state);finish()});else{try{const s=localStorage.getItem("my-homepage-state");if(s)state=Object.assign(defaults(),JSON.parse(s))}catch(e){}finish()}})}
+function load(){return new Promise(res=>{const finish=(hadSaved,raw)=>{delete state.onboarded;
+ /* v0.2.41: users who already had saved data before onboarding
+    existed are never forced through it. */
+ if(hadSaved&&!(raw&&"onboardingDone" in raw))state.onboardingDone=true;
+ if(!state.firstUsedAt)state.firstUsedAt=Date.now();
+ if(!state.rating||typeof state.rating!=="object")state.rating={status:"pending",lastPromptAt:null};
+ migratePresetAndDefaults();migrateDefaultGroups();save();res()};
+ if(hasChromeStorage)chrome.storage.local.get("state",r=>{const had=!!(r&&r.state);if(had)state=Object.assign(defaults(),r.state);finish(had,r&&r.state)});
+ else{let had=false,raw=null;try{const s=localStorage.getItem("my-homepage-state");if(s){raw=JSON.parse(s);state=Object.assign(defaults(),raw);had=true}}catch(e){}finish(had,raw)}})}
 
 /* v0.2.14: default categories are now Chat / AI / Shopping / Money for a
    normal user. Saved groups that exactly match the old untouched
@@ -326,6 +335,7 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
    a.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
    a.addEventListener("drop",e=>{e.preventDefault();card.classList.remove("drag-over");dropItem(g,item.id)});
    tiles.appendChild(a)});
+  if(!g.items.length){const hint=document.createElement("p");hint.className="group-empty-hint";hint.textContent="No shortcuts yet — tap Add to put your first site here.";tiles.appendChild(hint)}
   const add=document.createElement("button");add.className="tile add-tile";add.innerHTML=`<span class="letter add-letter">${uiIcon("plus",20)}</span><span class="tile-label">Add</span>`;
   add.onclick=async()=>{const r=await openModal({title:"Add shortcut to "+g.name,submitLabel:"Add",message:"Its icon will be added automatically.",fields:[{name:"url",label:"Website URL",placeholder:"youtube.com"},{name:"name",label:"Name (empty = auto from website)",placeholder:"Auto"}]});
    if(!r||!r.url.trim())return;const finalUrl=normUrl(r.url);
@@ -449,7 +459,7 @@ document.addEventListener("click",e=>{
  if(!document.contains(e.target))return; /* modal buttons detach on close */
  if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,#bookmarksPanel,#bookmarksBtn,#modalRoot,[data-nav='settings']"))togglePanel(true)});
 $("#footerTheme").onclick=()=>{state.theme=effectiveDark()?"light":"dark";if(state.theme==="light"&&DARK_BGS.includes(state.bg)){state.bg="aurora-light";toast("Background switched to Aurora Light to match Light theme")}save();renderAll()};
-async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();historyRecents=bmIsExtension()?historyRecents:[];greetKey=null;save();renderAll();restoreFocus();toast("Reset done")}}
+async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){const keepRating=state.rating,keepFirst=state.firstUsedAt;state=defaults();state.onboardingDone=true;state.rating=keepRating;state.firstUsedAt=keepFirst;historyRecents=bmIsExtension()?historyRecents:[];greetKey=null;save();renderAll();restoreFocus();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
 $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",submitLabel:"Add group",fields:[{name:"name",label:"Group name",placeholder:"e.g. Study"}]});if(!r||!r.name.trim())return;state.groups.push({id:uid(),name:r.name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
 
@@ -486,7 +496,7 @@ $("#setPreset").onchange=async e=>{const p=e.target.value;if(!(await confirmModa
 $("#exportBtn").onclick=()=>{const clean={...state};delete clean.googleProfile;delete clean.authToken;delete clean.token;const blob=new Blob([JSON.stringify(clean,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="daynest-settings.json";a.click();URL.revokeObjectURL(a.href)};
 $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);delete state.onboarded;if(!KNOWN_BGS.includes(state.bg))state.bg="aurora-light";if(!["light","dark","auto"].includes(state.theme))state.theme="light";migratePresetAndDefaults();greetKey=null;save();renderAll();restoreFocus();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
+ r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);delete state.onboarded;if(!("onboardingDone" in parsed))state.onboardingDone=true;if(!KNOWN_BGS.includes(state.bg))state.bg="aurora-light";if(!["light","dark","auto"].includes(state.theme))state.theme="light";migratePresetAndDefaults();greetKey=null;save();renderAll();restoreFocus();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
 
 /* Today + templates forms */
 function fmtTime(v){if(!v)return"";const[h,m]=v.split(":").map(Number);if(isNaN(h))return v;
@@ -780,7 +790,7 @@ if(locBtn)locBtn.onclick=async()=>{
  }
  go()};
 
-load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();loadHistoryRecents(false);renderBell();renderProfileMenu();restoreFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
+load().then(loadGoogleProfile).then(()=>{renderApps();renderAll();maybeOnboardingOrRating();loadHistoryRecents(false);renderBell();renderProfileMenu();restoreFocus();fetchWeather(false);setInterval(renderClock,20000);setInterval(()=>fetchWeather(false),30*60*1000)});
 
 const gb=document.querySelector("#gearBtn"); if(gb) gb.addEventListener("click",()=>document.querySelector("#customizeBtn").click());
 
@@ -1004,3 +1014,128 @@ if(profileBtn&&profileMenu){
  new ResizeObserver(update).observe(sc);
  update();
 })();
+
+/* v0.2.41 Onboarding (Omar): first-run only, step by step, so simple
+   even kids understand. Big buttons, progress dots, Back / Skip on
+   every step. Theme follows the user's PC automatically (Auto).
+   Bookmarks permission puts the user's OWN shortcuts into the
+   Work / Chat / AI / Shopping cards (unknown -> Work); skipping
+   leaves just the named empty cards — no default shortcuts forced.
+   Existing users are never forced (see load()); Customize has
+   "Show guide again". Rating popup after 3 days of use, once,
+   with Rate / Later / Never. */
+const STORE_URL=""; /* fill in after Chrome Web Store publish */
+let obStep=0,obReplay=false;
+const OB_BGS=[["aurora-light","Aurora Light"],["sky","Sky"],["peach","Peach"],["mint","Mint"],["aurora-dark","Aurora Dark"],["night","Night"],["photo-nature","Nature"],["photo-hills","Hills"]];
+function obRoot(){let r=$("#onboardingRoot");if(!r){r=document.createElement("div");r.id="onboardingRoot";document.body.appendChild(r)}return r}
+function closeOnboarding(){obRoot().innerHTML="";document.body.classList.remove("modal-open")}
+function finishOnboarding(){state.onboardingDone=true;save();closeOnboarding();renderAll();
+ if(!obReplay)toast("All set — this page is yours now");obReplay=false}
+function startOnboarding(replay){obReplay=!!replay;obStep=0;renderOnboarding()}
+function obDots(total){return '<div class="ob-dots" aria-hidden="true">'+Array.from({length:total},(_,i)=>'<span class="'+(i===obStep?"on":"")+'"></span>').join("")+"</div>"}
+function renderOnboarding(){
+ const root=obRoot();document.body.classList.add("modal-open");
+ const steps=[
+  {icon:"house",title:"Welcome to your new homepage!",
+   body:"This page is yours. Your favourite websites, your tasks, your style — all in one calm place. Setting it up takes less than a minute.",
+   main:'<button type="button" class="ob-primary" data-ob="next">Let\'s start '+uiIcon("arrow-right",18)+"</button>"},
+  {icon:"sparkles",title:"What is your name?",
+   body:"We will say hello with your name every time you open a new tab. You can skip this — you can add it later in Customize.",
+   main:'<input id="obName" class="ob-input" type="text" placeholder="Your name" autocomplete="off" value="'+esc(state.customName?state.name:"")+'"><button type="button" class="ob-primary" data-ob="name-next">Next '+uiIcon("arrow-right",18)+"</button>"},
+  {icon:"palette",title:"Pick a background you love",
+   body:"Tap one. The light or dark look follows your computer automatically — you can change everything later in Customize.",
+   main:'<div class="ob-bg-grid">'+OB_BGS.map(([id,label])=>'<button type="button" class="ob-bg'+(state.bg===id?" active":"")+'" data-ob-bg="'+id+'" aria-pressed="'+String(state.bg===id)+'">'+(id.startsWith("photo-")?'<img src="backgrounds/'+id.slice(6)+'-thumb.webp" alt="">':'<span class="bg-swatch sw-'+id+'"></span>')+"<span>"+label+"</span></button>").join("")+'</div><button type="button" class="ob-primary" data-ob="next">Next '+uiIcon("arrow-right",18)+"</button>"},
+  {icon:"bookmark",title:"Bring your own websites",
+   body:"Allow bookmarks and your saved websites will sit in Work, Chat, AI and Shopping cards, ready in one click. Nothing leaves this computer. Skip and the cards stay empty for you to fill.",
+   main:(bmIsExtension()
+     ?'<button type="button" class="ob-primary" data-ob="bookmarks">Allow my bookmarks</button>'
+     :'<p class="ob-note">In the Chrome extension this step imports your real Chrome bookmarks. On this web demo, add bookmarks from the Bookmarks button — each one lands in its card automatically.</p>')
+     +'<button type="button" class="ob-ghost" data-ob="next">Skip for now</button>'},
+  {icon:"history",title:"See sites you opened recently",
+   body:"Recent shows your latest websites under the search bar, so you can jump back in one click. It stays on this computer only.",
+   main:(bmIsExtension()
+     ?'<button type="button" class="ob-primary" data-ob="recent">Show my recent sites</button>'
+     :'<p class="ob-note">On this web demo, sites you open from here will appear in Recent automatically.</p>')
+     +'<button type="button" class="ob-ghost" data-ob="next">Skip for now</button>'},
+  {icon:"layout-grid",title:"Three easy tricks",
+   body:"",
+   main:'<ul class="ob-guide">'
+     +"<li>"+uiIcon("sliders-horizontal",20)+"<span><strong>Customize</strong> — top right. Change colours, background and widgets.</span></li>"
+     +"<li>"+uiIcon("grip-vertical",20)+"<span><strong>Drag</strong> — hold a shortcut or a card and move it where you like.</span></li>"
+     +"<li>"+uiIcon("history",20)+"<span><strong>Recent</strong> — under search. Your latest sites, one click away.</span></li></ul>"
+     +'<button type="button" class="ob-primary" data-ob="next">Got it '+uiIcon("arrow-right",18)+"</button>"},
+  {icon:"circle-check",title:"You are ready!",
+   body:"Open a new tab any time and your homepage is here. Make it yours — add sites, move cards, change the background whenever you like.",
+   main:'<button type="button" class="ob-primary" data-ob="done">Start using it</button>'}
+ ];
+ const st=steps[obStep];
+ root.innerHTML='<div class="modal-backdrop ob-backdrop"><div class="modal glass ob-card" role="dialog" aria-modal="true" aria-label="Welcome guide">'
+  +'<div class="ob-icon">'+uiIcon(st.icon,30)+"</div>"
+  +"<h2>"+esc(st.title)+"</h2>"
+  +(st.body?'<p class="ob-body">'+esc(st.body)+"</p>":"")
+  +'<div class="ob-main">'+st.main+"</div>"
+  +obDots(steps.length)
+  +'<div class="ob-nav">'
+  +(obStep>0?'<button type="button" class="ob-link" data-ob="back">Back</button>':"<span></span>")
+  +(obStep<steps.length-1?'<button type="button" class="ob-link" data-ob="skip-all">Skip guide</button>':"<span></span>")
+  +"</div></div></div>";
+ const go=n=>{obStep=Math.max(0,Math.min(steps.length-1,n));renderOnboarding()};
+ root.querySelectorAll("[data-ob]").forEach(b=>b.onclick=async()=>{
+  const act=b.dataset.ob;
+  if(act==="next")go(obStep+1);
+  else if(act==="back")go(obStep-1);
+  else if(act==="skip-all"||act==="done")finishOnboarding();
+  else if(act==="name-next"){const v=($("#obName")||{}).value||"";
+   if(v.trim()){state.name=v.trim();state.customName=true}else{state.name="User";state.customName=false}
+   save();renderClock();renderProfileHead();go(obStep+1)}
+  else if(act==="bookmarks"){b.disabled=true;b.textContent="Asking Chrome…";
+   await loadChromeBookmarks(true);
+   if(bmPermission==="granted"){if(chromeBookmarks.length)importBookmarksToCards(chromeBookmarks);
+    else toast("No Chrome bookmarks found yet — cards are ready for you")}
+   else toast("No problem — cards stay empty, add sites any time");
+   go(obStep+1)}
+  else if(act==="recent"){b.disabled=true;b.textContent="Asking Chrome…";
+   await loadHistoryRecents(true);
+   toast(historyPermission==="granted"?"Recent sites are on":"No problem — tap Show recent any time");
+   go(obStep+1)}
+ });
+ root.querySelectorAll("[data-ob-bg]").forEach(b=>b.onclick=()=>{
+  state.bg=b.dataset.obBg;state.theme="auto"; /* look follows the PC */
+  save();applyLook();renderOnboarding()});
+ const nameInput=$("#obName");if(nameInput)setTimeout(()=>nameInput.focus(),40);
+ const primary=root.querySelector(".ob-primary");if(primary&&!nameInput)setTimeout(()=>primary.focus(),40);
+}
+function maybeOnboardingOrRating(){
+ if(!state.onboardingDone){startOnboarding(false);return}
+ maybeRatingPopup();
+}
+/* Rating: after 3 days of use, once. Later asks again in 3 days;
+   Never (or Rate) stops it for good. */
+function maybeRatingPopup(){
+ const r=state.rating||{status:"pending"};
+ if(r.status==="never"||r.status==="rated")return;
+ const now=Date.now(),day=24*60*60*1000;
+ const due=(state.firstUsedAt||now)+3*day;
+ if(now<due)return;
+ if(r.lastPromptAt&&now<r.lastPromptAt+3*day)return;
+ const root=obRoot();document.body.classList.add("modal-open");
+ root.innerHTML='<div class="modal-backdrop ob-backdrop"><div class="modal glass ob-card" role="dialog" aria-modal="true" aria-label="Rate Daynest">'
+  +'<div class="ob-icon ob-stars">'+uiIcon("star",30)+"</div>"
+  +"<h2>Enjoying your homepage?</h2>"
+  +'<p class="ob-body">You have used it for a few days. A quick rating helps other people find it — thank you!</p>'
+  +'<div class="ob-main"><button type="button" class="ob-primary" data-rate="rate">Rate it '+uiIcon("star",17)+'</button>'
+  +'<button type="button" class="ob-ghost" data-rate="later">Later</button>'
+  +'<button type="button" class="ob-link" data-rate="never">Never ask again</button></div></div></div>';
+ root.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{
+  const act=b.dataset.rate;
+  if(act==="rate"){
+   if(STORE_URL){state.rating={status:"rated",lastPromptAt:now};save();closeOnboarding();
+    window.open(STORE_URL,"_blank")}
+   else{state.rating={status:"pending",lastPromptAt:now};save();closeOnboarding();
+    toast("Rating opens after we publish on the Chrome Web Store — thank you!")}
+  }else if(act==="later"){state.rating={status:"later",lastPromptAt:now};save();closeOnboarding()}
+  else{state.rating={status:"never",lastPromptAt:now};save();closeOnboarding()}
+ });
+}
+const guideBtnEl=$("#guideBtn");
+if(guideBtnEl)guideBtnEl.onclick=()=>{togglePanel(true);startOnboarding(true)};

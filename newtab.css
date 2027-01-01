@@ -1194,3 +1194,43 @@ body.dark .progress{background:rgba(255,255,255,.16)}
   overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
 .apps-panel::-webkit-scrollbar{display:none}
 .apps-panel a{font-size:12.5px;line-height:1.25;text-align:center}
+
+/* v0.2.41 onboarding + rating (Omar): big clear steps, glossy card,
+   progress dots, Back/Skip. Light/dark follows the PC (Auto). */
+.group-empty-hint{grid-column:1/-1;margin:2px 4px 6px;font-size:13px;color:var(--muted);line-height:1.45}
+.ob-backdrop{z-index:120}
+.ob-card{width:min(520px,100%);text-align:center;padding:34px 34px 22px;border-radius:28px}
+.ob-icon{width:72px;height:72px;margin:0 auto 16px;display:grid;place-items:center;border-radius:22px;color:#fff;
+ background:linear-gradient(135deg,#2f5cff,#8b5cf6 55%,#ff9a62);box-shadow:0 14px 34px rgba(80,80,220,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.ob-stars{background:linear-gradient(135deg,#f59e0b,#f97316)}
+.ob-card h2{margin:0 0 10px;font-size:27px;line-height:1.2;letter-spacing:-.01em}
+.ob-body{margin:0 auto 20px;max-width:42ch;font-size:16px;line-height:1.55;color:var(--muted)}
+.ob-main{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.ob-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:16px 22px;border-radius:16px;
+ background:linear-gradient(135deg,#2f5cff,#7b4dff);color:#fff;font-size:17px;font-weight:700;
+ box-shadow:0 12px 28px rgba(60,80,220,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.ob-primary:hover{filter:brightness(1.07)}
+.ob-primary:disabled{opacity:.6;cursor:wait}
+.ob-ghost{padding:14px 22px;border-radius:16px;font-size:16px;font-weight:600;color:var(--ink);
+ background:var(--card-solid);border:1px solid var(--line)}
+.ob-link{padding:8px 10px;font-size:14.5px;font-weight:600;color:var(--muted)}
+.ob-link:hover{color:var(--ink)}
+.ob-input{padding:16px 18px;border-radius:16px;font-size:17px;text-align:center}
+.ob-note{margin:0;padding:14px 16px;border-radius:14px;background:var(--card-solid);border:1px solid var(--line);
+ font-size:14.5px;line-height:1.55;color:var(--muted)}
+.ob-bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ob-bg{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;font-size:12.5px;font-weight:600;color:var(--ink);
+ border:2px solid transparent;background:var(--card-solid)}
+.ob-bg .bg-swatch,.ob-bg img{width:100%;height:52px;border-radius:10px;object-fit:cover;display:block}
+.ob-bg.active{border-color:var(--accent);box-shadow:0 8px 22px rgba(60,80,220,.25)}
+.ob-guide{list-style:none;margin:4px 0 8px;padding:0;text-align:left;display:flex;flex-direction:column;gap:14px}
+.ob-guide li{display:flex;gap:14px;align-items:flex-start;font-size:15.5px;line-height:1.5;color:var(--muted)}
+.ob-guide li .ui-icon{flex:0 0 auto;width:42px;height:42px;padding:10px;border-radius:13px;color:var(--accent);
+ background:var(--card-solid);border:1px solid var(--line);box-sizing:border-box}
+.ob-guide strong{color:var(--ink)}
+.ob-dots{display:flex;gap:8px;justify-content:center;margin:22px 0 6px}
+.ob-dots span{width:9px;height:9px;border-radius:999px;background:var(--line);transition:all .25s}
+.ob-dots span.on{width:26px;background:var(--accent)}
+.ob-nav{display:flex;justify-content:space-between;align-items:center;min-height:36px}
+@media(max-width:560px){.ob-card{padding:26px 20px 16px}.ob-card h2{font-size:23px}
+ .ob-bg-grid{grid-template-columns:repeat(2,1fr)}}
