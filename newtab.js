@@ -791,10 +791,12 @@ document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="setName"){g
 (()=>{const bar=document.querySelector(".topbar");if(!bar)return;let ticking=false;
  const mainSearch=document.querySelector("#searchForm"),navForm=document.querySelector("#navSearchForm"),navInput=document.querySelector("#navSearchInput");
  const update=()=>{bar.classList.toggle("scrolled",window.scrollY>8);
-  /* Navbar search appears once the main search bar has scrolled
-     under the sticky navbar; stays while it is focused. */
+  /* v0.2.38 (Omar): navbar search appears once the main search bar is
+     about ONE-THIRD scrolled away — its top third passes under the sticky
+     navbar — not only when it is fully gone; stays while focused. */
   let show=false;
-  if(mainSearch){show=mainSearch.getBoundingClientRect().bottom<=bar.getBoundingClientRect().bottom}
+  if(mainSearch){const r=mainSearch.getBoundingClientRect();
+   show=(r.top+r.height/3)<=bar.getBoundingClientRect().bottom}
   if(document.activeElement===navInput)show=true;
   bar.classList.toggle("nav-search-visible",show);
   if(navForm){navForm.setAttribute("aria-hidden",String(!show))}

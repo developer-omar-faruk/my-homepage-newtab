@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.37)
+# Daynest — New Tab (v0.2.38)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -170,3 +170,7 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.37
 
 - Bookmark-to-cards import: after bookmarks permission, saved Chrome bookmarks become one-click tiles in Work / Chat / AI / Shopping cards (known-domain classification first, then keyword rules in domain/title/url — shop/store/mart/market/ecommerce -> Shopping, ai/chatbot/gpt -> AI, chat/mail/messenger -> Chat — unknown -> Work, Money skipped, deduped, max 12 per card, toast with counts). Auto-import once on first grant; re-import anytime from the panel button. Manual web-demo bookmarks classify the same way. Default Everyday cards are now Work / Chat / AI / Shopping (untouched old defaults migrate; customized groups, including a custom Money group, are preserved).
+
+## v0.2.38
+
+- Search focus is now subtle like Chrome's default search: clicking the main search bar or the navbar search (on scroll) no longer shows a strong coloured border/outline — only a soft neutral shadow lift, in light and dark. Keyboard focus keeps a gentle soft ring. Navbar search now appears once the main search bar is about one-third scrolled away (its top third passes under the navbar), not only when fully gone.
