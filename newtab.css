@@ -1039,3 +1039,32 @@ body.dark .panel textarea{background:rgba(30,40,74,.6);border-color:rgba(255,255
   .chips{gap:6px}
   .chips-row{gap:10px}
 }
+
+/* v0.2.30 fast fixes: Background & Themes pairing, discoverable actions, undo */
+body[data-bg="aurora-light"] #bg{background:radial-gradient(55% 48% at 88% 0%,rgba(255,190,170,.9),transparent 62%),radial-gradient(58% 62% at 68% 6%,rgba(150,190,255,.95),transparent 66%),radial-gradient(52% 58% at 0% 102%,rgba(140,185,255,.95),transparent 66%),radial-gradient(40% 40% at 30% 110%,rgba(190,170,255,.7),transparent 65%),linear-gradient(120deg,#eef5ff,#dcecff 38%,#eee6ff 72%,#ffe9dc)}
+body.dark[data-bg="aurora-light"] #bg,body[data-bg="aurora-dark"] #bg{background:radial-gradient(55% 48% at 88% 0%,rgba(150,90,110,.45),transparent 62%),radial-gradient(58% 62% at 68% 6%,rgba(80,110,210,.5),transparent 66%),linear-gradient(120deg,#141b3a,#1e2a58,#2c2158)}
+body[data-bg="sky"] #bg{background:linear-gradient(120deg,#dff3ff,#bfe3ff,#e8f7ff)}
+body.dark[data-bg="sky"] #bg{background:radial-gradient(55% 50% at 85% 0%,rgba(56,150,220,.5),transparent 62%),linear-gradient(120deg,#0a1a33,#123a63,#1b4a73)}
+body[data-bg="peach"] #bg{background:linear-gradient(120deg,#fff1e6,#ffe0d6,#f3e8ff)}
+body.dark[data-bg="peach"] #bg{background:radial-gradient(55% 50% at 85% 0%,rgba(220,120,90,.45),transparent 62%),linear-gradient(120deg,#2b1626,#4a2438,#5c2e3e)}
+body[data-bg="mint"] #bg{background:linear-gradient(120deg,#e6fff4,#d6f5e8,#e8f0ff)}
+body.dark[data-bg="mint"] #bg{background:radial-gradient(55% 50% at 85% 0%,rgba(40,190,150,.4),transparent 62%),linear-gradient(120deg,#0a2422,#0f3d36,#144a42)}
+body[data-bg="night"] #bg{background:linear-gradient(120deg,#0b1026,#16204a,#241a4d)}
+body[data-bg="minimal"] #bg{background:#f4f6fb}
+body.dark[data-bg="minimal"] #bg{background:#101527}
+.tile .tile-actions{display:flex;opacity:0;transition:opacity .15s;z-index:2}
+.tile:hover .tile-actions,.tile:focus-within .tile-actions,.tile:focus-visible .tile-actions{opacity:1}
+.tile .tile-actions button{width:28px;height:28px;border-radius:8px}
+.mini-btn{width:32px;height:32px}
+.template-list .mini-btn{width:28px;height:28px}
+.template-list .mini-btn[aria-label="Edit template"]{right:42px}
+@media(hover:none){
+ .tile .tile-actions{opacity:.9}
+ .template-list .mini-btn,.group-head .mini-btn,.today-list li .mini-btn{opacity:.9}
+}
+#toast{pointer-events:none}
+#toast.show{pointer-events:auto}
+.toast-action{color:#7ea2ff;font-weight:700;padding:4px 8px;border-radius:999px}
+.toast-action:hover{background:rgba(255,255,255,.14)}
+.modal-extra{margin-right:auto;padding:10px 20px;border-radius:999px;font-weight:600;color:#d92d20;border:1px solid rgba(217,45,32,.45)}
+.modal-extra:hover{background:rgba(217,45,32,.08)}

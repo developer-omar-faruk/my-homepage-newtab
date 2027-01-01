@@ -71,7 +71,8 @@ function migrateDefaultGroups(){
    save();}
  }catch(e){}
 }
-let toastTimer;function toast(msg){const t=$("#toast");t.innerHTML=uiIcon("circle-check",16)+"<span>"+esc(msg)+"</span>";t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200)}
+let toastTimer;function toast(msg,actionLabel,actionFn){const t=$("#toast");t.innerHTML=uiIcon("circle-check",16)+"<span>"+esc(msg)+"</span>"+(actionLabel?'<button type="button" class="toast-action">'+esc(actionLabel)+"</button>":"");t.classList.add("show");clearTimeout(toastTimer);const btn=t.querySelector(".toast-action");if(btn)btn.onclick=()=>{clearTimeout(toastTimer);t.classList.remove("show");if(actionFn)actionFn()};toastTimer=setTimeout(()=>t.classList.remove("show"),actionLabel?6000:2200)}
+function undoToast(label,restore){toast(label+" deleted","Undo",()=>{restore();save();renderAll();toast(label+" restored")})}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function normUrl(u){u=u.trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return u}
 /* Auto name from domain when user leaves the name empty: youtube.com -> Youtube */
@@ -153,13 +154,14 @@ function renderClock(){renderShortcutLabel();const now=new Date(),h=now.getHours
  $("#footerMode").textContent=(state.theme==="auto"?"Auto":state.theme==="dark"?"Dark":"Light")+" mode";const fti=$("#footerThemeIcon");if(fti)fti.innerHTML=uiIcon(effectiveDark()?"moon":"sun",14);
 }
 const PHOTO_BGS={"photo-animal":"backgrounds/animal.webp","photo-nature":"backgrounds/nature.webp","photo-hills":"backgrounds/hills.webp","photo-motivation":"backgrounds/motivation.webp"};
+const LIGHT_BGS=["aurora-light","sky","peach","mint"];const DARK_BGS=["aurora-dark","night"];
 const KNOWN_BGS=["aurora-light","sky","peach","mint","aurora-dark","night","minimal","custom",...Object.keys(PHOTO_BGS)];
 function effectiveDark(){return state.theme==="dark"||(state.theme==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)}
 function syncBgThemes(){
  document.querySelectorAll("[data-theme-option]").forEach(b=>{const on=b.dataset.themeOption===state.theme;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
  document.querySelectorAll("[data-bg-option]").forEach(b=>{const on=b.dataset.bgOption===state.bg;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
  const sw=$("#customBgSwatch");if(sw){sw.style.backgroundImage=state.customBg?`url(${state.customBg})`:"";sw.textContent=state.customBg?"":"+"}}
-function applyLook(){document.body.classList.toggle("dark",effectiveDark());document.body.dataset.bg=state.bg;
+function applyLook(){document.body.classList.toggle("dark",effectiveDark()||DARK_BGS.includes(state.bg));document.body.dataset.bg=state.bg;
  document.documentElement.style.setProperty("--blur",state.blur+"px");
  const photo=PHOTO_BGS[state.bg];
  $("#bg").style.backgroundImage=photo?`url(${photo})`:state.bg==="custom"&&state.customBg?`url(${state.customBg})`:"";
@@ -186,12 +188,13 @@ function openModal(opts){
    <div class="modal-head"><h2>${esc(opts.title)}</h2><button type="button" class="mini-btn" data-modal-cancel aria-label="Close">${uiIcon("x",17)}</button></div>
    ${opts.message?`<p class="modal-message">${esc(opts.message)}</p>`:""}
    <form class="modal-form">${fields.map(f=>`<label>${esc(f.label)}<input name="${esc(f.name)}" type="${esc(f.type||"text")}" value="${esc(f.value||"")}" placeholder="${esc(f.placeholder||"")}" ${f.readonly?"readonly":""} autocomplete="off"></label>`).join("")}
-   <div class="modal-actions"><button type="button" class="modal-cancel" data-modal-cancel>Cancel</button>
+   <div class="modal-actions">${opts.extraLabel?`<button type="button" class="modal-extra" data-modal-extra>${esc(opts.extraLabel)}</button>`:""}<button type="button" class="modal-cancel" data-modal-cancel>Cancel</button>
    <button type="submit" class="modal-submit${opts.danger?" danger-solid":""}">${esc(opts.submitLabel||"Save")}</button></div></form></div></div>`;
   document.body.classList.add("modal-open");
   const backdrop=root.querySelector(".modal-backdrop"),form=root.querySelector("form");
   backdrop.addEventListener("mousedown",e=>{if(e.target===backdrop)closeModal(null)});
   root.querySelectorAll("[data-modal-cancel]").forEach(b=>b.onclick=()=>closeModal(null));
+  const extraBtn=root.querySelector("[data-modal-extra]");if(extraBtn)extraBtn.onclick=()=>closeModal({__extra:true});
   form.onsubmit=e=>{e.preventDefault();const out={};
    fields.forEach(f=>{out[f.name]=form.elements[f.name].value});closeModal(out)};
   form.addEventListener("keydown",e=>{
@@ -243,10 +246,11 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
   const tiles=card.querySelector(".tiles");
   g.items.forEach(item=>{
    const a=document.createElement("a");a.className="tile";a.href=item.url;a.draggable=true;a.dataset.id=item.id;a.dataset.name=item.name;
-   a.innerHTML=`${tileIconHTML(item.name,item.url)}<span class="tile-label">${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">${uiIcon("pencil",11)}</button><button data-act="del" aria-label="Delete shortcut">${uiIcon("x",11)}</button></span>`;
+   a.innerHTML=`${tileIconHTML(item.name,item.url)}<span class="tile-label">${esc(item.name)}</span><span class="tile-actions"><button data-act="edit" aria-label="Edit shortcut">${uiIcon("pencil",14)}</button><button data-act="del" aria-label="Delete shortcut">${uiIcon("x",14)}</button></span>`;
    a.addEventListener("click",e=>{if(e.target.closest("button"))e.preventDefault()});
-   a.querySelector('[data-act="edit"]').onclick=async()=>{const r=await openModal({title:"Edit shortcut",submitLabel:"Save",fields:[{name:"url",label:"Website URL",value:item.url,placeholder:"youtube.com"},{name:"name",label:"Name (empty = auto from website)",value:item.name}]});if(!r)return;item.url=normUrl(r.url)||item.url;item.name=r.name.trim()||nameFromUrl(item.url);save();renderAll()};
-   a.querySelector('[data-act="del"]').onclick=async()=>{if(await confirmModal("Delete shortcut","Delete "+item.name+" from "+g.name+"?")){g.items=g.items.filter(x=>x.id!==item.id);save();renderAll()}};
+   const deleteItem=()=>{const idx=g.items.findIndex(x=>x.id===item.id);if(idx<0)return;g.items.splice(idx,1);save();renderAll();undoToast(item.name,()=>g.items.splice(Math.min(idx,g.items.length),0,item))};
+   a.querySelector('[data-act="edit"]').onclick=async()=>{const r=await openModal({title:"Edit shortcut",submitLabel:"Save",extraLabel:"Delete",fields:[{name:"url",label:"Website URL",value:item.url,placeholder:"youtube.com"},{name:"name",label:"Name (empty = auto from website)",value:item.name}]});if(!r)return;if(r.__extra){deleteItem();return}item.url=normUrl(r.url)||item.url;item.name=r.name.trim()||nameFromUrl(item.url);save();renderAll()};
+   a.querySelector('[data-act="del"]').onclick=async()=>{if(await confirmModal("Delete shortcut","Delete "+item.name+" from "+g.name+"?"))deleteItem()};
    a.addEventListener("dragstart",e=>{dragData={type:"item",gid:g.id,id:item.id};e.dataTransfer.effectAllowed="move"});
    a.addEventListener("dragover",e=>{if(dragData&&dragData.type==="item"){e.preventDefault();card.classList.add("drag-over")}});
    a.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
@@ -266,8 +270,9 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
   card.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
   card.addEventListener("drop",e=>{if(dragData&&dragData.type==="group"){e.preventDefault();card.classList.remove("drag-over");
     const from=state.groups.findIndex(x=>x.id===dragData.gid),to=gi;const[moved]=state.groups.splice(from,1);state.groups.splice(to,0,moved);dragData=null;save();renderAll()}});
-  card.querySelector('[data-act="edit-group"]').onclick=async()=>{const r=await openModal({title:"Rename group",submitLabel:"Save",fields:[{name:"name",label:"Group name",value:g.name}]});if(r&&r.name.trim()){g.name=r.name.trim();save();renderAll()}};
-  card.querySelector('[data-act="del-group"]').onclick=async()=>{if(await confirmModal("Delete group","Delete "+g.name+" and its "+g.items.length+" shortcuts?")){state.groups=state.groups.filter(x=>x.id!==g.id);save();renderAll()}};
+  const deleteGroup=()=>{const idx=state.groups.findIndex(x=>x.id===g.id);if(idx<0)return;state.groups.splice(idx,1);save();renderAll();undoToast(g.name+" group",()=>state.groups.splice(Math.min(idx,state.groups.length),0,g))};
+  card.querySelector('[data-act="edit-group"]').onclick=async()=>{const r=await openModal({title:"Rename group",submitLabel:"Save",extraLabel:"Delete group",fields:[{name:"name",label:"Group name",value:g.name}]});if(!r)return;if(r.__extra){deleteGroup();return}if(r.name.trim()){g.name=r.name.trim();save();renderAll()}};
+  card.querySelector('[data-act="del-group"]').onclick=async()=>{if(await confirmModal("Delete group","Delete "+g.name+" and its "+g.items.length+" shortcuts?"))deleteGroup()};
   wrap.appendChild(card)});
  renderChips()}
 function dropItem(targetGroup,beforeId){if(!dragData||dragData.type!=="item")return;
@@ -279,10 +284,10 @@ function dropItem(targetGroup,beforeId){if(!dragData||dragData.type!=="item")ret
  dragData=null;save();renderAll()}
 
 function renderToday(){const list=$("#todayList");list.innerHTML="";
- state.today.forEach(t=>{const li=document.createElement("li");if(t.done)li.className="done";
+ state.today.forEach((t,ti)=>{const li=document.createElement("li");if(t.done)li.className="done";
   li.innerHTML=`<input type="checkbox" ${t.done?"checked":""} aria-label="Mark done"><span class="today-text">${esc(t.text)}</span>${t.tag?`<span class="today-chip today-tag">${esc(t.tag)}</span>`:""}${t.time?`<span class="today-chip today-time">${esc(t.time)}</span>`:""}<button class="mini-btn" aria-label="Delete task">${uiIcon("x",14)}</button>`;
   li.querySelector("input").onchange=e=>{t.done=e.target.checked;save();renderToday()};
-  li.querySelector("button").onclick=()=>{state.today=state.today.filter(x=>x.id!==t.id);save();renderToday()};
+  li.querySelector("button").onclick=()=>{state.today.splice(ti,1);save();renderToday();undoToast("Task",()=>state.today.splice(Math.min(ti,state.today.length),0,t))};
   list.appendChild(li)});
  const done=state.today.filter(t=>t.done).length,total=state.today.length,pct=total?Math.round(done/total*100):0;
  $("#todayBar").style.width=pct+"%";$("#todayCount").textContent=done+" of "+total+" done";$("#todayPct").textContent=pct+"%";
@@ -295,8 +300,9 @@ function renderTemplates(){const list=$("#templateList");list.innerHTML="";
   copy.onclick=doCopy;
   li.classList.add("template-copyable");li.title="Click to copy";
   li.onclick=e=>{if(e.target.closest("button"))return;doCopy()};
-  edit.onclick=async()=>{const r=await openModal({title:"Edit template",submitLabel:"Save",fields:[{name:"title",label:"Title",value:t.title},{name:"body",label:"Text to copy",value:t.body}]});if(!r)return;t.title=r.title.trim()||t.title;t.body=r.body;save();renderTemplates()};
-  del.onclick=async()=>{if(await confirmModal("Delete template","Delete \u201c"+t.title+"\u201d?")){state.templates=state.templates.filter(x=>x.id!==t.id);save();renderTemplates()}};
+  const deleteTemplate=()=>{const idx=state.templates.findIndex(x=>x.id===t.id);if(idx<0)return;state.templates.splice(idx,1);save();renderTemplates();undoToast(t.title+" template",()=>state.templates.splice(Math.min(idx,state.templates.length),0,t))};
+  edit.onclick=async()=>{const r=await openModal({title:"Edit template",submitLabel:"Save",extraLabel:"Delete",fields:[{name:"title",label:"Title",value:t.title},{name:"body",label:"Text to copy",value:t.body}]});if(!r)return;if(r.__extra){deleteTemplate();return}t.title=r.title.trim()||t.title;t.body=r.body;save();renderTemplates()};
+  del.onclick=async()=>{if(await confirmModal("Delete template","Delete \u201c"+t.title+"\u201d?"))deleteTemplate()};
   list.appendChild(li)})}
 function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a href="${u}" role="menuitem">${tileIconHTML(n,u).replace('class="letter','class="letter app-letter')}${n}</a>`).join("")}
 function syncPanel(){$("#setName").value=greetingName();$("#setMessage").value=state.message;$("#setCity").value=state.city;
@@ -368,8 +374,9 @@ $("#customizeBtn").onclick=()=>togglePanel();
 $("#customizeClose").onclick=()=>togglePanel(true);
 document.addEventListener("click",e=>{
  if(panel.hidden||panel.classList.contains("closing"))return;
- if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,[data-nav='settings']"))togglePanel(true)});
-$("#footerTheme").onclick=()=>{state.theme=effectiveDark()?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
+ if(!document.contains(e.target))return; /* modal buttons detach on close */
+ if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,#modalRoot,[data-nav='settings']"))togglePanel(true)});
+$("#footerTheme").onclick=()=>{state.theme=effectiveDark()?"light":"dark";if(state.theme==="light"&&DARK_BGS.includes(state.bg)){state.bg="aurora-light";toast("Background switched to Aurora Light to match Light theme")}save();renderAll()};
 async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;greetKey=null;save();renderAll();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
 $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",submitLabel:"Add group",fields:[{name:"name",label:"Group name",placeholder:"e.g. Study"}]});if(!r||!r.name.trim())return;state.groups.push({id:uid(),name:r.name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
@@ -378,12 +385,25 @@ $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",s
 $("#setName").oninput=e=>{state.name=e.target.value;state.customName=true;save();renderClock();renderProfileHead()};
 $("#setMessage").oninput=e=>{state.message=e.target.value;save();renderClock()};
 let cityTimer;$("#setCity").oninput=e=>{state.city=e.target.value;state.coords=null;save();renderWeather();clearTimeout(cityTimer);cityTimer=setTimeout(()=>fetchWeather(true),900)};
-document.querySelectorAll("[data-theme-option]").forEach(b=>b.onclick=()=>{state.theme=b.dataset.themeOption;save();applyLook()});
-document.querySelectorAll("[data-bg-option]").forEach(b=>b.onclick=()=>{if(b.dataset.bgOption==="custom"&&!state.customBg){$("#setBgFile").click();return}state.bg=b.dataset.bgOption;save();applyLook()});
+document.querySelectorAll("[data-theme-option]").forEach(b=>b.onclick=()=>{state.theme=b.dataset.themeOption;if(state.theme==="light"&&DARK_BGS.includes(state.bg)){state.bg="aurora-light";toast("Background switched to Aurora Light to match Light theme")}save();applyLook()});
+document.querySelectorAll("[data-bg-option]").forEach(b=>b.onclick=()=>{const bg=b.dataset.bgOption;if(bg==="custom"&&!state.customBg){$("#setBgFile").click();return}state.bg=bg;let note="";if(DARK_BGS.includes(bg)&&state.theme!=="dark"){state.theme="dark";note="Theme switched to Dark to match background"}else if(LIGHT_BGS.includes(bg)&&state.theme!=="light"){state.theme="light";note="Theme switched to Light to match background"}save();applyLook();if(note)toast(note)});
 if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(state.theme==="auto")applyLook()});
 $("#setBlur").oninput=e=>{state.blur=+e.target.value;save();applyLook()};
-$("#setBgFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{state.customBg=r.result;state.bg="custom";save();renderAll();toast("Background saved on this computer")};r.readAsDataURL(f)};
+$("#setBgFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ const readAsDataURL=file=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});
+ try{
+  const url=URL.createObjectURL(f);const img=new Image();
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+  const maxDim=1920,scale=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+  let dataUrl;
+  if(scale===1&&f.size<=350*1024){dataUrl=await readAsDataURL(f)}
+  else{const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   dataUrl=c.toDataURL("image/webp",0.82);if(!dataUrl.startsWith("data:image/webp"))dataUrl=c.toDataURL("image/jpeg",0.82)}
+  URL.revokeObjectURL(url);
+  state.customBg=dataUrl;state.bg="custom";save();renderAll();
+  toast("Background saved on this computer ("+Math.max(1,Math.round(dataUrl.length*3/4096))+" KB)");
+ }catch(err){try{state.customBg=await readAsDataURL(f);state.bg="custom";save();renderAll();toast("Background saved on this computer")}catch(e2){toast("That image could not be loaded")}}};
 [["showToday","today"],["showTemplates","templates"],["showWeather","weather"],["showFocus","focus"],["showGroups","groups"]]
  .forEach(([id,key])=>{$("#"+id).onchange=e=>{state.show[key]=e.target.checked;save();applyLook()}});
 $("#setPreset").onchange=async e=>{const p=e.target.value;if(!(await confirmModal("Switch preset","Shortcut groups will be replaced. Tasks and templates stay.","Switch"))){e.target.value=state.preset;return}

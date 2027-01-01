@@ -1,4 +1,4 @@
-# Daynest — New Tab (v0.2.29)
+# Daynest — New Tab (v0.2.30)
 
 A glossy, customizable Chrome new-tab homepage. Local-first: optional Google sign-in for your name/photo, no ads, no tracking, no remote code in the extension. Everything is bundled in this folder and works offline (shortcut links themselves need internet, of course).
 
@@ -147,3 +147,11 @@ Bookmark import, workspace (এক click-এ পুরো tab set খোলা),
 ## v0.2.29
 
 - Audit improvements: chips + Focus stay on one row on laptop/small widths; Customize panel has a fixed head, scrolling body and a "Scroll for more" fade hint; Today card has a helpful hint line; bell panel text wraps instead of clipping; Daily message is a textarea so the full text is visible; shorter laptop screens bring templates nearer the fold; small-width footer stacks tidily.
+
+## v0.2.30
+
+- Background & Themes fixed: Light / Dark / Photos categories; picking a dark background switches to Dark theme (and a light background to Light) with a toast; Sky/Peach/Mint now have proper dark variants so gradients visibly change in Dark theme; every background × theme combination stays readable.
+- Customize panel stays open after preset/reset modal confirm.
+- Edit/delete buttons are larger, visible on keyboard focus and touch, and edit modals include Delete.
+- Undo toast for deleting a shortcut, group, task or template (restores the exact item and position).
+- Uploaded custom backgrounds are resized (max 1920px) and compressed (WebP/JPEG) before saving.
