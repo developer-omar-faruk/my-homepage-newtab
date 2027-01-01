@@ -862,3 +862,25 @@ body.dark[data-bg^="photo-"] h1,body.dark[data-bg="custom"] h1,body.dark[data-bg
 body[data-bg^="photo-"] .footer,body[data-bg="custom"] .footer{color:var(--ink);text-shadow:0 1px 8px rgba(255,255,255,.75)}
 body.dark[data-bg^="photo-"] .footer,body.dark[data-bg="custom"] .footer{text-shadow:0 1px 8px rgba(0,0,0,.7)}
 body[data-bg^="photo-"] .ghost-btn,body[data-bg="custom"] .ghost-btn{background:var(--card);color:var(--ink);backdrop-filter:blur(var(--blur))}
+
+/* v0.2.24 audit fixes */
+.weather-unavailable{font-size:12px;font-weight:500;color:var(--muted);opacity:.65}
+.template-list li.template-copyable{cursor:pointer}
+.template-list li.template-copyable:hover{filter:brightness(1.02)}
+@media(max-width:900px){
+  .topbar{gap:8px 10px;padding-top:12px}
+  .top-right{flex-wrap:nowrap;gap:6px;margin-left:auto;min-width:0}
+  .top-right .vdiv{display:none}
+  .weather{gap:5px;min-width:0}
+  .weather small{display:none}
+  .weather strong{font-size:14px;white-space:nowrap}
+  #weatherIcon svg{width:20px;height:20px}
+  .icon-btn{width:36px;height:36px;flex:none}
+  #customizeBtn{padding:8px 12px;flex:none;white-space:nowrap}
+  .profile-text strong{max-width:110px}
+}
+@media(max-width:560px){
+  .weather{display:none}
+  #customizeBtn{padding:8px 10px}
+  .profile-text small{display:none}
+}

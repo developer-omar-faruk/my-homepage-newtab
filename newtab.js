@@ -22,7 +22,7 @@ const PRESETS={
   {id:uid(),name:"Essentials",icon:"sparkles",items:[S("Gmail","https://mail.google.com"),S("YouTube","https://www.youtube.com"),S("Drive","https://drive.google.com"),S("Calendar","https://calendar.google.com")]}]}
 };
 const GOOGLE_APPS=[["Gmail","https://mail.google.com","#e05252"],["Drive","https://drive.google.com","#f2b705"],["Docs","https://docs.google.com","#2f7de1"],["Sheets","https://sheets.google.com","#25a35a"],["Calendar","https://calendar.google.com","#7b4dff"],["YouTube","https://www.youtube.com","#e02323"],["Maps","https://maps.google.com","#0aa3a3"],["Photos","https://photos.google.com","#f08c1e"],["Translate","https://translate.google.com","#3d9970"],["Meet","https://meet.google.com","#0a8a6a"],["News","https://news.google.com","#5a6b8c"],["Gemini","https://gemini.google.com","#7b4dff"]];
-function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:true,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:true,tag:"Calendar",time:"11:00 AM"},{id:uid(),text:"Finish one important task",done:false,tag:"Work",time:"2:00 PM"},{id:uid(),text:"Take a short walk",done:false,tag:"Health",time:"5:30 PM"},{id:uid(),text:"Plan tomorrow",done:false,tag:"Plan",time:"8:00 PM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
+function defaults(){return{name:"User",customName:false,message:PRESETS.everyday.message,city:"Dhaka",coords:null,weather:null,preset:"everyday",theme:"light",bg:"aurora-light",customBg:"",blur:14,show:{today:true,templates:true,weather:true,focus:true,groups:true},groups:JSON.parse(JSON.stringify(PRESETS.everyday.groups)),today:[{id:uid(),text:"Reply to messages",done:false,tag:"Messages",time:"9:30 AM"},{id:uid(),text:"Check today's calendar",done:false,tag:"Calendar",time:"11:00 AM"},{id:uid(),text:"Finish one important task",done:false,tag:"Work",time:"2:00 PM"},{id:uid(),text:"Take a short walk",done:false,tag:"Health",time:"5:30 PM"},{id:uid(),text:"Plan tomorrow",done:false,tag:"Plan",time:"8:00 PM"}],templates:[{id:uid(),title:"Thank you",body:"Thank you so much! I really appreciate it."},{id:uid(),title:"Meeting follow-up",body:"Hi! Thanks for the meeting. Sharing the summary here."},{id:uid(),title:"Busy right now",body:"Sorry, I'm busy right now. I'll reply soon."}]}}
 let state=defaults();
 const hasChromeStorage=typeof chrome!=="undefined"&&chrome.storage&&chrome.storage.local;
 function save(){if(hasChromeStorage)chrome.storage.local.set({state});else try{localStorage.setItem("my-homepage-state",JSON.stringify(state))}catch(e){}}
@@ -37,7 +37,7 @@ const PRESET_LABELS={everyday:"Everyday",normal:"Normal",student:"Student",minim
 const OLD_DEFAULT_TODAY=[["Reply to WhatsApp buyers",true],["Update listing photos",true],["Print shipping labels (3)",false],["Check payout",false],["Follow up on tracking",false]];
 const PREV_DEFAULT_TODAY=[["Reply to messages",true],["Check today's calendar",true],["Finish one important task",false],["Take a short walk",false],["Plan tomorrow",false]];
 const OLD_DEFAULT_TEMPLATES=[["Shipping update","Your order is on its way. Thank you for shopping with us!"],["New buyer message","Hi! Thanks for your order. How can I help you?"],["Return / Refund reply","We can help with that. Please share your order number."]];
-function migratePresetAndDefaults(){
+function migratePresetAndDefaults(){let _mig=false;
  if(state.name==="Omar"&&!state.customName)state.name="User";
  if(!state.name)state.name="User";
  if(state.preset==="seller")state.preset="everyday";
@@ -45,14 +45,18 @@ function migratePresetAndDefaults(){
  try{
   if(Array.isArray(state.today)&&state.today.length===OLD_DEFAULT_TODAY.length&&
      state.today.every((t,i)=>t&&t.text===OLD_DEFAULT_TODAY[i][0]&&!!t.done===OLD_DEFAULT_TODAY[i][1]))
-    state.today=defaults().today;
+    state.today=defaults().today;_mig=true;
   if(Array.isArray(state.today)&&state.today.length===PREV_DEFAULT_TODAY.length&&
      state.today.every((t,i)=>t&&t.text===PREV_DEFAULT_TODAY[i][0]&&!!t.done===PREV_DEFAULT_TODAY[i][1]&&!t.tag&&!t.time))
-    state.today=defaults().today;
+    state.today=defaults().today;_mig=true;
+  const PREV_TAGGED_TODAY=[["Messages","9:30 AM"],["Calendar","11:00 AM"],["Work","2:00 PM"],["Health","5:30 PM"],["Plan","8:00 PM"]];
+  if(Array.isArray(state.today)&&state.today.length===PREV_DEFAULT_TODAY.length&&
+     state.today.every((t,i)=>t&&t.text===PREV_DEFAULT_TODAY[i][0]&&!!t.done===PREV_DEFAULT_TODAY[i][1]&&t.tag===PREV_TAGGED_TODAY[i][0]&&t.time===PREV_TAGGED_TODAY[i][1]))
+    state.today=defaults().today;_mig=true;
   if(Array.isArray(state.templates)&&state.templates.length===OLD_DEFAULT_TEMPLATES.length&&
      state.templates.every((t,i)=>t&&t.title===OLD_DEFAULT_TEMPLATES[i][0]&&t.body===OLD_DEFAULT_TEMPLATES[i][1]))
-    state.templates=defaults().templates;
- }catch(e){}}
+    state.templates=defaults().templates;_mig=true;
+ }catch(e){} if(_mig)save()}
 function migrateDefaultGroups(){
  try{
   const g=state.groups;
@@ -90,8 +94,13 @@ document.addEventListener("error",e=>{const img=e.target;
    for screen readers, and reduced-motion users get a static name. */
 const TYPE_MS=165,DELETE_MS=80,HOLD_MS=4000,EMPTY_PAUSE_MS=650,START_DELAY_MS=500;
 let greetKey=null,typeTimer=null,typeGen=0;
+function greetingName(){
+ if(state.customName&&(state.name||"").trim())return state.name.trim();
+ const gp=(typeof googleProfile!=="undefined"&&googleProfile)||null;
+ if(gp){const g=(gp.givenName||(gp.name||"").trim().split(/\s+/)[0]||"").trim();if(g)return g}
+ return (state.name||"").trim()||"User"}
 function renderGreeting(greet){
- const el=$("#greeting"),name=(state.name||"").trim(),key=greet+"|"+name;
+ const el=$("#greeting"),name=greetingName(),key=greet+"|"+name;
  el.setAttribute("aria-label",name?greet+", "+name:greet);
  if(key===greetKey&&el.querySelector(".name-accent"))return;
  greetKey=key;
@@ -127,7 +136,10 @@ function renderGreeting(greet){
  accent.classList.add("typing");
  typeTimer=setTimeout(step,START_DELAY_MS);
 }
-function renderClock(){const now=new Date(),h=now.getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
+function renderShortcutLabel(){const k=$("#searchKbd");if(!k||k.dataset.done)return;k.dataset.done="1";
+ const mac=/Mac|iPhone|iPad/i.test((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||navigator.userAgent||"");
+ k.textContent=mac?"\u2318 K":"Ctrl K";k.title=mac?"\u2318K":"Ctrl+K"}
+function renderClock(){renderShortcutLabel();const now=new Date(),h=now.getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night";
  renderGreeting(greet); renderProfileHead();
  $("#dailyMessage").textContent=state.message||"";
  $("#dateLine").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
@@ -277,12 +289,15 @@ function renderTemplates(){const list=$("#templateList");list.innerHTML="";
  state.templates.forEach((t,ti)=>{const li=document.createElement("li");
   li.innerHTML=`<span class="t-icon t-icon-${ti%3}">${uiIcon(["message-circle","shopping-bag","undo-2"][ti%3],16)}</span><div class="t-text"><strong>${esc(t.title)}</strong><small>${esc(t.body)}</small></div><button class="copy-btn">${uiIcon("copy",13)}Copy</button><button class="mini-btn" aria-label="Edit template">${uiIcon("pencil",14)}</button><button class="mini-btn" aria-label="Delete template">${uiIcon("x",14)}</button>`;
   const[copy,edit,del]=li.querySelectorAll("button");
-  copy.onclick=async()=>{try{await navigator.clipboard.writeText(t.body);toast("Copied: "+t.title)}catch(e){await openModal({title:"Copy this text",submitLabel:"Done",fields:[{name:"body",label:t.title,value:t.body,readonly:true}]})}};
+  const doCopy=async()=>{try{await navigator.clipboard.writeText(t.body);toast("Copied: "+t.title)}catch(e){await openModal({title:"Copy this text",submitLabel:"Done",fields:[{name:"body",label:t.title,value:t.body,readonly:true}]})}};
+  copy.onclick=doCopy;
+  li.classList.add("template-copyable");li.title="Click to copy";
+  li.onclick=e=>{if(e.target.closest("button"))return;doCopy()};
   edit.onclick=async()=>{const r=await openModal({title:"Edit template",submitLabel:"Save",fields:[{name:"title",label:"Title",value:t.title},{name:"body",label:"Text to copy",value:t.body}]});if(!r)return;t.title=r.title.trim()||t.title;t.body=r.body;save();renderTemplates()};
   del.onclick=async()=>{if(await confirmModal("Delete template","Delete \u201c"+t.title+"\u201d?")){state.templates=state.templates.filter(x=>x.id!==t.id);save();renderTemplates()}};
   list.appendChild(li)})}
 function renderApps(){$("#googleApps").innerHTML=GOOGLE_APPS.map(([n,u,c])=>`<a href="${u}" role="menuitem">${tileIconHTML(n,u).replace('class="letter','class="letter app-letter')}${n}</a>`).join("")}
-function syncPanel(){$("#setName").value=state.name;$("#setMessage").value=state.message;$("#setCity").value=state.city;
+function syncPanel(){$("#setName").value=greetingName();$("#setMessage").value=state.message;$("#setCity").value=state.city;
  $("#setPreset").value=state.preset;$("#setBlur").value=state.blur;syncBgThemes();
  $("#showToday").checked=state.show.today;$("#showTemplates").checked=state.show.templates;$("#showWeather").checked=state.show.weather;
  $("#showFocus").checked=state.show.focus;$("#showGroups").checked=state.show.groups}
@@ -347,7 +362,7 @@ document.addEventListener("click",e=>{
  if(panel.hidden||panel.classList.contains("closing"))return;
  if(!e.target.closest("#customizePanel,#customizeBtn,#gearBtn,#bellPanel,[data-nav='settings']"))togglePanel(true)});
 $("#footerTheme").onclick=()=>{state.theme=effectiveDark()?"light":"dark";if(state.theme==="dark"&&state.bg==="aurora-light")state.bg="aurora-dark";save();renderAll()};
-async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;save();renderAll();toast("Reset done")}}
+async function resetAll(){if(await confirmModal("Reset everything","Reset to defaults? Your shortcuts, tasks and templates will be replaced.","Reset")){state=defaults();chipFilter=null;greetKey=null;save();renderAll();toast("Reset done")}}
 $("#resetBtn").onclick=resetAll;const fr=$("#footerReset"); if(fr) fr.onclick=resetAll;
 $("#addGroupBtn").onclick=async()=>{const r=await openModal({title:"New group",submitLabel:"Add group",fields:[{name:"name",label:"Group name",placeholder:"e.g. Study"}]});if(!r||!r.name.trim())return;state.groups.push({id:uid(),name:r.name.trim(),icon:"layout-grid",items:[]});save();renderAll()};
 
@@ -370,7 +385,7 @@ $("#setPreset").onchange=async e=>{const p=e.target.value;if(!(await confirmModa
 $("#exportBtn").onclick=()=>{const clean={...state};delete clean.googleProfile;delete clean.authToken;delete clean.token;const blob=new Blob([JSON.stringify(clean,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="daynest-settings.json";a.click();URL.revokeObjectURL(a.href)};
 $("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);if(!KNOWN_BGS.includes(state.bg))state.bg="aurora-light";if(!["light","dark","auto"].includes(state.theme))state.theme="light";save();renderAll();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
+ r.onload=()=>{try{const parsed=JSON.parse(r.result);delete parsed.googleProfile;delete parsed.authToken;delete parsed.token;state=Object.assign(defaults(),parsed);if(!KNOWN_BGS.includes(state.bg))state.bg="aurora-light";if(!["light","dark","auto"].includes(state.theme))state.theme="light";migratePresetAndDefaults();greetKey=null;save();renderAll();toast("Settings imported")}catch(err){openModal({title:"Import failed",message:"This file is not a valid settings file.",submitLabel:"OK"})}};r.readAsText(f)};
 
 /* Today + templates forms */
 function fmtTime(v){if(!v)return"";const[h,m]=v.split(":").map(Number);if(isNaN(h))return v;
@@ -457,7 +472,7 @@ function renderWeather(){const w=state.weather,city=state.city||"Your city";
   $("#weatherIcon").innerHTML=uiIcon((WMO[w.code]||["","cloud-sun"])[1],26);
   $("#weatherCity").textContent=city+", "+(WMO[w.code]||[""])[0];
  }else{
-  const wt=$("#weatherTemp");wt.textContent="Weather unavailable";wt.classList.add("weather-unavailable");$("#weatherIcon").innerHTML=uiIcon("cloud-sun",26);
+  const wt=$("#weatherTemp");wt.textContent="—";wt.title="Weather unavailable";wt.classList.add("weather-unavailable");$("#weatherIcon").innerHTML=uiIcon("cloud-sun",18);
   $("#weatherCity").textContent=state.city?state.city:"Set city in Customize";
  }}
 async function fetchWeather(force){
