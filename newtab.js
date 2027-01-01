@@ -336,9 +336,10 @@ function renderGroups(){const wrap=$("#groups");wrap.innerHTML="";
   tiles.addEventListener("drop",e=>{if(e.target===tiles){e.preventDefault();dropItem(g,null)}});
   const head=card.querySelector(".group-head");
   head.addEventListener("dragstart",e=>{dragData={type:"group",gid:g.id};e.dataTransfer.effectAllowed="move"});
-  card.addEventListener("dragover",e=>{if(dragData&&dragData.type==="group"&&dragData.gid!==g.id){e.preventDefault();card.classList.add("drag-over")}});
+  card.addEventListener("dragover",e=>{if(dragData&&((dragData.type==="group"&&dragData.gid!==g.id)||dragData.type==="item")){e.preventDefault();card.classList.add("drag-over")}});
   card.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
-  card.addEventListener("drop",e=>{if(dragData&&dragData.type==="group"){e.preventDefault();card.classList.remove("drag-over");
+  card.addEventListener("drop",e=>{if(dragData&&dragData.type==="item"&&!e.target.closest(".tile")){e.preventDefault();card.classList.remove("drag-over");dropItem(g,null);return}
+   if(dragData&&dragData.type==="group"){e.preventDefault();card.classList.remove("drag-over");
     const from=state.groups.findIndex(x=>x.id===dragData.gid),to=gi;const[moved]=state.groups.splice(from,1);state.groups.splice(to,0,moved);dragData=null;save();renderAll()}});
   const deleteGroup=()=>{const idx=state.groups.findIndex(x=>x.id===g.id);if(idx<0)return;state.groups.splice(idx,1);save();renderAll();undoToast(g.name+" group",()=>state.groups.splice(Math.min(idx,state.groups.length),0,g))};
   card.querySelector('[data-act="edit-group"]').onclick=async()=>{const r=await openModal({title:"Rename group",submitLabel:"Save",extraLabel:"Delete group",fields:[{name:"name",label:"Group name",value:g.name}]});if(!r)return;if(r.__extra){deleteGroup();return}if(r.name.trim()){g.name=r.name.trim();save();renderAll()}};
