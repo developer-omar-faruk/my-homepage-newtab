@@ -914,3 +914,6 @@ body.dark .nav-search .search-lead{color:#dbe4ff}
 .topbar.nav-search-visible .nav-search{border-width:1px;margin-right:0}
 @media(max-width:900px){.nav-search{margin-right:-6px}.topbar.nav-search-visible .nav-search{margin-right:0}}
 @media(prefers-reduced-motion:reduce){.nav-search{transition:none}}
+/* v0.2.28 audit fix: navbar search height matches other topbar items (44px) */
+.topbar.nav-search-visible .nav-search{height:44px;padding-top:0;padding-bottom:0}
+@media(max-width:900px){.topbar.nav-search-visible .nav-search{height:40px}}
